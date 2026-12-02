@@ -8,30 +8,33 @@
   function keyOf(code) { return 'c' + code.replace('.', '_'); }
   function norm(k) { return (k === 'txt' || k === 'text') ? 'text' : k; }
 
-  /* Constroi blocos, itens e o dicionario de campos a partir do spec */
+  /* Constroi blocos comuns, partes de area, itens e dicionarios de campos a partir do spec.
+     fields: campos dos blocos comuns (guardados em l.dados). afields: campos das partes de area (guardados em l.areas[ID].dados;
+     as mesmas chaves valem para todas as areas, e cada linha leva a lista de areas em que aparece, ou null = todas). */
   LV.buildModel = function (spec) {
-    var fields = {}, ent = {}, auto = {}, calcs = {}, apc = {};
+    var fields = {}, afields = {}, auto = {}, calcs = {}, apc = {};
     var lists = {};
     Object.keys(spec.lists || {}).forEach(function (k) { lists[k] = spec.lists[k].slice(); });
     function def(r, bid, ex) {
       var d = { key: keyOf(r.code), code: r.code, label: r.label, kind: norm(r.kind), opts: r.opts || null, cgis: !!r.cgis, block: bid,
         opts_ref: r.opts_ref || null, extra: r.extra || null, primeiro: r.primeiro || null, hint: r.hint || '', when: r.when || null,
-        auto: r.auto || null, calc: r.calc || null, sem_agora: !!r.sem_agora, declara: r.declara || '',
+        auto: r.auto || null, calc: r.calc || null, sem_agora: !!r.sem_agora, obrig: !!r.obrig, areas: r.so_areas || null,
         foto_em: r.foto_em || null, foto_quando: r.foto_quando || null, foto_hint: r.foto_hint || '' };
       if (ex) for (var k in ex) d[k] = ex[k];
       return d;
     }
-    function registra(d, ehEnt) {
-      if (ehEnt) return;
+    function registra(d, daArea) {
+      if (daArea) return;
       if (d.auto) (auto[d.auto] = auto[d.auto] || []).push(d.key);
       if (d.calc) (calcs[d.calc] = calcs[d.calc] || []).push(d.key);
     }
-    var blocks = spec.blocks.map(function (b) {
-      var items = [];
+    /* monta os itens de um bloco ou parte; daArea = true: os campos vao para afields */
+    function itens(b, daArea) {
+      var items = [], alvo = daArea ? afields : fields;
       b.groups.forEach(function (g) {
         var t = g.type;
         if (t === 'fields') {
-          var rows = g.rows.map(function (r) { var d = def(r, b.id); fields[d.key] = d; registra(d); return d; });
+          var rows = g.rows.map(function (r) { var d = def(r, b.id); alvo[d.key] = d; registra(d, daArea); if (d.auto === 'agora_primeira_contagem') d.apcPai = true; return d; });
           var apcKey = null;
           rows.forEach(function (d) { if (d.auto === 'agora_primeira_contagem') apcKey = d.key; });
           if (apcKey) rows.forEach(function (d) { if (d.key !== apcKey) apc[d.key] = apcKey; });
@@ -41,7 +44,7 @@
           var cols = g.cols.map(function (c) { return sel ? c[0] : c; });
           var ids = g.ids || cols.map(function (_, i) { return i + 1; });
           var rows2 = g.rows.map(function (r) {
-            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, cells: [] };
+            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, areas: r.so_areas || null, cells: [] };
             if (r.cgis) return row;
             cols.forEach(function (cn, i) {
               var kind = sel ? 'sel' : (norm(r.kind) !== 'text' ? norm(r.kind) : norm(g.cell || 'txt'));
@@ -50,16 +53,11 @@
               if (r.soma_de) { d.calc = 'soma_linha'; d.somaFrom = r.soma_de.map(function (rc) { return keyOf(rc) + '_c' + ids[i]; }); }
               else if (g.soma && g.soma.col === ids[i]) { d.calc = 'soma'; d.somaFrom = g.soma.de.map(function (id) { return keyOf(r.code) + '_c' + id; }); }
               if (sel && g.dep) g.dep.forEach(function (dp) { if (dp.col === ids[i]) d.when = { key: keyOf(r.code) + '_c' + dp.de, in: dp.in }; });
-              fields[d.key] = d; row.cells.push(d);
+              alvo[d.key] = d; row.cells.push(d);
             });
             return row;
           });
           items.push({ type: 'grid', subtitle: g.subtitle, nota: g.nota || '', cols: cols, ids: ids, rows: rows2 });
-        } else if (t === 'questions') {
-          var defs = {}, arr = [];
-          g.rows.forEach(function (r) { var d = def(r, b.id); d.ent = g.prefix; defs[d.key] = d; arr.push(d); });
-          ent[g.prefix] = { prefix: g.prefix, n: g.n, subtitle: g.subtitle, intro: g.intro, fields: arr, defs: defs };
-          items.push({ type: 'questions', prefix: g.prefix });
         } else if (t === 'paras') {
           items.push({ type: 'paras', items: g.items });
         } else if (t === 'static') {
@@ -67,8 +65,11 @@
         }
       });
       return { id: b.id, title: b.title, lead: b.lead, tail: b.tail, items: items };
-    });
-    return { spec: spec, blocks: blocks, fields: fields, ent: ent, lists: lists, auto: auto, calcs: calcs, apc: apc };
+    }
+    var blocks = spec.blocks.map(function (b) { return itens(b, false); });
+    var parts = (spec.area_parts || []).map(function (p) { return itens(p, true); });
+    return { spec: spec, blocks: blocks, parts: parts, areas: (spec.areas || []).map(function (a) { return { id: a.id, nome: a.nome }; }),
+      fields: fields, afields: afields, lists: lists, auto: auto, calcs: calcs, apc: apc };
   };
 
   /* Troca a lista de empresas pela baixada do servidor (se tiver ao menos 1 item); sem ela, vale a do spec */
@@ -78,12 +79,23 @@
     else model.lists.empresas = (model.spec.lists.empresas || []).slice();
   };
 
-  /* Lista plana de chaves gravaveis (sem entrevistas), na ordem do spec. Inclui auto, calc e sig; exclui so cgis. */
+  /* Lista plana de chaves gravaveis dos blocos comuns, na ordem do spec. Inclui auto e calc; exclui so cgis. */
   LV.fieldKeys = function (model) {
     var out = [];
     model.blocks.forEach(function (b) {
       b.items.forEach(function (it) {
         if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis) out.push(d.key); });
+        else if (it.type === 'grid') it.rows.forEach(function (r) { r.cells.forEach(function (d) { out.push(d.key); }); });
+      });
+    });
+    return out;
+  };
+  /* Idem para as partes de area (mesma lista para todas as areas) */
+  LV.areaFieldKeys = function (model) {
+    var out = [];
+    model.parts.forEach(function (b) {
+      b.items.forEach(function (it) {
+        if (it.type === 'fields') it.rows.forEach(function (d) { out.push(d.key); });
         else if (it.type === 'grid') it.rows.forEach(function (r) { r.cells.forEach(function (d) { out.push(d.key); }); });
       });
     });
@@ -163,34 +175,36 @@
       aviso: fora ? 'Esta foto não é do dia da visita.' : (sem ? 'Não foi possível confirmar o dia desta foto.' : '') };
   };
 
-  /* ---------- entrevistas ---------- */
   function minutos(v) { var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; }
   LV.minutos = minutos;
-  LV.entrevistaRespondida = function (model, prefix, E) {
-    var g = model.ent[prefix]; if (!g || !E) return false;
-    return g.fields.some(function (d) { return !d.auto && E[d.key] !== undefined && E[d.key] !== null && String(E[d.key]).trim() !== ''; });
+
+  /* ---------- areas ---------- */
+  /* ids das areas marcadas em 1.30, na ordem fixa da lista */
+  LV.areasMarcadas = function (l, model) {
+    var marc = String((l.dados || {}).c1_30 || '').split('; ').filter(Boolean);
+    return model.areas.filter(function (a) { return marc.indexOf(a.nome) >= 0; }).map(function (a) { return a.id; });
   };
-  /* tags (E01.., S01..) com resposta, em ordem */
-  LV.tagsRespondidas = function (l, model, prefix) {
-    return Object.keys(l.entrevistas || {}).filter(function (t) { return t.charAt(0) === prefix && LV.entrevistaRespondida(model, prefix, l.entrevistas[t]); }).sort();
+  LV.areaNome = function (model, id) { var r = model.areas.filter(function (a) { return a.id === id; })[0]; return r ? r.nome : id; };
+  LV.areaOrdem = function (model, id) { for (var i = 0; i < model.areas.length; i++) if (model.areas[i].id === id) return i + 1; return 0; };
+  LV.areaConcluida = function (l, id) { return !!(l.areas && l.areas[id] && l.areas[id].concluida_em); };
+  /* a area abre se ja esta concluida ou se todas as marcadas antes dela estao concluidas */
+  LV.areaLiberada = function (l, id, model) {
+    if (LV.areaConcluida(l, id)) return true;
+    var m = LV.areasMarcadas(l, model), i = m.indexOf(id);
+    if (i < 0) return false;
+    for (var k = 0; k < i; k++) if (!LV.areaConcluida(l, m[k])) return false;
+    return true;
   };
-  /* Espera calculada pelas entrevistas: {media, maior, n} (fila) e {media, n} (saida) */
-  LV.esperas = function (l, model) {
-    var ds = [], ps = [];
-    LV.tagsRespondidas(l, model, 'E').forEach(function (t) {
-      var E = l.entrevistas[t], a = minutos(E.c7_01), b = minutos(E.c7_17);
-      if (a !== null && b !== null && b - a >= 0) ds.push(b - a);
-    });
-    LV.tagsRespondidas(l, model, 'S').forEach(function (t) {
-      var E = l.entrevistas[t], a = minutos(E.c7_10), b = minutos(E.c7_11);
-      if (a !== null && b !== null && b - a >= 0) ps.push(b - a);
-    });
-    var soma = function (x) { return x.reduce(function (s, v) { return s + v; }, 0); };
-    return { fila: { media: ds.length ? Math.round(soma(ds) / ds.length) : null, maior: ds.length ? Math.max.apply(null, ds) : null, n: ds.length },
-      saida: { media: ps.length ? Math.round(soma(ps) / ps.length) : null, n: ps.length } };
+  /* a linha (campo ou celula de grade) aparece nesta area? */
+  LV.naArea = function (d, areaId) { return !d.areas || d.areas.indexOf(areaId) >= 0; };
+  LV.areaDados = function (l, id, criar) {
+    if (!l.areas) { if (!criar) return null; l.areas = {}; }
+    if (!l.areas[id]) { if (!criar) return null; l.areas[id] = { dados: {}, concluida_em: '', aberta_em: new Date().toISOString() }; }
+    return l.areas[id].dados;
   };
 
-  /* Apaga o valor dos campos cuja condicao e falsa (repete ate estabilizar: um campo escondido pode esconder outro) */
+  /* Apaga o valor dos campos cuja condicao e falsa (repete ate estabilizar: um campo escondido pode esconder outro).
+     Nas areas, apaga tambem o valor de linha que nao existe naquela area. */
   LV.limpaEscondidos = function (l, model) {
     var mudou = true, n = 0;
     while (mudou && n++ < 8) {
@@ -199,9 +213,12 @@
         var d = model.fields[k];
         if (d.when && l.dados[k] !== undefined && !LV.visivel(d, l.dados)) { delete l.dados[k]; mudou = true; }
       });
-      Object.keys(l.entrevistas || {}).forEach(function (t) {
-        var g = model.ent[t.charAt(0)], E = l.entrevistas[t]; if (!g || !E) return;
-        g.fields.forEach(function (d) { if (d.when && E[d.key] !== undefined && !LV.visivel(d, E)) { delete E[d.key]; mudou = true; } });
+      Object.keys(l.areas || {}).forEach(function (id) {
+        var D = l.areas[id].dados;
+        Object.keys(D).forEach(function (k) {
+          var d = model.afields[k];
+          if (!d || !LV.naArea(d, id) || (d.when && !LV.visivel(d, D))) { delete D[k]; mudou = true; }
+        });
       });
     }
   };
@@ -211,50 +228,47 @@
     var s = String(v === undefined || v === null ? '' : v).trim();
     return /^\d+$/.test(s) ? s.replace(/^0+(?=\d)/, '') : v;
   };
-  /* Na finalizacao: tira zero a esquerda dos campos numericos (levantamento e entrevistas) e, na grade com soma,
+  /* Na finalizacao: tira zero a esquerda dos campos numericos (blocos e areas) e, na grade com soma,
      na linha em que uma coluna somada tem numero e a outra esta vazia, a vazia vira "0". Linha toda vazia fica vazia. */
   LV.normalizaNumeros = function (l, model) {
-    var D = l.dados;
-    Object.keys(D).forEach(function (k) { var d = model.fields[k]; if (d && d.kind === 'num') D[k] = LV.semZeroEsq(D[k]); });
-    Object.keys(l.entrevistas || {}).forEach(function (t) {
-      var g = model.ent[t.charAt(0)], E = l.entrevistas[t]; if (!g || !E) return;
-      g.fields.forEach(function (d) { if (d.kind === 'num' && E[d.key] !== undefined) E[d.key] = LV.semZeroEsq(E[d.key]); });
-    });
     function temNum(v) { return /^\d+$/.test(String(v === undefined || v === null ? '' : v).trim()); }
     function vazio(v) { return v === undefined || v === null || String(v).trim() === ''; }
-    Object.keys(model.fields).forEach(function (k) {
-      var d = model.fields[k];
-      if (d.calc !== 'soma' || !LV.visivel(d, D)) return;
-      var origem = d.somaFrom;
-      if (origem.some(function (kk) { return temNum(D[kk]); })) origem.forEach(function (kk) { if (vazio(D[kk]) && LV.visivel(model.fields[kk], D)) D[kk] = '0'; });
-    });
+    function um(D, campos, areaId) {
+      Object.keys(D).forEach(function (k) { var d = campos[k]; if (d && d.kind === 'num') D[k] = LV.semZeroEsq(D[k]); });
+      Object.keys(campos).forEach(function (k) {
+        var d = campos[k];
+        if (d.calc !== 'soma' || (areaId && !LV.naArea(d, areaId)) || !LV.visivel(d, D)) return;
+        var origem = d.somaFrom;
+        if (origem.some(function (kk) { return temNum(D[kk]); })) origem.forEach(function (kk) { if (vazio(D[kk]) && LV.visivel(campos[kk], D)) D[kk] = '0'; });
+      });
+    }
+    um(l.dados, model.fields, null);
+    Object.keys(l.areas || {}).forEach(function (id) { um(l.areas[id].dados, model.afields, id); });
     return l;
   };
 
-  /* Calcula somas, medias e contagens de foto e grava em l.dados; chamada em todo salvamento e na finalizacao */
+  /* Calcula somas e contagens de foto e grava em l.dados e em cada area; chamada em todo salvamento e na finalizacao */
   LV.deriva = function (l, fotos, model) {
     var D = l.dados; fotos = fotos || [];
     function num(v) { return /^\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? +String(v).trim() : null; }
-    function poe(k, v) { if (v === null || v === undefined || v === '') delete D[k]; else D[k] = String(v); }
+    function poeEm(S, k, v) { if (v === null || v === undefined || v === '') delete S[k]; else S[k] = String(v); }
+    function somas(S, campos, areaId) {
+      Object.keys(campos).forEach(function (k) {
+        var d = campos[k];
+        if (d.calc !== 'soma' && d.calc !== 'soma_linha') return;
+        if (areaId && !LV.naArea(d, areaId)) return;
+        var s = 0, algum = false;
+        d.somaFrom.forEach(function (kk) { var n = num(S[kk]); if (n !== null) { s += n; algum = true; } });
+        poeEm(S, k, algum ? s : null);
+      });
+    }
+    somas(D, model.fields, null);
     Object.keys(model.fields).forEach(function (k) {
       var d = model.fields[k];
-      if (d.calc === 'soma' || d.calc === 'soma_linha') {
-        var s = 0, algum = false;
-        d.somaFrom.forEach(function (kk) { var n = num(D[kk]); if (n !== null) { s += n; algum = true; } });
-        poe(k, algum ? s : null);
-      } else if (d.calc === 'foto_feita') {
-        D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita';
-      } else if (d.calc === 'conta_fotos') {
-        D[k] = String(fotos.filter(function (f) { return f.codigo.indexOf(d.code + '-') === 0; }).length);
-      } else if (d.calc === 'assinatura') {
-        var as = l.assinaturas && l.assinaturas[d.code];
-        D[k] = as ? 'Assinada na tela em ' + LV.isoParaBr(as.em) : 'Não assinada na tela';
-      }
+      if (d.calc === 'foto_feita') D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita';
+      else if (d.calc === 'conta_fotos') D[k] = String(fotos.filter(function (f) { return f.codigo.indexOf(d.code + '-') === 0; }).length);
     });
-    var e = LV.esperas(l, model), c = model.calcs;
-    (c.espera_media_fila || []).forEach(function (k) { poe(k, e.fila.media); });
-    (c.espera_maior_fila || []).forEach(function (k) { poe(k, e.fila.maior); });
-    (c.permanencia_media_saida || []).forEach(function (k) { poe(k, e.saida.media); });
+    Object.keys(l.areas || {}).forEach(function (id) { somas(l.areas[id].dados, model.afields, id); });
     LV.limpaEscondidos(l, model);
     return l;
   };

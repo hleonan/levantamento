@@ -9,13 +9,6 @@
     return String(s).replace(/m\u00b2/g, 'm2').replace(/[\u2013\u2014]/g, '-').replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'")
       .replace(/…/g, '...').replace(/[^\x09\x0a\x0d\x20-\xff]/g, '?');
   }
-  /* largura e altura de um PNG (data URL), lidas do cabecalho */
-  function pngDims(url) {
-    try {
-      var b = atob(String(url).split(',')[1].slice(0, 44)), r = function (o) { return (b.charCodeAt(o) << 24 | b.charCodeAt(o + 1) << 16 | b.charCodeAt(o + 2) << 8 | b.charCodeAt(o + 3)) >>> 0; };
-      var w = r(16), h = r(20); return w && h ? { w: w, h: h } : null;
-    } catch (e) { return null; }
-  }
   function blobDataUrl(blob) {
     return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(blob); });
   }
@@ -24,7 +17,7 @@
     opts = opts || {};
     var spec = model.spec;
     /* trabalha numa copia: recalcula somas e medias e tira o que esta escondido, sem mexer no registro guardado */
-    lev = Object.assign({}, lev, { dados: JSON.parse(JSON.stringify(lev.dados || {})), entrevistas: JSON.parse(JSON.stringify(lev.entrevistas || {})) });
+    lev = Object.assign({}, lev, { dados: JSON.parse(JSON.stringify(lev.dados || {})), areas: JSON.parse(JSON.stringify(lev.areas || {})) });
     LV.deriva(lev, fotos || [], model);
     var D = lev.dados;
     var J = window.jspdf.jsPDF;
@@ -108,11 +101,9 @@
 
     function resp(d, v) {
       if (d.cgis) return { txt: LV.CGIS_TXT, it: true };
-      if (d.kind === 'sig') return v || 'Não assinada na tela';
       if (d.kind === 'fotos') return (v === undefined || v === null || v === '' ? '0' : v) + ' foto(s)';
       if (d.kind === 'foto') return v || 'Não feita';
       if (d.calc && (v === undefined || v === '')) return 'sem dados';
-      if (d.calc && /^(espera|permanencia)/.test(d.calc)) return v + ' min';
       return v === undefined || v === null ? '' : v;
     }
 
@@ -128,42 +119,56 @@
       doc.text(teste, PW / 2, y + 3, { align: 'center' }); y += 8;
       doc.setTextColor.apply(doc, TXT); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
     }
-    var u = lev.unidade;
+    var u = lev.unidade, g = lev.geo || null;
+    var marcadas = LV.areasMarcadas(lev, model);
+    var locTxt = g && typeof g.lat === 'number' && typeof g.lon === 'number'
+      ? 'Registrada em ' + LV.isoParaBr(g.em) + ' (precisão de ' + g.precisao_m + ' m). Mapa: https://www.google.com/maps?q=' + g.lat + ',' + g.lon
+      : 'Não registrada';
     tabela([34, CW - 34], ['Dado', 'Informação'], [
       ['Unidade', (u.nome || '') + (u.id ? ' (' + u.id + ')' : '')],
       ['Tipo e município', [D.c1_03 || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
       ['Data da visita', D.c1_18 || ''],
       ['Chegada e saída', (D.c1_19 || '') + (D.c1_19 || D.c1_20 ? ' a ' : '') + (D.c1_20 || '')],
       ['Levantado por', (lev.levantado_por || '') + (lev.perfil ? ' (' + lev.perfil + ')' : '')],
+      ['Dupla', D.c1_31 || 'Sem dupla'],
+      ['Áreas avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma'],
+      ['Localização', locTxt],
       ['ID do levantamento', lev.id]
     ]);
 
-    model.blocks.forEach(function (b) {
-      barra(b.title);
-      b.items.forEach(function (it) {
+    /* tabelas de uma lista de itens (bloco comum ou parte de area); areaId filtra as linhas que nao existem na area */
+    function itensPdf(items, S, areaId) {
+      items.forEach(function (it) {
         if (it.type === 'fields') {
+          var rs = it.rows.filter(function (d) { return (!areaId || LV.naArea(d, areaId)) && LV.visivel(d, S); });
           if (it.subtitle) sub(it.subtitle);
-          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], it.rows.filter(function (d) { return LV.visivel(d, D); }).map(function (d) { return [d.code, d.label, resp(d, D[d.key])]; }));
+          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], rs.map(function (d) { return [d.code, d.label, resp(d, S[d.key])]; }));
         } else if (it.type === 'grid') {
           if (it.subtitle) sub(it.subtitle);
           var nc = it.cols.length, iw = nc >= 4 ? 52 : 64, cw = (CW - 13 - iw) / nc;
           var ws = [13, iw]; for (var i = 0; i < nc; i++) ws.push(cw);
-          tabela(ws, ['Código', 'Item'].concat(it.cols), it.rows.map(function (r) {
+          tabela(ws, ['Código', 'Item'].concat(it.cols), it.rows.filter(function (r) { return !areaId || !r.areas || r.areas.indexOf(areaId) >= 0; }).map(function (r) {
             if (r.cgis) { var row = [r.code, r.label]; for (var k = 0; k < nc; k++) row.push(k === 0 ? { txt: LV.CGIS_TXT, it: true } : ''); return row; }
-            return [r.code, r.label].concat(r.cells.map(function (d) { return LV.visivel(d, D) ? (D[d.key] || '') : ''; }));
+            return [r.code, r.label].concat(r.cells.map(function (d) { return LV.visivel(d, S) ? (S[d.key] || '') : ''; }));
           }));
-        } else if (it.type === 'questions') {
-          var g = model.ent[it.prefix];
-          sub(g.subtitle);
-          var tags = LV.tagsRespondidas(lev, model, it.prefix);
-          if (!tags.length) para('Nenhuma entrevista registrada.', 8.5, false, [100, 112, 124]);
-          tags.forEach(function (tag) {
-            var E = lev.entrevistas[tag];
-            precisa(40); para('Entrevista ' + tag, 8.5, true);
-            tabela([16, 100, CW - 116], ['Código', 'Pergunta', 'Resposta'], g.fields.filter(function (d) { return LV.visivel(d, E); }).map(function (d) { return [d.code, d.label, E[d.key] || '']; }));
-          });
         }
       });
+    }
+
+    function secaoAreas() {
+      marcadas.forEach(function (id) {
+        var A = (lev.areas || {})[id];
+        barra('Área: ' + LV.areaNome(model, id));
+        if (!A) { para('Área não avaliada.', 8.5, false, [100, 112, 124]); return; }
+        para(A.concluida_em ? 'Concluída em ' + LV.isoParaBr(A.concluida_em) + '.' : 'Área não concluída.', 8.5, false, [100, 112, 124]);
+        model.parts.forEach(function (pt) { sub(pt.title); itensPdf(pt.items, A.dados || {}, id); });
+      });
+    }
+
+    model.blocks.forEach(function (b) {
+      barra(b.title);
+      itensPdf(b.items, D, null);
+      if (b.id === '2') secaoAreas();   /* o imovel e comum; depois dele vem uma secao por area */
       if (b.id === '9') {
         sub('Fotos registradas');
         if (!fotos.length) para('Nenhuma foto registrada.', 8.5, false, [100, 112, 124]);
@@ -175,10 +180,10 @@
             for (var c = 0; c < per && idx < fotos.length; c++, idx++) {
               var f = fotos[idx], x = M + c * (tw + gap);
               /* a foto mantem a proporcao dentro da caixa (foto em pe nao sai achatada) */
-              var asp = f.w && f.h ? f.w / f.h : tw / th, iw = tw, ih = th;
-              if (asp > tw / th) ih = tw / asp; else iw = th * asp;
-              var ix = x + (tw - iw) / 2, iy = y + (th - ih) / 2;
-              try { doc.addImage(f.thumb, 'JPEG', ix, iy, iw, ih, undefined, 'FAST'); } catch (e) {}
+              var asp = f.w && f.h ? f.w / f.h : tw / th, iw2 = tw, ih = th;
+              if (asp > tw / th) ih = tw / asp; else iw2 = th * asp;
+              var ix = x + (tw - iw2) / 2, iy = y + (th - ih) / 2;
+              try { doc.addImage(f.thumb, 'JPEG', ix, iy, iw2, ih, undefined, 'FAST'); } catch (e) {}
               doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, tw, th);
               doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, TXT);
               doc.text(t('Foto ' + f.codigo), x, y + th + 3);
@@ -191,30 +196,6 @@
         }
       }
     });
-
-    precisa(72);
-    barra('Assinaturas');
-    var bw = (CW - 6) / 2;
-    var nomeResp = D.c10_10 || '', nomeLev = D.c1_23 || lev.levantado_por || '';
-    [['10.11', '10.11 Assinatura do responsável pela unidade', 'Nome e cargo: ' + nomeResp], ['10.13', '10.13 Assinatura de quem levantou', 'Nome e ID: ' + nomeLev + '\nData: ' + (D.c1_18 || '')]].forEach(function (b, i) {
-      var x = M + i * (bw + 6), as = lev.assinaturas && lev.assinaturas[b[0]];
-      if (as && as.png) { /* assinatura feita na tela: a imagem sobre a linha */
-        var dim = pngDims(as.png), aw = bw - 4, ah = 19;
-        if (dim) { var ar = dim.w / dim.h; if (ar > aw / ah) ah = aw / ar; else aw = ah * ar; }
-        try { doc.addImage(as.png, 'PNG', x + 2, y + 21.5 - ah, aw, ah, undefined, 'FAST'); } catch (e) {} /* 'FAST': a imagem entra comprimida (sem isso, cada assinatura pesa mais de 1 MB no PDF) */
-      }
-      doc.setDrawColor.apply(doc, TXT); doc.setLineWidth(0.3); doc.line(x, y + 22, x + bw, y + 22);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor.apply(doc, TXT);
-      doc.text(t(b[1]), x, y + 26);
-      doc.setFont('helvetica', 'normal');
-      /* o que a assinatura atesta vai escrito junto dela (vale para a assinatura na tela e para a assinatura a caneta) */
-      var ln = [], dk = model.fields['c' + b[0].replace('.', '_')], decl = dk && dk.declara ? LV.clean(dk.declara) : '';
-      if (decl) ln = ln.concat(doc.splitTextToSize(t(decl), bw));
-      if (as) ln.push(D['c' + b[0].replace('.', '_')] || ('Assinada na tela em ' + LV.isoParaBr(as.em)));
-      b[2].split('\n').forEach(function (ps) { ln = ln.concat(doc.splitTextToSize(t(ps), bw)); });
-      ln.slice(0, 8).forEach(function (l, j) { doc.text(t(l), x, y + 30.5 + j * 4); });
-    });
-    y += 60;
 
     var total = doc.getNumberOfPages();
     for (var p = 1; p <= total; p++) {
@@ -233,7 +214,7 @@
     }));
   };
 
-  /* PDF do levantamento guardado no aparelho (fotos do banco, assinaturas do proprio registro). miniaturas = false: so a lista de fotos. */
+  /* PDF do levantamento guardado no aparelho (fotos do banco). miniaturas = false: so a lista de fotos. */
   LV.pdfDoLevantamento = function (l, miniaturas) {
     return LV.db.fotosDe(l.id).then(function (fs) {
       fs.sort(function (a, b) { return a.codigo < b.codigo ? -1 : 1; });

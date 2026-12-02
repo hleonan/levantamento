@@ -89,11 +89,12 @@
       if (p[0] === 'lev' && p[1]) return abre(p[1]).then(function (l) {
         if (!l) return go('/');
         if (l.versao_instrumento !== S.model.spec.version) return vAnterior();
-        if (p[2] === 'b') return vBloco(+p[3] || 1, q.f);
-        if (p[2] === 'ent') return vEntrevista(p[3], q.f);
+        if (p[2] === 'b') return vBloco(p[3] || '1', q.f);
+        if (p[2] === 'areas') return vAreas();
+        if (p[2] === 'a') return vArea(p[3], +p[4] || 1, q.f);
         if (p[2] === 'finalizar') return vFinalizar();
         if (p[2] === 'resumo') return vResumo();
-        return go(l.situacao === 'rascunho' ? '/lev/' + l.id + '/b/' + (l.bloco_atual || 1) : '/lev/' + l.id + '/resumo');
+        return go(l.situacao === 'rascunho' ? '/lev/' + l.id + '/' + (l.passo || 'b/1') : '/lev/' + l.id + '/resumo');
       });
       go('/');
     });
@@ -109,25 +110,28 @@
   function recarregaFotos() { return LV.db.fotosDe(S.cur.id).then(function (f) { S.fotos = f; }); }
 
   /* ---------- progresso ---------- */
-  function blocoProg(b, l) {
-    if (b.id === '7') {
-      var M = S.model, n = LV.tagsRespondidas(l, M, 'E').length + LV.tagsRespondidas(l, M, 'S').length, t = M.ent.E.n + M.ent.S.n;
-      return { f: Math.min(n, t), t: t, n: n };
-    }
+  function contaItens(items, store, areaId) {
     var f = 0, t = 0;
     function cont(d) {
-      if (d.calc || !LV.visivel(d, l.dados)) return;
-      t++; var v = l.dados[d.key]; if (v !== undefined && v !== '') f++;
+      if (d.calc || (areaId && !LV.naArea(d, areaId)) || !LV.visivel(d, store)) return;
+      t++; var v = store[d.key]; if (v !== undefined && v !== '') f++;
     }
-    b.items.forEach(function (it) {
-      if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis && d.kind !== 'sig') cont(d); });
-      else if (it.type === 'grid') it.rows.forEach(function (r) { r.cells.forEach(cont); });
+    items.forEach(function (it) {
+      if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis) cont(d); });
+      else if (it.type === 'grid') it.rows.forEach(function (r) { if (!areaId || !r.areas || r.areas.indexOf(areaId) >= 0) r.cells.forEach(cont); });
     });
+    return { f: f, t: t };
+  }
+  function blocoProg(b, l) { return contaItens(b.items, l.dados, null); }
+  function areaProg(l, id) {
+    var f = 0, t = 0, D = (l.areas && l.areas[id] && l.areas[id].dados) || {};
+    S.model.parts.forEach(function (pt) { var r = contaItens(pt.items, D, id); f += r.f; t += r.t; });
     return { f: f, t: t };
   }
   function progTotal(l) {
     var f = 0, t = 0;
     S.model.blocks.forEach(function (b) { var p = blocoProg(b, l); f += p.f; t += p.t; });
+    LV.areasMarcadas(l, S.model).forEach(function (id) { var p = areaProg(l, id); f += p.f; t += p.t; });
     return t ? Math.round(100 * f / t) : 0;
   }
   function barra(pct) { return h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('div', { style: 'width:' + pct + '%' })); }
@@ -275,7 +279,7 @@
       h('div', { class: 'card' }, h('h1', { text: sp.howto.title }), sp.howto.items.map(function (i) { return h('p', null, h('b', { text: i[0] + ': ' }), LV.clean(i[1])); })),
       h('div', { class: 'card' }, h('h1', { text: 'Regras de conduta' }), sp.intro.rules.map(function (i) { return h('p', null, h('b', { text: i[0] + ': ' }), LV.clean(i[1])); })),
       h('div', { class: 'card' }, h('h1', { text: 'Neste aplicativo' }),
-        h('p', { text: 'Tudo é salvo no aparelho a cada alteração. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, soma os totais e calcula a espera pelas entrevistas: não precisa preencher. Algumas perguntas só aparecem conforme a resposta anterior. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria do celular; cubra os rostos e as placas de veículos em cada foto antes de salvar. As assinaturas dos itens 10.11 e 10.13 são feitas com o dedo, na tela, e o PDF segue sozinho para a CGIS. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
+        h('p', { text: 'Tudo é salvo no aparelho a cada alteração. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, a localização do celular e as somas: não precisa preencher. Marque no Bloco 1 as áreas que funcionam no local: cada área tem a sua avaliação, aberta uma de cada vez, e o imóvel é avaliado uma só vez, no Bloco 2. Algumas perguntas só aparecem conforme a resposta anterior. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria do celular; cubra os rostos e as placas de veículos em cada foto antes de salvar. Depois de enviar, o botão Corrigir reabre o levantamento. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
   }
 
   /* ---------- Home ---------- */
@@ -296,12 +300,15 @@
       var info = h('p', { class: 'msg', id: 'home-msg' });
       var cards = ls.length ? ls.map(function (l) {
         var st = l.situacao, atual = l.versao_instrumento === S.model.spec.version;
-        return h('a', { class: 'lev', href: '#/lev/' + l.id, 'data-id': l.id },
-          h('div', { class: 'lt' }, h('b', { text: l.unidade.nome || '(sem nome)' }), h('span', { class: 'st st-' + st, text: STATUS[st] })),
-          h('div', { class: 'hint', text: (l.unidade.municipio || '') + (l.dados.c1_18 ? ' | visita ' + l.dados.c1_18 : '') + (atual ? '' : ' | versão anterior') }),
-          st === 'rascunho' && atual ? [barra(progTotal(l)), h('div', { class: 'hint', text: progTotal(l) + '% preenchido' })] : null,
-          st === 'aguardando' && l.ultimo_erro ? h('div', { class: 'hint', text: 'Último erro: ' + LV.msgErro(l.ultimo_erro) }) : null,
-          st === 'enviado' && atual && l.pdf && l.pdf.estado !== 'enviado' ? h('div', { class: 'hint', text: 'PDF aguardando envio' }) : null);
+        var pode = atual && st !== 'rascunho';
+        return h('div', { class: 'lev', 'data-id': l.id },
+          h('a', { class: 'levlink', href: '#/lev/' + l.id, style: 'display:block;color:inherit;text-decoration:none' },
+            h('div', { class: 'lt' }, h('b', { text: l.unidade.nome || '(sem nome)' }), h('span', { class: 'st st-' + st, text: STATUS[st] })),
+            h('div', { class: 'hint', text: (l.unidade.municipio || '') + (l.dados.c1_18 ? ' | visita ' + l.dados.c1_18 : '') + (atual ? '' : ' | versão anterior') }),
+            st === 'rascunho' && atual ? [barra(progTotal(l)), h('div', { class: 'hint', text: progTotal(l) + '% preenchido' })] : null,
+            st === 'aguardando' && l.ultimo_erro ? h('div', { class: 'hint', text: 'Último erro: ' + LV.msgErro(l.ultimo_erro) }) : null,
+            st === 'enviado' && atual && l.pdf && l.pdf.estado !== 'enviado' ? h('div', { class: 'hint', text: 'PDF aguardando envio' }) : null),
+          pode ? h('button', { type: 'button', class: 'btn corrigir', 'data-corrigir': l.id, text: 'Corrigir', onclick: function () { corrigir(l.id); } }) : null);
       }) : h('p', { class: 'hint', text: 'Nenhum levantamento neste aparelho ainda.' });
       render([topbar('Levantamentos'), h('main', { class: 'wrap' },
         h('div', { id: 'upd', class: 'upd', hidden: true }, h('span', { text: 'Nova versão do aplicativo pronta. ' }), h('button', { class: 'btn sm', id: 'btn-upd', text: 'Atualizar', onclick: atualizaApp })),
@@ -311,6 +318,15 @@
         pend ? h('button', { class: 'btn sec', id: 'btn-enviar', text: 'Enviar agora (' + pend + ')', onclick: function () { enviarAgora(info); } }) : null,
         info, h('div', { class: 'list', id: 'lista' }, cards),
         h('nav', { class: 'foot' }, h('a', { href: '#/config', text: 'Configurações' }), h('a', { href: '#/ajuda', text: 'Ajuda' }), h('span', { class: 'hint', text: 'Versão ' + LV.APP_VERSION })))]);
+    });
+  }
+  /* Corrigir: reabre o mesmo levantamento (mesmo id); ao finalizar de novo grava na mesma linha da planilha */
+  function corrigir(id) {
+    if (!confirm('Corrigir este levantamento? Ele será reaberto e será preciso finalizar de novo.')) return Promise.resolve();
+    return LV.db.getLev(id).then(function (l) {
+      if (!l || l.situacao === 'rascunho') return;
+      l.situacao = 'rascunho'; (l.reaberturas = l.reaberturas || []).push(new Date().toISOString()); l.proxima_tentativa = null; l.passo = 'b/1';
+      return LV.db.putLev(l).then(function () { S.cur = l; go('/lev/' + id + '/b/1'); });
     });
   }
   function enviarAgora(info) {
@@ -377,9 +393,50 @@
     });
     if (u.listada === false) { d.c1_10 = 'Não'; d.c1_11 = u.endereco; }
     var l = { id: LV.uuid(), versao_instrumento: M.spec.version, versao_app: LV.APP_VERSION, unidade: u, levantado_por: S.perfil.nome, perfil: S.perfil.perfil,
-      situacao: 'rascunho', criado_em: new Date().toISOString(), dados: d, entrevistas: {}, reaberturas: [], bloco_atual: 1 };
+      situacao: 'rascunho', criado_em: new Date().toISOString(), dados: d, areas: {}, geo: null, reaberturas: [], passo: 'b/1' };
     LV.deriva(l, [], M);
-    LV.db.putLev(l).then(function () { S.cur = l; S.fotos = []; go('/lev/' + l.id + '/b/1'); });
+    LV.db.putLev(l).then(function () { S.cur = l; S.fotos = []; go('/lev/' + l.id + '/b/1'); registraLocal(l.id); });
+  }
+
+  /* ---------- Localizacao (GPS do celular; funciona sem internet) ---------- */
+  var geoBusca = {};
+  function registraLocal(id) {
+    geoBusca[id] = true; atualizaGeoBox();
+    var fim = function (geo) {
+      delete geoBusca[id];
+      if (!geo) { atualizaGeoBox(); return; }
+      /* grava direto no banco: a tela pode estar carregando o levantamento no mesmo instante e trocaria o objeto em memoria */
+      LV.db.getLev(id).then(function (l) {
+        if (!l) return;
+        l.geo = geo;
+        return LV.db.putLev(l).then(function () { if (S.cur && S.cur.id === id) { S.cur.geo = geo; mark(); } });
+      }).then(atualizaGeoBox, atualizaGeoBox);
+    };
+    if (!navigator.geolocation) return fim(null);
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        fim({ lat: +pos.coords.latitude.toFixed(6), lon: +pos.coords.longitude.toFixed(6), precisao_m: Math.round(pos.coords.accuracy || 0), em: new Date().toISOString() });
+      }, function () { fim(null); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    } catch (e) { fim(null); }
+  }
+  function geoBox(l) {
+    var g = l.geo, box = h('div', { id: 'geo-box', class: 'geo' });
+    if (geoBusca[l.id]) { box.classList.add('sem'); add(box, [h('b', { text: 'Registrando a localização...' }), h('span', { class: 'hint', text: 'Se o celular pedir permissão para usar a localização, toque em Permitir.' })]); return box; }
+    if (g && typeof g.lat === 'number') {
+      box.classList.add('ok');
+      add(box, [h('b', { id: 'geo-txt', text: 'Localização registrada (precisão de ' + g.precisao_m + ' m)' }),
+        h('a', { id: 'geo-link', href: 'https://www.google.com/maps?q=' + g.lat + ',' + g.lon, target: '_blank', rel: 'noopener', text: 'Ver no mapa' }),
+        h('button', { type: 'button', class: 'btn sm sec', id: 'btn-geo', text: 'Registrar de novo', onclick: function () { registraLocal(l.id); } })]);
+      return box;
+    }
+    box.classList.add('sem');
+    add(box, [h('b', { id: 'geo-txt', text: 'Localização não registrada. Toque em Registrar localização quando estiver na unidade.' }),
+      h('button', { type: 'button', class: 'btn sm', id: 'btn-geo', text: 'Registrar localização', onclick: function () { registraLocal(l.id); } })]);
+    return box;
+  }
+  function atualizaGeoBox() {
+    var el = document.getElementById('geo-box'); if (!el || !S.cur) return;
+    el.replaceWith(geoBox(S.cur));
   }
 
   /* ---------- Campos ---------- */
@@ -412,7 +469,7 @@
   }
   /* texto de um campo calculado (so leitura) */
   function txtCalc(d, store) {
-    var v = store && store[d.key], un = /^(espera|permanencia)/.test(d.calc || '') ? ' min' : '';
+    var v = store && store[d.key], un = '';
     if (d.colLabel) return d.colLabel + ': ' + (v === undefined || v === '' ? '-' : v);
     return v === undefined || v === '' ? 'ainda sem dados' : v + un;
   }
@@ -433,11 +490,10 @@
     store = store || S.cur.dados;
     var row;
     if (d.cgis) row = h('div', { class: 'row' }, h('div', { class: 'lab' }, h('b', { text: d.code }), ' ' + d.label), h('div', { class: 'cgis', text: LV.CGIS_TXT }));
-    else if (d.kind === 'sig') return sigLinha(d);
     else {
       var c = celula(d, val, null, store), campo = c.querySelector('[data-key]');
       var rot = campo && /^(INPUT|SELECT|TEXTAREA)$/.test(campo.tagName);
-      var lab = h(rot ? 'label' : 'div', { class: 'lab', for: rot ? campo.id : null }, h('b', { text: d.code }), ' ' + d.label);
+      var lab = h(rot ? 'label' : 'div', { class: 'lab', for: rot ? campo.id : null }, h('b', { text: d.code }), ' ' + d.label, d.obrig ? h('span', { class: 'obrig', text: ' (obrigatório)' }) : null);
       row = h('div', { class: 'row' }, lab, d.hint ? h('div', { class: 'hint rhint', text: LV.clean(d.hint) }) : null, c);
       c.removeAttribute('data-when'); c.hidden = false;
     }
@@ -448,7 +504,7 @@
 
   /* trata qualquer alteracao dentro de um container.
      getStore(criar) devolve o objeto onde gravar (ou null se ainda nao existe e criar e falso). */
-  function ligaCampos(cont, getStore, onchange) {
+  function ligaCampos(cont, getStore, onchange, guarda) {
     function defDe(key) { return S.model.fields[key] || (cont._defs && cont._defs[key]); }
     function aplica(el) {
       var key = el.getAttribute('data-key') || el.getAttribute('data-mk'); if (!key) return;
@@ -459,6 +515,7 @@
       }
       if (kind === 'date') v = LV.isoToBr(v);
       if (kind === 'num') v = el.validity && el.validity.badInput ? 'inválido' : v.trim();
+      if (guarda && el.type === 'checkbox' && guarda(key, v) === false) { el.checked = !el.checked; return; }   /* desmarcar com confirmacao */
       var st = getStore(v !== '');
       if (st) st[key] = v;
       var fb = cont.querySelector('.fmtshow[data-for="' + key + '"]');
@@ -507,26 +564,33 @@
     });
     Array.prototype.forEach.call(cont.querySelectorAll('[data-calc]'), function (el) {
       var d = defDe(el.getAttribute('data-calc')); if (!d) return;
-      var st = d.ent ? store : S.cur.dados;
-      el.textContent = txtCalc(d, st);
+      el.textContent = txtCalc(d, store);
     });
   }
 
-  /* ---------- Bloco ---------- */
-  function vBloco(n, foco) {
-    revogaUrls();
-    var M = S.model, l = S.cur, b = M.blocks[n - 1];
-    if (!b) return go('/lev/' + l.id + '/b/1');
-    if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
-    l.bloco_atual = n; mark();
-    var sel = h('select', { id: 'bsel', 'aria-label': 'Ir para o bloco', onchange: function () { go(this.value === 'fin' ? '/lev/' + l.id + '/finalizar' : '/lev/' + l.id + '/b/' + this.value); } },
-      M.blocks.map(function (x) { var p = blocoProg(x, l); return h('option', { value: x.id, text: x.title.replace(/^Bloco (\d+)\. /, '$1. ') + (x.id === '7' ? ' (' + p.n + ' entrev.)' : ' (' + Math.round(100 * p.f / (p.t || 1)) + '%)') }); }),
-      h('option', { value: 'fin', text: 'Revisar e finalizar' }));
-    sel.value = String(n);
-    var body = h('div', { class: 'blk', id: 'blk' });
-    if (b.lead) body.appendChild(h('details', { class: 'lead' }, h('summary', { text: 'Orientações do bloco' }), h('p', { text: LV.clean(typeof b.lead === 'string' ? b.lead : b.lead.join(' ')) })));
-    if (n === 1) body.appendChild(infoUnidade(l.unidade));
-    b.items.forEach(function (it) {
+  /* ---------- Blocos comuns e avaliacao por area ---------- */
+  var PASSOS = ['b/1', 'b/2', 'areas', 'b/9', 'b/10'];
+  function passoDe(l, atual, delta) { var i = PASSOS.indexOf(atual) + delta; return i >= 0 && i < PASSOS.length ? PASSOS[i] : null; }
+  function tituloCurto(b) { return b.title.replace(/^Bloco (\d+)\. /, '$1. '); }
+  /* menu de navegacao: blocos comuns, areas e revisao final */
+  function menuPassos(l, atual) {
+    var M = S.model;
+    var sel = h('select', { id: 'bsel', 'aria-label': 'Ir para a etapa', onchange: function () {
+      var v = this.value;
+      go('/lev/' + l.id + '/' + (v === 'fin' ? 'finalizar' : v));
+    } });
+    PASSOS.forEach(function (pa) {
+      if (pa === 'areas') { sel.appendChild(h('option', { value: 'areas', text: 'Áreas de atendimento (' + LV.areasMarcadas(l, M).length + ' marcada(s))' })); return; }
+      var id = pa.split('/')[1], b = M.blocks.filter(function (x) { return x.id === id; })[0], p = blocoProg(b, l);
+      sel.appendChild(h('option', { value: pa, text: tituloCurto(b) + ' (' + Math.round(100 * p.f / (p.t || 1)) + '%)' }));
+    });
+    sel.appendChild(h('option', { value: 'fin', text: 'Revisar e finalizar' }));
+    sel.value = atual === 'fin' ? 'fin' : (PASSOS.indexOf(atual) >= 0 ? atual : (atual.indexOf('a/') === 0 ? 'areas' : 'b/1'));
+    return sel;
+  }
+  /* desenha os itens de um bloco ou parte de area na tela. store: onde ficam os valores; areaId: filtra as linhas que nao existem na area */
+  function corpoItens(items, store, areaId, body) {
+    items.forEach(function (it) {
       var alvo = body;
       if ((it.type === 'fields' || it.type === 'grid') && it.recolhido) {
         alvo = h('details', { class: 'grp' }, h('summary', { text: it.subtitle }), it.nota ? h('p', { class: 'hint', text: LV.clean(it.nota) }) : null);
@@ -537,39 +601,178 @@
       }
       if (it.type === 'fields') {
         it.rows.forEach(function (d) {
+          if (areaId && !LV.naArea(d, areaId)) return;
           if (d.kind === 'foto' || d.kind === 'fotos') alvo.appendChild(n9linha(d));
-          else alvo.appendChild(campoLinha(d, l.dados[d.key]));
+          else alvo.appendChild(campoLinha(d, store[d.key], store));
         });
       } else if (it.type === 'grid') {
         it.rows.forEach(function (r) {
+          if (areaId && r.areas && r.areas.indexOf(areaId) < 0) return;
           if (r.cgis) { alvo.appendChild(h('div', { class: 'row card2' }, h('div', { class: 'lab' }, h('b', { text: r.code }), ' ' + r.label), h('div', { class: 'cgis', text: LV.CGIS_TXT }))); return; }
-          alvo.appendChild(h('div', { class: 'row card2' }, h('div', { class: 'lab' }, h('b', { text: r.code }), ' ' + r.label), r.hint ? h('div', { class: 'hint rhint', text: LV.clean(r.hint) }) : null,
-            h('div', { class: 'cells' }, r.cells.map(function (d) { return celula(d, l.dados[d.key], d.colLabel, l.dados); }))));
+          alvo.appendChild(h('div', { class: 'row card2', 'data-row': r.code }, h('div', { class: 'lab' }, h('b', { text: r.code }), ' ' + r.label), r.hint ? h('div', { class: 'hint rhint', text: LV.clean(r.hint) }) : null,
+            h('div', { class: 'cells' }, r.cells.map(function (d) { return celula(d, store[d.key], d.colLabel, store); }))));
         });
       } else if (it.type === 'paras') {
         body.appendChild(h('details', { class: 'lead', open: true }, h('summary', { text: 'Como conduzir' }), it.items.map(function (p) { return h('p', null, h('b', { text: p[0] + ': ' }), LV.clean(p[1])); })));
       } else if (it.type === 'static') {
         body.appendChild(h('details', { class: 'lead' }, h('summary', { text: 'Regras de cor (aplicadas pela CGIS na base)' }),
           it.rows.map(function (r) { return h('p', null, h('b', { text: r[0] + ': ' }), 'Vermelho: ' + LV.clean(r[1]) + ' | Amarelo: ' + LV.clean(r[2]) + ' | Verde: ' + LV.clean(r[3])); }), it.note.map(function (x) { return h('p', { class: 'hint', text: LV.clean(x) }); })));
-      } else if (it.type === 'questions') {
-        body.appendChild(painelEntrevistas(it.prefix));
       }
     });
-    if (b.tail) body.appendChild(h('p', { class: 'hint', text: LV.clean(b.tail) }));
-    ligaCampos(body, function () { return S.cur.dados; }, function (key, v) {
-      var ak = M.apc[key];
-      if (ak && v !== '' && !S.cur.dados[ak]) {
-        var hora = LV.agoraHora(); S.cur.dados[ak] = hora;
+  }
+  /* hora da primeira contagem: grava quando o primeiro outro campo do mesmo grupo recebe valor */
+  function aoMudarApc(body, getStore) {
+    return function (key, v) {
+      var ak = S.model.apc[key], st = getStore(false);
+      if (ak && v !== '' && st && !st[ak]) {
+        var hora = LV.agoraHora(); st[ak] = hora;
         var inp = body.querySelector('[data-key="' + ak + '"]'); if (inp) inp.value = hora;
         var fb = body.querySelector('.fmtshow[data-for="' + ak + '"]'); if (fb) fb.textContent = 'Registrado: ' + hora;
       }
-    });
-    var ant = n > 1 ? h('a', { class: 'btn sec', id: 'btn-ant', href: '#/lev/' + l.id + '/b/' + (n - 1), text: 'Anterior' }) : h('a', { class: 'btn sec', href: '#/', text: 'Início' });
-    var prox = n < M.blocks.length ? h('a', { class: 'btn', id: 'btn-prox', href: '#/lev/' + l.id + '/b/' + (n + 1), text: 'Próximo' }) : h('a', { class: 'btn', id: 'btn-rev', href: '#/lev/' + l.id + '/finalizar', text: 'Revisar e finalizar' });
+    };
+  }
+  /* 1.30: desmarcar uma area pede confirmacao e apaga os dados dela */
+  function guardaAreas(key, v) {
+    if (key !== 'c1_30') return true;
+    var M = S.model, l = S.cur, antes = LV.areasMarcadas(l, M);
+    var marc = v.split('; ').filter(Boolean);
+    var depois = M.areas.filter(function (a) { return marc.indexOf(a.nome) >= 0; }).map(function (a) { return a.id; });
+    var tiradas = antes.filter(function (id) { return depois.indexOf(id) < 0; });
+    if (!tiradas.length) return true;
+    var nomes = tiradas.map(function (id) { return LV.areaNome(M, id); }).join(', ');
+    if (!confirm('Os dados da área ' + nomes + ' serão apagados. Deseja continuar?')) return false;
+    tiradas.forEach(function (id) { if (l.areas) delete l.areas[id]; });
+    return true;
+  }
+
+  function vBloco(id, foco) {
+    revogaUrls();
+    var M = S.model, l = S.cur, b = M.blocks.filter(function (x) { return x.id === String(id); })[0];
+    if (!b) return go('/lev/' + l.id + '/b/1');
+    if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
+    var passo = 'b/' + b.id;
+    l.passo = passo; mark();
+    var sel = menuPassos(l, passo);
+    var body = h('div', { class: 'blk', id: 'blk' });
+    if (b.lead) body.appendChild(h('details', { class: 'lead' }, h('summary', { text: 'Orientações do bloco' }), h('p', { text: LV.clean(typeof b.lead === 'string' ? b.lead : b.lead.join(' ')) })));
+    if (b.id === '1') { body.appendChild(infoUnidade(l.unidade)); body.appendChild(geoBox(l)); }
+    corpoItens(b.items, l.dados, null, body);
+    if (b.tail) body.appendChild(h('p', { class: 'hint', text: LV.clean(b.tail) }));
+    var getSt = function () { return S.cur.dados; };
+    ligaCampos(body, getSt, aoMudarApc(body, getSt), guardaAreas);
+    var pa = passoDe(l, passo, -1), pr = passoDe(l, passo, 1);
+    var ant = pa ? h('a', { class: 'btn sec', id: 'btn-ant', href: '#/lev/' + l.id + '/' + pa, text: 'Anterior' }) : h('a', { class: 'btn sec', href: '#/', text: 'Início' });
+    var prox = pr ? h('a', { class: 'btn', id: 'btn-prox', href: '#/lev/' + l.id + '/' + pr, text: 'Próximo' }) : h('a', { class: 'btn', id: 'btn-rev', href: '#/lev/' + l.id + '/finalizar', text: 'Revisar e finalizar' });
     render([topbar(l.unidade.nome, '/'), h('main', { class: 'wrap' },
-      h('div', { class: 'bhead' }, sel, barra(progTotal(l)), h('div', { class: 'hint' }, h('span', { text: 'Bloco ' + n + ' de ' + M.blocks.length + ' | ' + progTotal(l) + '% do levantamento | ' }), h('span', { id: 'saveind', text: 'Salvo' }))),
+      h('div', { class: 'bhead' }, sel, barra(progTotal(l)), h('div', { class: 'hint' }, h('span', { text: 'Etapa ' + (PASSOS.indexOf(passo) + 1) + ' de ' + PASSOS.length + ' | ' + progTotal(l) + '% do levantamento | ' }), h('span', { id: 'saveind', text: 'Salvo' }))),
       body), h('nav', { class: 'bnav' }, ant, prox)]);
     if (foco) setTimeout(function () { foca(foco); }, 50);
+  }
+
+  /* ---------- Areas: seletor ---------- */
+  function statusArea(l, id) {
+    if (LV.areaConcluida(l, id)) return 'concluida';
+    if (!LV.areaLiberada(l, id, S.model)) return 'bloqueada';
+    return l.areas && l.areas[id] ? 'aberta' : 'nova';
+  }
+  var ROT_AREA = { concluida: 'Concluída', bloqueada: 'Aguardando a anterior', aberta: 'Em andamento', nova: 'Não iniciada' };
+  function vAreas() {
+    revogaUrls();
+    var M = S.model, l = S.cur;
+    if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
+    l.passo = 'areas'; mark();
+    var marc = LV.areasMarcadas(l, M), lista;
+    if (!marc.length) {
+      lista = h('div', { class: 'aviso', id: 'aviso-areas' }, h('span', { text: 'Marque antes as áreas que funcionam neste local (item 1.30, no Bloco 1). Sem isso, as avaliações de área não abrem. ' }),
+        h('a', { class: 'lk', id: 'ir-1-30', href: '#/lev/' + l.id + '/b/1?f=c1_30', text: 'Ir ao item 1.30' }));
+    } else {
+      lista = h('div', { id: 'lista-areas' }, marc.map(function (id) {
+        var st = statusArea(l, id), p = areaProg(l, id), nome = LV.areaNome(M, id);
+        var cab = h('div', { class: 'lt' }, h('b', { text: nome }), h('span', { class: 'st st-' + (st === 'concluida' ? 'concluida' : (st === 'bloqueada' ? 'bloqueada' : 'aberta')), text: ROT_AREA[st] }));
+        if (st === 'bloqueada') return h('div', { class: 'area bloq', 'data-area': id, 'data-estado': st }, cab, h('div', { class: 'hint', text: 'Disponível depois de concluir a área anterior.' }));
+        var cartao = h('div', { class: 'area', 'data-area': id, 'data-estado': st }, cab,
+          h('div', { class: 'hint', text: st === 'concluida' ? 'Concluída em ' + LV.isoParaBr(l.areas[id].concluida_em) + '.' : (st === 'aberta' ? p.f + ' de ' + p.t + ' campos respondidos.' : 'Toque em Abrir para começar.') }),
+          h('a', { class: 'btn sm', 'data-abrir': id, href: '#/lev/' + l.id + '/a/' + id + '/1', text: st === 'concluida' ? 'Ver' : (st === 'aberta' ? 'Continuar' : 'Abrir') }),
+          st === 'concluida' ? h('button', { type: 'button', class: 'btn sm sec', 'data-reabrir': id, text: 'Reabrir área', onclick: function () { reabreArea(id); } }) : null);
+        return cartao;
+      }));
+    }
+    var pa = passoDe(l, 'areas', -1), pr = passoDe(l, 'areas', 1);
+    render([topbar(l.unidade.nome, '/'), h('main', { class: 'wrap' },
+      h('div', { class: 'bhead' }, menuPassos(l, 'areas'), barra(progTotal(l)), h('div', { class: 'hint' }, h('span', { text: 'Etapa 3 de ' + PASSOS.length + ' | ' + progTotal(l) + '% do levantamento | ' }), h('span', { id: 'saveind', text: 'Salvo' }))),
+      h('div', { class: 'card' }, h('h1', { text: 'Áreas de atendimento' }),
+        h('p', { class: 'hint', text: 'As áreas abrem uma de cada vez, na ordem desta lista. Para abrir a seguinte, conclua a anterior. A área concluída pode ser reaberta para correção.' }), lista)),
+      h('nav', { class: 'bnav' }, h('a', { class: 'btn sec', id: 'btn-ant', href: '#/lev/' + l.id + '/' + pa, text: 'Anterior' }), h('a', { class: 'btn', id: 'btn-prox', href: '#/lev/' + l.id + '/' + pr, text: 'Próximo' }))]);
+  }
+  function reabreArea(id) {
+    var l = S.cur; if (!l.areas || !l.areas[id]) return;
+    l.areas[id].concluida_em = ''; save().then(function () { vAreas(); });
+  }
+
+  /* pendencias obrigatorias de uma area: formato invalido e campos obrigatorios vazios */
+  function indiceParte(d) { for (var i = 0; i < S.model.parts.length; i++) if (S.model.parts[i].id === d.block) return i + 1; return 1; }
+  LV.pendenciasArea = function (l, id, model) {
+    var p = [], A = l.areas && l.areas[id], D = A ? A.dados : {}, nome = LV.areaNome(model, id);
+    Object.keys(D).forEach(function (k) {
+      var d = model.afields[k]; if (!d) return;
+      if (!LV.valid(d.kind, D[k])) p.push({ area: id, parte: indiceParte(d), key: k, msg: nome + ', ' + d.code + (d.colLabel ? ' (' + d.colLabel + ')' : '') + ': formato inválido, ' + LV.fmtMsg[d.kind] });
+    });
+    Object.keys(model.afields).forEach(function (k) {
+      var d = model.afields[k];
+      if (!d.obrig || !LV.naArea(d, id) || !LV.visivel(d, D)) return;
+      if (D[k] === undefined || String(D[k]).trim() === '') p.push({ area: id, parte: indiceParte(d), key: k, msg: nome + ', ' + d.code + ': ' + d.label + ' (resposta obrigatória)' });
+    });
+    return p;
+  };
+
+  /* ---------- Area: cinco partes ---------- */
+  function vArea(id, n, foco) {
+    revogaUrls();
+    var M = S.model, l = S.cur, area = M.areas.filter(function (a) { return a.id === id; })[0];
+    if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
+    if (!area || LV.areasMarcadas(l, M).indexOf(id) < 0) return go('/lev/' + l.id + '/areas');
+    if (!LV.areaLiberada(l, id, M)) { toast('Conclua antes a área anterior.', 4500); return go('/lev/' + l.id + '/areas'); }
+    var pt = M.parts[n - 1]; if (!pt) return go('/lev/' + l.id + '/a/' + id + '/1');
+    var D = LV.areaDados(l, id, true), concl = LV.areaConcluida(l, id);
+    l.passo = 'a/' + id + '/' + n; mark();
+    var body = h('div', { class: 'blk', id: 'blk' });
+    var fs = h('fieldset', { class: 'fsarea', style: 'border:0;margin:0;padding:0;min-width:0', disabled: concl });
+    if (pt.lead) body.appendChild(h('details', { class: 'lead' }, h('summary', { text: 'Orientações desta parte' }), h('p', { text: LV.clean(pt.lead) })));
+    corpoItens(pt.items, D, id, fs);
+    if (pt.tail) fs.appendChild(h('p', { class: 'hint', text: LV.clean(pt.tail) }));
+    body.appendChild(fs);
+    var getSt = function () { return l.areas[id].dados; };
+    fs._defs = M.afields;   /* as chaves da area nao estao em model.fields */
+    ligaCampos(fs, getSt, aoMudarApc(fs, getSt));
+    var p = areaProg(l, id);
+    var chips = h('nav', { class: 'partes', 'aria-label': 'Partes da área' }, M.parts.map(function (x, i) {
+      return h('a', { class: 'parte' + (i + 1 === n ? ' atual' : ''), 'data-parte': i + 1, href: '#/lev/' + l.id + '/a/' + id + '/' + (i + 1), text: (i + 1) + '. ' + x.title });
+    }));
+    var avisoConcl = concl ? h('div', { class: 'aviso', id: 'area-concluida' }, h('span', { text: 'Área concluída em ' + LV.isoParaBr(l.areas[id].concluida_em) + '. ' }),
+      h('button', { type: 'button', class: 'btn sm', id: 'btn-reabrir-area', text: 'Reabrir área para corrigir', onclick: function () { l.areas[id].concluida_em = ''; save().then(function () { vArea(id, n); }); } })) : null;
+    var ant = n > 1 ? h('a', { class: 'btn sec', id: 'btn-ant', href: '#/lev/' + l.id + '/a/' + id + '/' + (n - 1), text: 'Anterior' }) : h('a', { class: 'btn sec', id: 'btn-ant', href: '#/lev/' + l.id + '/areas', text: 'Áreas' });
+    var prox;
+    if (n < M.parts.length) prox = h('a', { class: 'btn', id: 'btn-prox', href: '#/lev/' + l.id + '/a/' + id + '/' + (n + 1), text: 'Próximo' });
+    else if (concl) prox = h('a', { class: 'btn', id: 'btn-prox', href: '#/lev/' + l.id + '/areas', text: 'Voltar às áreas' });
+    else prox = h('button', { type: 'button', class: 'btn ok', id: 'btn-concluir', text: 'Concluir área', onclick: function () { concluiArea(id, n); } });
+    render([topbar(l.unidade.nome, '/lev/' + l.id + '/areas'), h('main', { class: 'wrap' },
+      h('div', { class: 'bhead' }, menuPassos(l, 'a/' + id), h('h1', { id: 'area-titulo', text: 'Área: ' + area.nome }), chips, barra(Math.round(100 * p.f / (p.t || 1))),
+        h('div', { class: 'hint' }, h('span', { text: 'Parte ' + n + ' de ' + M.parts.length + ' | ' + pt.title + ' | ' }), h('span', { id: 'saveind', text: 'Salvo' }))),
+      avisoConcl, h('div', { id: 'pend-area' }), body), h('nav', { class: 'bnav' }, ant, prox)]);
+    if (foco) setTimeout(function () { foca(foco); }, 50);
+  }
+  function concluiArea(id, n) {
+    var l = S.cur, M = S.model;
+    LV.normalizaNumeros(l, M); LV.deriva(l, S.fotos, M);
+    var p = LV.pendenciasArea(l, id, M), box = document.getElementById('pend-area');
+    if (p.length) {
+      if (box) { box.innerHTML = ''; add(box, h('div', { class: 'card2', id: 'pend-lista' }, h('b', { text: 'Para concluir a área, resolva ' + p.length + ' pendência(s):' }), p.map(function (x) {
+        return h('div', { class: 'pend' }, h('span', { text: x.msg + ' ' }), h('a', { class: 'lk', href: '#/lev/' + l.id + '/a/' + id + '/' + x.parte + '?f=' + x.key, text: 'Ir ao campo' }));
+      }))); box.scrollIntoView({ block: 'start' }); }
+      toast('Resolva as ' + p.length + ' pendência(s) da área para concluir.', 4500); return;
+    }
+    l.areas[id].concluida_em = new Date().toISOString();
+    save().then(function () { toast('Área concluída.', 2500); go('/lev/' + l.id + '/areas'); });
   }
   function foca(key) {
     var el = document.querySelector('[data-key="' + key + '"]'); if (!el) return;
@@ -580,7 +783,7 @@
   }
   function infoUnidade(u) {
     var linhas = [];
-    if (u.endereco) linhas.push('Endereço no cadastro: ' + u.endereco);
+    if (u.endereco) linhas.push('Endereço no cadastro: ' + LV.clean(u.endereco));
     if (u.horario) linhas.push('Horário no cadastro: ' + u.horario);
     if (u.tipo) linhas.push('Tipo no cadastro: ' + u.tipo);
     if (u.servicos_site && u.servicos_site.length) linhas.push('Serviços no site: ' + u.servicos_site.join(', '));
@@ -701,113 +904,6 @@
     return box;
   }
 
-  /* ---------- Assinatura na tela (10.11 e 10.13) ---------- */
-  function sigLinha(d) {
-    var l = S.cur, as = l.assinaturas && l.assinaturas[d.code];
-    var row = h('div', { class: 'row', 'data-fk': d.key });
-    var estado = h('div', { class: 'fstat', id: 'f-' + d.key, 'data-key': d.key, tabindex: '-1', text: l.dados[d.key] || (as ? 'Assinada na tela em ' + LV.isoParaBr(as.em) : 'Não assinada na tela') });
-    var msg = h('p', { class: 'msg', id: 'sig-msg-' + d.key });
-    add(row, [h('div', { class: 'lab' }, h('b', { text: d.code }), ' ' + d.label), d.hint ? h('div', { class: 'hint rhint', text: LV.clean(d.hint) }) : null, estado]);
-    if (as) row.appendChild(h('img', { class: 'sigthumb', src: as.png, alt: 'Assinatura ' + d.code }));
-    var mud = d.code === '10.11' ? LV.atesteMudou(l) : [];
-    if (mud.length) row.appendChild(h('div', { class: 'fotoaviso', id: 'sig-mudou', text: 'Atenção: ' + txtAtesteMudou(mud) + '. Refaça a assinatura.' }));
-    row.appendChild(h('div', { class: 'btnrow' },
-      h('button', { type: 'button', class: 'btn sm', 'data-sig': d.code, text: as ? 'Refazer assinatura' : 'Assinar na tela', onclick: function () { assinar(d, row, msg); } }),
-      as ? h('button', { type: 'button', class: 'btn sm sec', 'data-sig-apagar': d.code, text: 'Apagar assinatura', onclick: function () {
-        if (!confirm('Apagar a assinatura ' + d.code + '?')) return;
-        delete l.assinaturas[d.code]; LV.deriva(l, S.fotos, S.model); mark(); row.replaceWith(sigLinha(d));
-      } }) : null));
-    row.appendChild(msg);
-    return row;
-  }
-  /* o que o responsavel pela unidade atesta ao assinar o 10.11: quem levantou, a data, a hora de chegada e quem assina */
-  var ATESTADO = [['c1_18', '1.18'], ['c1_19', '1.19'], ['c1_23', '1.23'], ['c10_10', '10.10']];
-  function refAteste(D) { var r = {}; ATESTADO.forEach(function (x) { r[x[0]] = String(D[x[0]] === undefined || D[x[0]] === null ? '' : D[x[0]]); }); return r; }
-  /* itens atestados que mudaram depois da assinatura 10.11 (lista de codigos; vazia se nada mudou ou se nao ha assinatura) */
-  LV.atesteMudou = function (l) {
-    var a = l.assinaturas && l.assinaturas['10.11']; if (!a || !a.ref) return [];
-    var agora = refAteste(l.dados);
-    return ATESTADO.filter(function (x) { return agora[x[0]] !== String(a.ref[x[0]] || ''); }).map(function (x) { return x[1]; });
-  };
-  function txtAtesteMudou(mud) { return (mud.length > 1 ? 'os itens ' + mud.join(', ') + ' mudaram' : 'o item ' + mud[0] + ' mudou') + ' depois da assinatura'; }
-  function assinar(d, row, msg) {
-    var l = S.cur, D = l.dados;
-    if (d.code === '10.11' && !String(D.c10_10 || '').trim()) {
-      msg.textContent = 'Antes, preencha o item 10.10 com o nome, o cargo e o ID de quem vai assinar.'; foca('c10_10'); return;
-    }
-    msg.textContent = '';
-    var quem = d.code === '10.11' ? 'Quem assina: ' + (D.c10_10 || '') : 'Quem assina: ' + (D.c1_23 || l.levantado_por || '');
-    var dados = d.declara ? 'Quem levantou (1.23): ' + (D.c1_23 || '') + ' | Data (1.18): ' + (D.c1_18 || '') + ' | Chegada (1.19): ' + (D.c1_19 || '') : '';
-    LV.telaAssinatura({ titulo: d.code + ' ' + d.label, declara: d.declara ? LV.clean(d.declara) : '', dados: dados, quem: quem }).then(function (r) {
-      if (!r) return;
-      l.assinaturas = l.assinaturas || {}; l.assinaturas[d.code] = { png: r.png, em: new Date().toISOString() };
-      if (d.code === '10.11') l.assinaturas[d.code].ref = refAteste(D);
-      LV.deriva(l, S.fotos, S.model); mark();
-      var nova = sigLinha(d); row.replaceWith(nova);
-    });
-  }
-
-  /* ---------- Entrevistas (bloco 7) ---------- */
-  function tagsDe(prefix) { var g = S.model.ent[prefix], t = []; for (var i = 1; i <= g.n; i++) t.push(prefix + ('0' + i).slice(-2)); return t; }
-  function painelEntrevistas(prefix) {
-    var g = S.model.ent[prefix], l = S.cur;
-    var tags = tagsDe(prefix), feitas = LV.tagsRespondidas(l, S.model, prefix);
-    var livre = tags.filter(function (t) { return feitas.indexOf(t) < 0; })[0];
-    var e = LV.esperas(l, S.model), txt = null;
-    function plural(n) { return n + (n === 1 ? ' entrevista' : ' entrevistas'); }
-    if (prefix === 'E' && e.fila.n) txt = 'Espera média na fila até agora: ' + e.fila.media + ' min (' + plural(e.fila.n) + ')';
-    if (prefix === 'S' && e.saida.n) txt = 'Tempo médio da chegada à saída até agora: ' + e.saida.media + ' min (' + plural(e.saida.n) + ')';
-    return h('div', { class: 'card2 ents', 'data-prefix': prefix },
-      h('b', { text: g.subtitle + ' (' + feitas.length + ' de ' + g.n + ')' }), g.intro ? h('p', { class: 'hint', text: LV.clean(g.intro) }) : null,
-      h('p', { class: 'aviso', text: 'Nunca peça nem registre nome, documento, CPF ou placa de quem é atendido.' }),
-      txt ? h('p', { class: 'calcinfo', id: 'espera-' + prefix, text: txt }) : null,
-      h('div', { class: 'chips' }, feitas.map(function (t) { return h('a', { class: 'chip', href: '#/lev/' + l.id + '/ent/' + t, 'data-tag': t, text: t }); })),
-      livre ? h('a', { class: 'btn sm', id: 'add-' + prefix, href: '#/lev/' + l.id + '/ent/' + livre, text: 'Nova entrevista ' + livre }) : h('p', { class: 'hint', text: 'Limite de entrevistas atingido.' }));
-  }
-  function vEntrevista(tag, foco) {
-    var l = S.cur, prefix = tag && tag.charAt(0), g = S.model.ent[prefix];
-    var num = +String(tag).slice(1);
-    if (!g || !(num >= 1 && num <= g.n)) return go('/lev/' + l.id + '/b/7');
-    if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
-    var body = h('div', { class: 'blk', id: 'blk-ent' }, h('p', { class: 'aviso', text: 'Nunca peça nem registre nome, documento, CPF ou placa de quem é atendido.' }),
-      g.fields.map(function (d) { return campoLinha(d, (l.entrevistas[tag] || {})[d.key], l.entrevistas[tag] || {}); }));
-    body._defs = g.defs;
-    /* o registro so nasce na primeira resposta; nesse momento os campos auto 'agora' recebem a hora */
-    ligaCampos(body, function (criar) {
-      if (!l.entrevistas[tag]) {
-        if (!criar) return null;
-        var E = l.entrevistas[tag] = {}, hora = LV.agoraHora();
-        g.fields.forEach(function (d) {
-          if (d.auto !== 'agora') return;
-          E[d.key] = hora;
-          var inp = body.querySelector('[data-key="' + d.key + '"]'); if (inp) inp.value = hora;
-          var fb = body.querySelector('.fmtshow[data-for="' + d.key + '"]'); if (fb) fb.textContent = 'Registrado: ' + hora;
-        });
-      }
-      return l.entrevistas[tag];
-    }, function () { avChegada(); });
-    /* aviso de chegada igual (some e aparece conforme os valores, sem redesenhar a tela) */
-    var ka = prefix === 'E' ? 'c7_01' : 'c7_10', kb = prefix === 'E' ? 'c7_17' : 'c7_11';
-    var avEl = h('p', { class: 'avchegada', id: 'av-chegada', role: 'status', hidden: true, text: prefix === 'E' ? 'Chegada igual à hora da entrevista: a espera fica zero. Confirme com a pessoa.' : 'Chegada igual à hora da saída. Confirme com a pessoa.' });
-    var rowA = body.querySelector('[data-fk="' + ka + '"]'); rowA = rowA && rowA.closest('.row'); if (rowA) rowA.appendChild(avEl);
-    function avChegada() { var E = l.entrevistas[tag] || {}; avEl.hidden = !(E[ka] && E[kb] && LV.minutos(E[ka]) !== null && E[ka] === E[kb]); }
-    avChegada();
-    var tags = tagsDe(prefix);
-    render([topbar('Entrevista ' + tag, '/lev/' + l.id + '/b/7'), h('main', { class: 'wrap' },
-      h('div', { class: 'bhead' }, h('h1', { text: (prefix === 'E' ? 'Na fila: ' : 'Na saída: ') + tag }), h('div', { class: 'hint' }, h('span', { id: 'saveind', text: 'Salvo' }))), body,
-      h('button', { class: 'btn sec', id: 'ent-del', text: 'Excluir esta entrevista', onclick: function () {
-        if (!confirm('Excluir a entrevista ' + tag + '?')) return;
-        delete l.entrevistas[tag]; LV.deriva(l, S.fotos, S.model); save().then(function () { go('/lev/' + l.id + '/b/7'); });
-      } })), h('nav', { class: 'bnav' },
-      h('a', { class: 'btn sec', id: 'ent-voltar', href: '#/lev/' + l.id + '/b/7', text: 'Voltar ao bloco 7' }),
-      (function () {
-        var vazias = tags.filter(function (t) { return t !== tag && !LV.entrevistaRespondida(S.model, prefix, l.entrevistas[t]); });
-        var nx = vazias.filter(function (t) { return t > tag; })[0] || vazias[0];
-        return nx ? h('a', { class: 'btn', id: 'ent-nova', href: '#/lev/' + l.id + '/ent/' + nx, text: 'Próxima: ' + nx }) : null;
-      })())]);
-    if (foco) setTimeout(function () { foca(foco); }, 50);
-  }
-
   /* ---------- Finalizar ---------- */
   function numOuNull(v) { return /^\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? +String(v).trim() : null; }
   LV.pendencias = function (l, fotos, model) {
@@ -816,21 +912,20 @@
     falta('c1_02', 'Unidade: informe o nome (1.02)');
     falta('c1_18', 'Data da visita (1.18)'); falta('c1_19', 'Hora de chegada (1.19)');
     falta('c1_23', 'Quem levantou: nome e ID (1.23)');
+    if (!String(D.c1_30 || '').trim()) p.push({ bloco: '1', key: 'c1_30', msg: 'Áreas: marque as áreas que funcionam neste local (1.30)' });
     Object.keys(D).forEach(function (k) {
       var d = model.fields[k]; if (!d) return;
       if (!LV.valid(d.kind, D[k])) p.push({ bloco: d.block, key: k, msg: d.code + (d.colLabel ? ' (' + d.colLabel + ')' : '') + ': formato inválido, ' + LV.fmtMsg[d.kind] });
     });
     if (D.c1_19 && D.c1_20 && LV.valid('time', D.c1_19) && LV.valid('time', D.c1_20) && D.c1_20 < D.c1_19) p.push({ bloco: '1', key: 'c1_20', msg: 'Hora de saída (1.20) anterior à hora de chegada (1.19)' });
-    Object.keys(l.entrevistas || {}).forEach(function (t) {
-      var g = model.ent[t.charAt(0)]; if (!g) return;
-      g.fields.forEach(function (d) { var v = l.entrevistas[t][d.key]; if (!LV.valid(d.kind, v)) p.push({ bloco: '7', ent: t, key: d.key, msg: 'Entrevista ' + t + ', ' + d.code + ': formato inválido' }); });
+    LV.areasMarcadas(l, model).forEach(function (id) {
+      if (!LV.areaConcluida(l, id)) p.push({ area: id, parte: 1, key: null, msg: 'Área ' + LV.areaNome(model, id) + ': falta concluir a avaliação.' });
+      else LV.pendenciasArea(l, id, model).forEach(function (x) { p.push(x); });
     });
     fotos.forEach(function (f) { if (!f.revisada) p.push({ bloco: '9', key: undefined, cod: f.codigo, msg: 'Foto ' + f.codigo + ': confira rostos e placas e salve' }); });
     var semFoto = [];
     (model.calcs.foto_feita || []).forEach(function (k) { if (D[k] !== 'Feita') semFoto.push(model.fields[k].code); });
     if (semFoto.length && !String(D.c9_09 || '').trim()) p.push({ bloco: '9', key: 'c9_09', msg: 'Fotos obrigatórias não feitas: ' + semFoto.join(', ') + '. Explique no item 9.09.' });
-    var mud = LV.atesteMudou(l);
-    if (mud.length) p.push({ bloco: '10', key: 'c10_11', msg: 'Assinatura 10.11: ' + txtAtesteMudou(mud) + '. Refaça a assinatura (ou apague-a, para assinar no papel).' });
     /* finalizacao em outro dia: o aplicativo nao inventa a hora de saida */
     if (!D.c1_20 && D.c1_18 && LV.valid('date', D.c1_18) && D.c1_18 !== LV.hojeBr()) p.push({ bloco: '1', key: 'c1_20', msg: 'Hora de saída (1.20): a visita foi em outro dia. Informe a hora em que você saiu da unidade.' });
     return p;
@@ -838,42 +933,33 @@
   /* avisos: aparecem na revisao, mas nao impedem finalizar */
   LV.avisos = function (l, fotos, model) {
     var a = [], D = l.dados;
-    var c6 = numOuNull(D.c6_06), c3 = numOuNull(D.c3_01_c1);
-    if (c6 !== null && c3 !== null && c6 > c3) a.push({ bloco: '6', key: 'c6_06', msg: 'Guichês atendendo (6.06) em número maior que o total de guichês (3.01).' });
-    model.blocks.forEach(function (b) {
-      if (b.id !== '4') return;
-      b.items.forEach(function (it) {
-        if (it.type !== 'grid') return;
-        it.rows.forEach(function (r) {
-          if (r.soma_de) return;
-          var pr = null, at = null;
-          r.cells.forEach(function (d) { if (d.colLabel === 'Presentes') pr = d; if (d.colLabel === 'Atendendo') at = d; });
-          if (!pr || !at) return;
-          var vp = numOuNull(D[pr.key]), va = numOuNull(D[at.key]);
-          if (vp !== null && va !== null && va > vp) a.push({ bloco: '4', key: at.key, msg: 'Item ' + r.code + ': atendendo em número maior que presentes.' });
+    if (!(l.geo && typeof l.geo.lat === 'number')) a.push({ bloco: '1', key: null, msg: 'Localização não registrada. Toque em Registrar localização quando estiver na unidade (Bloco 1).' });
+    LV.areasMarcadas(l, model).forEach(function (id) {
+      var A = (l.areas && l.areas[id] && l.areas[id].dados) || {}, nome = LV.areaNome(model, id);
+      function aviso(parte, key, msg) { a.push({ area: id, parte: parte, key: key, msg: nome + ': ' + msg }); }
+      var c6 = numOuNull(A.c6_06), c3 = numOuNull(A.c3_01_c1);
+      if (c6 !== null && c3 !== null && c6 > c3) aviso(4, 'c6_06', 'guichês atendendo (6.06) em número maior que o total de guichês (3.01).');
+      model.parts.forEach(function (pt) {
+        pt.items.forEach(function (it) {
+          if (it.type !== 'grid') return;
+          it.rows.forEach(function (r) {
+            if (r.soma_de || (r.areas && r.areas.indexOf(id) < 0)) return;
+            var pr = null, at = null;
+            r.cells.forEach(function (d) { if (d.colLabel === 'Presentes') pr = d; if (d.colLabel === 'Atendendo') at = d; });
+            if (!pr || !at) return;
+            var vp = numOuNull(A[pr.key]), va = numOuNull(A[at.key]);
+            if (vp !== null && va !== null && va > vp) aviso(2, at.key, 'item ' + r.code + ', atendendo em número maior que presentes.');
+          });
         });
       });
+      if (['c6_02', 'c6_03', 'c6_04', 'c6_05', 'c6_06'].every(function (k) { return A[k] === undefined || A[k] === ''; })) aviso(4, 'c6_02', 'a fila não foi contada (parte Fila agora).');
     });
-    var nE = LV.tagsRespondidas(l, model, 'E').length;
-    if (nE < 5) a.push({ bloco: '7', key: null, msg: 'Menos de 5 entrevistas na fila: as cores de Fila e de Resolução ficam "Sem amostra".' });
     var sem = [];
     (model.calcs.foto_feita || []).forEach(function (k) { if (D[k] !== 'Feita') sem.push(model.fields[k].code); });
     if (sem.length && String(D.c9_09 || '').trim()) a.push({ bloco: '9', key: 'c9_09', msg: 'Fotos obrigatórias não feitas: ' + sem.join(', ') + '.' });
-    [['10.11', 'c10_11', 'do responsável pela unidade'], ['10.13', 'c10_13', 'de quem levantou']].forEach(function (x) {
-      if (!(l.assinaturas && l.assinaturas[x[0]])) a.push({ bloco: '10', key: x[1], msg: 'Assinatura ' + x[2] + ' (' + x[0] + ') não feita na tela: o PDF sai com o espaço para assinar à caneta.' });
-    });
     var forad = fotos.filter(function (f) { var i = LV.fotoInfo(f, D.c1_18 || ''); return i.fora || i.sem; }).map(function (f) { return f.codigo; })
       .sort(function (x, y) { return x < y ? -1 : (x > y ? 1 : 0); });
     if (forad.length) a.push({ bloco: '9', key: null, msg: 'Fotos que não são do dia da visita ou sem data: ' + forad.join(', ') + '.' });
-    ['E', 'S'].forEach(function (pre) {
-      var ka = pre === 'E' ? 'c7_01' : 'c7_10', kb = pre === 'E' ? 'c7_17' : 'c7_11';
-      LV.tagsRespondidas(l, model, pre).forEach(function (t) {
-        var E = l.entrevistas[t], x = LV.minutos(E[ka]), y = LV.minutos(E[kb]);
-        if (x !== null && y !== null && x > y) a.push({ bloco: '7', ent: t, key: ka, msg: 'Entrevista ' + t + ': hora de chegada posterior à hora ' + (pre === 'E' ? 'da entrevista.' : 'da saída.') });
-        else if (x !== null && x === y) a.push({ bloco: '7', ent: t, key: ka, msg: 'Entrevista ' + t + ': hora de chegada igual à hora ' + (pre === 'E' ? 'da entrevista (espera zero).' : 'da saída.') });
-      });
-    });
-    if (['c6_02', 'c6_03', 'c6_04', 'c6_05', 'c6_06'].every(function (k) { return D[k] === undefined || D[k] === ''; })) a.push({ bloco: '6', key: 'c6_02', msg: 'A fila não foi contada (Bloco 6).' });
     return a;
   };
   function vFinalizar() {
@@ -881,10 +967,17 @@
     if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
     LV.deriva(l, S.fotos, S.model);
     var p = LV.pendencias(l, S.fotos, S.model), av = LV.avisos(l, S.fotos, S.model);
-    function href(x) { return x.ent ? '#/lev/' + l.id + '/ent/' + x.ent + '?f=' + x.key : '#/lev/' + l.id + '/b/' + x.bloco + (x.key ? '?f=' + x.key : ''); }
-    var porBloco = {}; p.forEach(function (x) { (porBloco[x.bloco] = porBloco[x.bloco] || []).push(x); });
-    var lista = Object.keys(porBloco).sort(function (a, b) { return a - b; }).map(function (b) {
-      return h('div', { class: 'card2' }, h('b', { text: S.model.blocks[b - 1].title }), porBloco[b].map(function (x) {
+    function href(x) {
+      if (x.area) return '#/lev/' + l.id + '/a/' + x.area + '/' + (x.parte || 1) + (x.key ? '?f=' + x.key : '');
+      return '#/lev/' + l.id + '/b/' + x.bloco + (x.key ? '?f=' + x.key : '');
+    }
+    var M0 = S.model;
+    function grupoDe(x) { return x.area ? 'Área: ' + LV.areaNome(M0, x.area) : M0.blocks.filter(function (b) { return b.id === x.bloco; })[0].title; }
+    function ordemDe(x) { return x.area ? 2.5 + LV.areaOrdem(M0, x.area) / 10 : +x.bloco; }
+    var porGrupo = {}, ordens = {};
+    p.forEach(function (x) { var g = grupoDe(x); (porGrupo[g] = porGrupo[g] || []).push(x); ordens[g] = ordemDe(x); });
+    var lista = Object.keys(porGrupo).sort(function (a, b) { return ordens[a] - ordens[b]; }).map(function (g) {
+      return h('div', { class: 'card2' }, h('b', { text: g }), porGrupo[g].map(function (x) {
         return h('div', { class: 'pend' }, h('span', { text: x.msg + ' ' }), h('a', { class: 'lk', href: href(x), text: 'Ir ao campo' }));
       }));
     });
@@ -922,12 +1015,12 @@
         LV.garantePdf(l).catch(function () { /* o envio tenta de novo; o PDF e gerado quando for enviado */ });
       });
     }
-    render([topbar('Finalizar', '/lev/' + l.id + '/b/' + (l.bloco_atual || 1)), h('main', { class: 'wrap' },
+    render([topbar('Finalizar', '/lev/' + l.id + '/' + (l.passo || 'b/1')), h('main', { class: 'wrap' },
       h('div', { class: 'card' }, h('h1', { text: 'Revisão final' }), h('p', { text: l.unidade.nome }),
         p.length ? h('p', { class: 'msg', id: 'npend', text: p.length + ' pendência(s) para resolver:' }) : h('p', { class: 'ok', id: 'npend', text: 'Sem pendências. Campos mínimos preenchidos e formatos válidos.' })),
       lista, listaAv,
       tem ? chkLab : null, fmsg, btn,
-      h('a', { class: 'btn sec', href: '#/lev/' + l.id + '/b/' + (l.bloco_atual || 1), text: 'Voltar ao preenchimento' }))]);
+      h('a', { class: 'btn sec', href: '#/lev/' + l.id + '/' + (l.passo || 'b/1'), text: 'Voltar ao preenchimento' }))]);
   }
 
   /* ---------- Resumo / PDF / envio ---------- */
@@ -956,6 +1049,8 @@
     var p = l.pdf, pdfTxt = !p ? 'PDF: aguardando envio' : (p.estado === 'enviado' ? 'PDF: enviado à CGIS em ' + fmtDataHora(p.enviado_em) :
       (p.estado === 'erro' ? 'PDF: ainda não enviado (' + motivo(p.erro) + '). O aplicativo tenta de novo sozinho.' : 'PDF: aguardando envio'));
     render([topbar('Levantamento', '/'), h('main', { class: 'wrap' }, h('div', { class: 'card' },
+      h('button', { type: 'button', class: 'btn corrigir', id: 'btn-corrigir', text: 'Corrigir', onclick: function () { corrigir(l.id); } }),
+      h('p', { class: 'hint', text: 'Corrigir reabre este mesmo levantamento. Ao finalizar de novo, a planilha é atualizada na mesma linha.' }),
       h('h1', { text: l.unidade.nome }), h('p', null, h('span', { class: 'st st-' + l.situacao, id: 'rs-status', text: STATUS[l.situacao] })),
       h('p', { class: 'hint', text: 'Visita ' + (l.dados.c1_18 || '') + ' | finalizado em ' + fmtDataHora(l.finalizado_em) + (l.enviado_em ? ' | enviado em ' + fmtDataHora(l.enviado_em) : '') }),
       h('p', { class: 'hint', text: 'ID ' + l.id }), h('p', { class: 'hint', text: 'Fotos: ' + ne + ' de ' + nf + ' enviadas' }),
@@ -964,19 +1059,14 @@
       h('div', { class: 'card' }, h('label', { class: 'chk' }, mini, ' Incluir miniaturas das fotos no PDF'),
         navigator.canShare ? h('button', { class: 'btn', id: 'btn-share', text: 'Compartilhar PDF', onclick: function () { pdf('share'); } }) : null,
         h('button', { class: navigator.canShare ? 'btn sec' : 'btn', id: 'btn-pdf', text: 'Baixar PDF', onclick: function () { pdf('down'); } }), info,
-        h('p', { class: 'hint', text: 'O PDF segue sozinho para a CGIS, com as assinaturas feitas na tela. Se alguma assinatura ficou em branco, imprima o PDF, colha a assinatura à caneta e entregue à CGIS.' })),
+        h('p', { class: 'hint', text: 'O PDF segue sozinho para a CGIS.' })),
       h('div', { class: 'card' }, l.situacao === 'enviado' ? h('p', { class: 'ok', text: 'Recebido pelo servidor.' }) : null,
-        l.situacao !== 'enviado' || (p && p.estado !== 'enviado') ? h('button', { class: 'btn', id: 'btn-enviar', text: 'Enviar agora', onclick: function () { enviarAgora(info); } }) : null,
-        h('button', { class: 'btn sec', id: 'btn-reabrir', text: 'Reabrir para correção', onclick: function () {
-          if (!confirm('Reabrir este levantamento para correção? Será preciso finalizar de novo.')) return;
-          l.situacao = 'rascunho'; (l.reaberturas = l.reaberturas || []).push(new Date().toISOString()); l.proxima_tentativa = null;
-          save().then(function () { go('/lev/' + l.id + '/b/1'); });
-        } })),
+        l.situacao !== 'enviado' || (p && p.estado !== 'enviado') ? h('button', { class: 'btn', id: 'btn-enviar', text: 'Enviar agora', onclick: function () { enviarAgora(info); } }) : null),
       h('a', { class: 'btn sec', href: '#/', text: 'Voltar ao início' }),
-      l.situacao === 'enviado' || true ? h('button', { class: 'btn danger', id: 'btn-apagar', text: 'Apagar do aparelho', onclick: function () {
+      h('button', { class: 'btn danger', id: 'btn-apagar', text: 'Apagar do aparelho', onclick: function () {
         if (!confirm('Apagar este levantamento deste aparelho? ' + (l.situacao === 'enviado' ? '' : 'ELE AINDA NÃO FOI ENVIADO.'))) return;
         LV.db.delFotosDe(l.id).then(function () { return LV.db.delAnexosDe(l.id); }).then(function () { return LV.db.delLev(l.id); }).then(function () { S.cur = null; go('/'); });
-      } }) : null)]);
+      } }))]);
   }
 
   /* ---------- Levantamento de versao anterior ---------- */

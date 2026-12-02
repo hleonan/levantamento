@@ -142,25 +142,30 @@
     });
   }
 
-  /* so vao entrevistas com resposta (versao antiga segue como esta) */
-  function entrevistasEnvio(l) {
-    var M = LV.model, E = l.entrevistas || {};
-    return Object.keys(E).sort().filter(function (t) { return !M || l.versao_instrumento !== M.spec.version || LV.entrevistaRespondida(M, t.charAt(0), E[t]); })
-      .map(function (t) { return { pessoa: t, dados: E[t] }; });
+  /* areas do levantamento, na ordem fixa da lista: so as que tem registro (as marcadas em 1.30 e abertas) */
+  function areasEnvio(l) {
+    var M = LV.model; if (!M) return [];
+    return M.areas.filter(function (a) { return l.areas && l.areas[a.id]; }).map(function (a) {
+      var r = l.areas[a.id];
+      return { area: a.nome, ordem: LV.areaOrdem(M, a.id), concluida_em: r.concluida_em || '', dados: r.dados || {} };
+    });
   }
 
   LV.payloadLev = function (l, fotos) {
-    var u = l.unidade || {};
+    var u = l.unidade || {}, g = l.geo || null;
     if (LV.model && l.versao_instrumento === LV.model.spec.version) LV.deriva(l, fotos, LV.model);
-    return {
+    var p = {
       id: l.id, versao_instrumento: l.versao_instrumento, versao_app: l.versao_app,
       unidade_id: u.id, unidade_nome: u.nome, tipo: (l.dados.c1_03 || u.tipo || ''), municipio: (l.dados.c1_06 || u.municipio || ''), zona: u.zona || '',
       levantado_por: l.levantado_por, perfil: l.perfil, situacao: 'finalizado',
       teste: !!(LV.model && LV.model.spec.teste && LV.model.spec.teste.ativo),
       criado_em: l.criado_em, primeira_finalizacao_em: l.primeira_finalizacao_em || l.finalizado_em, finalizado_em: l.finalizado_em, reaberturas: l.reaberturas || [],
-      dados: l.dados, entrevistas: entrevistasEnvio(l),
+      geo_lat: g && typeof g.lat === 'number' ? g.lat : '', geo_lon: g && typeof g.lon === 'number' ? g.lon : '',
+      geo_precisao_m: g && typeof g.precisao_m === 'number' ? g.precisao_m : '', geo_em: g ? (g.em || '') : '',
+      dados: l.dados, areas: areasEnvio(l),
       fotos: fotos.map(function (f) { return { codigo: f.codigo }; })
     };
+    return p;
   };
 
   function atual(l) { return !LV.model || l.versao_instrumento === LV.model.spec.version; }
@@ -185,7 +190,7 @@
     });
   }
 
-  /* ---------- PDF do levantamento (com as assinaturas feitas na tela) ---------- */
+  /* ---------- PDF do levantamento ---------- */
   var geracoes = {};
   /* Garante o PDF guardado em anexos para a finalizacao atual; gera de novo se faltar ou se for de outra finalizacao. */
   LV.garantePdf = function (l) {
@@ -264,7 +269,7 @@
             if (parar) return;
             var precisaDados = l.situacao === 'finalizado' || l.situacao === 'aguardando';
             var novo = !V || l.versao_instrumento === V;
-            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 3) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
+            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 4) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
             var etapaDados = !precisaDados ? Promise.resolve(false) : pre.then(function () { return enviaUm(l, c); }).then(function () {
               l.situacao = 'enviado'; l.enviado_em = new Date().toISOString(); l.tentativas = 0; l.ultimo_erro = ''; l.proxima_tentativa = null;
               res.enviados++;

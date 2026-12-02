@@ -193,7 +193,7 @@
   "tipo": "CIRETRAN",
   "municipio": "Itaguaí",
   "nome": "CIRETRAN Itaguaí",
-  "endereco": "RODOVIA RIO SANTOS S/Nº - LOTE B LOJAS 1047/1079 – SHOPPING PÁTIO MIX - PONTE PRETA",
+  "endereco": "RODOVIA RIO SANTOS S/Nº - LOTE B LOJAS 1047/1079 - SHOPPING PÁTIO MIX - PONTE PRETA",
   "horario": "SEG. A SEXTA, DE 8H ÀS 17H",
   "servicos_site": [
    "CIRETRAN/SAT",
@@ -203,7 +203,7 @@
   "postos": [
    "CIRETRAN cod 20",
    "HAB ITAGUAÍ cod 1020",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV ITAGUAÍ cod 821"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV ITAGUAÍ cod 821"
   ],
   "conf": "a validar",
   "zona": "",
@@ -969,7 +969,7 @@
   "tipo": "SAT",
   "municipio": "Cordeiro",
   "nome": "SAT Cordeiro",
-  "endereco": "AV: PRESIDENTE VARGAS, 110 – LJ 113 – PARQUE SHOPPING - CENTRO",
+  "endereco": "AV: PRESIDENTE VARGAS, 110 - LJ 113 - PARQUE SHOPPING - CENTRO",
   "horario": "SEG. A SEXTA, DE 8H ÀS 17H",
   "servicos_site": [
    "CIRETRAN/SAT"
@@ -1282,7 +1282,7 @@
   "tipo": "SAT",
   "municipio": "Natividade",
   "nome": "SAT Natividade",
-  "endereco": "AV. DR. TANCREDO LOPES – CENTRO COMERCIAL COMVACA, LJ6 - MORADA DO ENGENHO",
+  "endereco": "AV. DR. TANCREDO LOPES - CENTRO COMERCIAL COMVACA, LJ6 - MORADA DO ENGENHO",
   "horario": "SEG. A SEXTA, DE 8H ÀS 17H",
   "servicos_site": [
    "CIRETRAN/SAT"
@@ -1457,7 +1457,7 @@
   "tipo": "SAT",
   "municipio": "Porto Real",
   "nome": "SAT Porto Real",
-  "endereco": "AV. DOM PEDRO II, Nº 1203 / LJ – 03 - CENTRO",
+  "endereco": "AV. DOM PEDRO II, Nº 1203 / LJ - 03 - CENTRO",
   "horario": "SEG. A SEXTA, DE 8H ÀS 17H",
   "servicos_site": [
    "CIRETRAN/SAT"
@@ -1966,7 +1966,7 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "obs": "HABBIO/SÃO JOÃO DE MERITI RIO POUPATEMPO: município do nome no contrato (São João de Meriti) difere do município do site (Duque de Caxias); endereço (rua e número) coincide — possível troca de nome/endereço no contrato",
+  "obs": "HABBIO/SÃO JOÃO DE MERITI RIO POUPATEMPO: município do nome no contrato (São João de Meriti) difere do município do site (Duque de Caxias); endereço (rua e número) coincide - possível troca de nome/endereço no contrato",
   "fonte": "site e contratos"
  },
  {
@@ -1981,7 +1981,7 @@
   ],
   "postos": [
    "HAB RIO POUPA TEMPO - BANGU cod 9994",
-   "DRV RIO POUPA TEMPO – ZONA OESTE cod 810"
+   "DRV RIO POUPA TEMPO - ZONA OESTE cod 810"
   ],
   "conf": "",
   "zona": "Zona Oeste",
@@ -1990,7 +1990,7 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "obs": "HABBIO/DUQUE DE CAXIAS RIO POUPA TEMPO: município do nome no contrato (Duque de Caxias) difere do município do site (Rio de Janeiro); endereço (rua e número) coincide — possível troca de nome/endereço no contrato",
+  "obs": "HABBIO/DUQUE DE CAXIAS RIO POUPA TEMPO: município do nome no contrato (Duque de Caxias) difere do município do site (Rio de Janeiro); endereço (rua e número) coincide - possível troca de nome/endereço no contrato",
   "fonte": "site e contratos"
  },
  {
@@ -2006,7 +2006,7 @@
   "postos": [
    "HAB RIO POUPA TEMPO - SÃO JOÃO DE MERITI cod 222",
    "DRV SÃO JOÃO DE MERITI cod 040",
-   "DRV RIO POUPA TEMPO – SÃO JOÃO DE MERITI cod 829"
+   "DRV RIO POUPA TEMPO - SÃO JOÃO DE MERITI cod 829"
   ],
   "conf": "a validar",
   "zona": "",
@@ -2016,14 +2016,14 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "obs": "HABBIO/BANGU RIO POUPATEMPO: município do nome no contrato (Rio de Janeiro) difere do município do site (São João de Meriti); endereço (rua e número) coincide — possível troca de nome/endereço no contrato",
+  "obs": "HABBIO/BANGU RIO POUPATEMPO: município do nome no contrato (Rio de Janeiro) difere do município do site (São João de Meriti); endereço (rua e número) coincide - possível troca de nome/endereço no contrato",
   "fonte": "site e contratos"
  },
  {
   "tipo": "Posto de Atendimento",
   "municipio": "Cabo Frio",
   "nome": "Shopping Unapark",
-  "endereco": "AVENIDA INDEPENDÊNCIA, LOTE 16 – QUADRA 15",
+  "endereco": "AVENIDA INDEPENDÊNCIA, LOTE 16 - QUADRA 15",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2031,7 +2031,7 @@
   ],
   "postos": [
    "HAB SHOPPING UNAPARK cod 9972",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV CABO FRIO - UNAMAR cod 825"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV CABO FRIO - UNAMAR cod 825"
   ],
   "conf": "",
   "zona": "",
@@ -2046,7 +2046,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Campos dos Goytacazes",
   "nome": "Campos II",
-  "endereco": "AV. NILO PEÇANHA, 614 – SHOPPING ESTRADA - CENTRO",
+  "endereco": "AV. NILO PEÇANHA, 614 - SHOPPING ESTRADA - CENTRO",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2055,7 +2055,7 @@
   "postos": [
    "HAB CAMPOS II cod 9988",
    "DRV CAMPOS II cod 059",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV CAMPOS cod 831"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV CAMPOS cod 831"
   ],
   "conf": "",
   "zona": "",
@@ -2073,7 +2073,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Campos dos Goytacazes",
   "nome": "Campos III",
-  "endereco": "AV. SEN. JOSÉ CARLOS PEREIRA PINTO, 442 – GUARUS PLAZA SHOPPING PARQUE CALABOUÇO",
+  "endereco": "AV. SEN. JOSÉ CARLOS PEREIRA PINTO, 442 - GUARUS PLAZA SHOPPING PARQUE CALABOUÇO",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2081,7 +2081,7 @@
   ],
   "postos": [
    "HAB CAMPOS III cod 6418",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV GUARUS cod 830"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV GUARUS cod 830"
   ],
   "conf": "",
   "zona": "",
@@ -2106,7 +2106,7 @@
   ],
   "postos": [
    "HAB MERCADO MUNICIPAL DE NITERÓI cod 9970",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV NITERÓI - MERCADO MUNICIPAL cod 824"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV NITERÓI - MERCADO MUNICIPAL cod 824"
   ],
   "conf": "",
   "zona": "",
@@ -2152,7 +2152,7 @@
   ],
   "postos": [
    "HAB SHOPPING ESTAÇÃO ITAIPAVA cod 9973",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV PETRÓPOLIS / ITAIPAVA cod 815"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV PETRÓPOLIS / ITAIPAVA cod 815"
   ],
   "conf": "",
   "zona": "",
@@ -2177,7 +2177,7 @@
   ],
   "postos": [
    "HAB RESENDE cod 1842",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV RESENDE cod 820"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV RESENDE cod 820"
   ],
   "conf": "",
   "zona": "",
@@ -2194,7 +2194,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Rio de Janeiro",
   "nome": "Américas Shopping",
-  "endereco": "AV. DAS AMERICAS, 15.500 – G: 01 - RECREIO DOS BANDEIRANTES",
+  "endereco": "AV. DAS AMERICAS, 15.500 - G: 01 - RECREIO DOS BANDEIRANTES",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2202,7 +2202,7 @@
   ],
   "postos": [
    "HAB AMÉRICAS SHOPPING cod 9980",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV RECREIO cod 817"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV RECREIO cod 817"
   ],
   "conf": "",
   "zona": "Zona Oeste",
@@ -2218,7 +2218,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Rio de Janeiro",
   "nome": "Barra da Tijuca",
-  "endereco": "AVENIDA AYRTON SENNA, 2541 – SHOPPING AEROTOWN",
+  "endereco": "AVENIDA AYRTON SENNA, 2541 - SHOPPING AEROTOWN",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2244,7 +2244,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Rio de Janeiro",
   "nome": "Center Shopping",
-  "endereco": "AV. GEREMARIO DANTAS, 404 – G-02 (TANQUE - JACAREPAGUÁ)",
+  "endereco": "AV. GEREMARIO DANTAS, 404 - G-02 (TANQUE - JACAREPAGUÁ)",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2252,7 +2252,7 @@
   ],
   "postos": [
    "HAB CENTER SHOPPING cod 9978",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV JACAREPAGUÁ cod 816"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV JACAREPAGUÁ cod 816"
   ],
   "conf": "",
   "zona": "Zona Oeste",
@@ -2268,7 +2268,7 @@
   "tipo": "Posto de Atendimento",
   "municipio": "Rio de Janeiro",
   "nome": "Guadalupe Shopping",
-  "endereco": "AV. BRASIL, 22.155 – LOJAS 206/11/12/13/14",
+  "endereco": "AV. BRASIL, 22.155 - LOJAS 206/11/12/13/14",
   "horario": "",
   "servicos_site": [
    "Habilitação",
@@ -2276,7 +2276,7 @@
   ],
   "postos": [
    "HAB GUADALUPE SHOPPING cod 9981",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV GUADALUPE cod 814"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV GUADALUPE cod 814"
   ],
   "conf": "",
   "zona": "Zona Norte",
@@ -2376,7 +2376,7 @@
   ],
   "postos": [
    "HAB SULACAP SHOPPING cod 9967",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV SULACAP cod 826"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV SULACAP cod 826"
   ],
   "conf": "",
   "zona": "Zona Oeste",
@@ -2400,7 +2400,7 @@
   ],
   "postos": [
    "HAB VIA BRASIL cod 9987",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV IRAJÁ cod 813"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV IRAJÁ cod 813"
   ],
   "conf": "",
   "zona": "Zona Norte",
@@ -2424,7 +2424,7 @@
   ],
   "postos": [
    "HAB WEST SHOPPING cod 9975",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV WEST SHOPPING cod 822"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV WEST SHOPPING cod 822"
   ],
   "conf": "",
   "zona": "Zona Oeste",
@@ -2474,7 +2474,7 @@
   ],
   "postos": [
    "HAB SÃO JOÃO DE MERITI cod 1951",
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV VILAR DOS TELES cod 819"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV VILAR DOS TELES cod 819"
   ],
   "conf": "",
   "zona": "",
@@ -2557,7 +2557,7 @@
   "tipo": "Posto de Habilitação",
   "municipio": "Cordeiro",
   "nome": "Cordeiro",
-  "endereco": "RUA SÃO SEBASTIÃO, 8 – LOJA 2",
+  "endereco": "RUA SÃO SEBASTIÃO, 8 - LOJA 2",
   "horario": "",
   "servicos_site": [
    "Habilitação"
@@ -2579,7 +2579,7 @@
   "tipo": "Posto de Habilitação",
   "municipio": "Itaboraí",
   "nome": "Itaboraí Plaza Shopping",
-  "endereco": "BR 101 – KM 295 – SENTIDO NORTE BLOCO SHOPPING / Nº DA LOJA 004-B",
+  "endereco": "BR 101 - KM 295 - SENTIDO NORTE BLOCO SHOPPING / Nº DA LOJA 004-B",
   "horario": "",
   "servicos_site": [
    "Habilitação"
@@ -2773,7 +2773,7 @@
   "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "Campo Grande",
-  "endereco": "ESTRADA DO MONTEIRO, 1200 – PARK SHOPPING",
+  "endereco": "ESTRADA DO MONTEIRO, 1200 - PARK SHOPPING",
   "horario": "",
   "servicos_site": [
    "Habilitação"
@@ -2905,14 +2905,14 @@
  {
   "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
-  "nome": "Madureira II – Vaz Lobo",
+  "nome": "Madureira II - Vaz Lobo",
   "endereco": "AV. MINISTRO EDGARD ROMERO, 878",
   "horario": "",
   "servicos_site": [
    "Habilitação"
   ],
   "postos": [
-   "HAB MADUREIRA II – VAZ LOBO cod 9982"
+   "HAB MADUREIRA II - VAZ LOBO cod 9982"
   ],
   "conf": "",
   "zona": "Zona Norte",
@@ -2928,7 +2928,7 @@
   "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "Maré",
-  "endereco": "RUA PRINCIPAL, S/N – BAIXA DO SAPATEIRO",
+  "endereco": "RUA PRINCIPAL, S/N - BAIXA DO SAPATEIRO",
   "horario": "",
   "servicos_site": [
    "Habilitação"
@@ -2994,14 +2994,14 @@
  {
   "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
-  "nome": "OUVIDOR – 15º CARTÓRIO DE OFÍCIO",
+  "nome": "OUVIDOR - 15º CARTÓRIO DE OFÍCIO",
   "endereco": "RUA DO OUVIDOR, 89",
   "horario": "",
   "servicos_site": [
    "Habilitação"
   ],
   "postos": [
-   "HAB OUVIDOR – 15º CARTÓRIO DE OFÍCIO cod 9976"
+   "HAB OUVIDOR - 15º CARTÓRIO DE OFÍCIO cod 9976"
   ],
   "conf": "",
   "zona": "Centro",
@@ -3166,14 +3166,14 @@
  {
   "tipo": "USV",
   "municipio": "Itaboraí",
-  "nome": "Unidade de Serviços de Veículos – USV Itaboraí",
+  "nome": "Unidade de Serviços de Veículos - USV Itaboraí",
   "endereco": "RODOVIA BR 101, KM 295, S/N",
   "horario": "",
   "servicos_site": [
    "Veículos"
   ],
   "postos": [
-   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS – USV ITABORAÍ cod 818"
+   "DRV UNIDADE DE SERVIÇOS DE VEÍCULOS - USV ITABORAÍ cod 818"
   ],
   "conf": "",
   "zona": "",
@@ -3784,7 +3784,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Aperibé",
   "nome": "Aperibé",
-  "endereco": "Rua Juvenal Leal, 264 – Centro",
+  "endereco": "Rua Juvenal Leal, 264 - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -3835,7 +3835,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Cabo Frio",
   "nome": "Cabo Frio",
-  "endereco": "Rua Jorge Lócio, S/N – Centro",
+  "endereco": "Rua Jorge Lócio, S/N - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -3852,7 +3852,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Casimiro de Abreu",
   "nome": "Casimiro de Abreu",
-  "endereco": "Rua Mário Costa, 238 – Centro",
+  "endereco": "Rua Mário Costa, 238 - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -3975,7 +3975,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Niterói",
   "nome": "Hospital Azevedo Lima - Niterói",
-  "endereco": "Rua Teixeira de Freitas, 30 - Fonseca – Niterói",
+  "endereco": "Rua Teixeira de Freitas, 30 - Fonseca - Niterói",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -3992,7 +3992,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Nova Iguaçu",
   "nome": "Maternidade Mariana Bulhões",
-  "endereco": "Av. Gov. Roberto Silveira, 2012 – Nova Iguaçu",
+  "endereco": "Av. Gov. Roberto Silveira, 2012 - Nova Iguaçu",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4078,8 +4078,8 @@
   "id": "U189",
   "tipo": "Consta só em contrato",
   "municipio": "Rio de Janeiro",
-  "nome": "Cesarão – Sta. Cruz",
-  "endereco": "Av. Canal, S/N – Conj. Cesarão - Sta Cruz – RJ",
+  "nome": "Cesarão - Sta. Cruz",
+  "endereco": "Av. Canal, S/N - Conj. Cesarão - Sta Cruz - RJ",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4184,7 +4184,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Rio de Janeiro",
   "nome": "Hosp. Albert Schwartz",
-  "endereco": "Rua Nilópolis, 329 – Realengo",
+  "endereco": "Rua Nilópolis, 329 - Realengo",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4234,7 +4234,7 @@
   "id": "U198",
   "tipo": "Consta só em contrato",
   "municipio": "Saquarema",
-  "nome": "Hospital dos Lagos – Bacaxá",
+  "nome": "Hospital dos Lagos - Bacaxá",
   "endereco": "Rua Manoel Domingos dos Santos, nº. 725/ Bacaxá - Saquarema",
   "horario": "",
   "servicos_site": [],
@@ -4252,7 +4252,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Saquarema",
   "nome": "Saquarema",
-  "endereco": "Av. Saquarema, 5123 – Bacaxá",
+  "endereco": "Av. Saquarema, 5123 - Bacaxá",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4286,7 +4286,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Sumidouro",
   "nome": "Sumidouro",
-  "endereco": "Rua 10 de Junho, nº. 110 – Centro",
+  "endereco": "Rua 10 de Junho, nº. 110 - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4319,7 +4319,7 @@
   "id": "U203",
   "tipo": "Consta só em contrato",
   "municipio": "São Gonçalo",
-  "nome": "São Gonçalo – Rocha",
+  "nome": "São Gonçalo - Rocha",
   "endereco": "Rua José Lourenço de Azevedo, 44/lj 10 - Rocha",
   "horario": "",
   "servicos_site": [],
@@ -4371,7 +4371,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "São Sebastião do Alto",
   "nome": "São Sebastião do Alto",
-  "endereco": "Rua Dr. Júlio Vieiras, 135 – Centro",
+  "endereco": "Rua Dr. Júlio Vieiras, 135 - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4424,7 +4424,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Valença",
   "nome": "Valença",
-  "endereco": "Praça Paulo de Frontin, nº. 22 - A – Centro",
+  "endereco": "Praça Paulo de Frontin, nº. 22 - A - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [
@@ -4443,7 +4443,7 @@
   "tipo": "Consta só em contrato",
   "municipio": "Volta Redonda",
   "nome": "Volta Redonda",
-  "endereco": "Av. Pres. Getúlio Vargas, nº. 759 – Centro",
+  "endereco": "Av. Pres. Getúlio Vargas, nº. 759 - Centro",
   "horario": "",
   "servicos_site": [],
   "servicos_contrato": [

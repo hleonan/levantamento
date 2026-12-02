@@ -1,4 +1,4 @@
-/* Fotos: compressao no aparelho, data da foto (EXIF), tela de foto para cobrir rostos e placas (pixelacao irreversivel) e tela de assinatura */
+/* Fotos: compressao no aparelho, data da foto (EXIF), tela de foto para cobrir rostos e placas (pixelacao irreversivel) */
 (function () {
   var LV = window.LV = window.LV || {};
   var MAXLADO = 1600, QUAL = 0.7;
@@ -107,7 +107,7 @@
      (assim a proxima tela so abre depois, sem a tecla Voltar desfeita no meio). aoFechar roda so quando a tela foi fechada por fora (Voltar, rota). */
   LV.abreTela = function (ov, aoFechar) {
     var fechada = false, empurrou = false, f = LV.model && LV.model.spec && LV.model.spec.teste;
-    Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); }); /* nenhum aviso antigo por cima da foto ou do quadro de assinar */
+    Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); }); /* nenhum aviso antigo por cima da foto */
     if (f && f.ativo) {
       var fx = document.createElement('div'); fx.className = 'faixa-teste'; fx.textContent = f.texto;
       var topo = ov.firstChild; ov.insertBefore(fx, topo);
@@ -132,7 +132,7 @@
     };
   };
 
-  /* O dedo sobre o quadro (foto ou assinatura) fica so com o aplicativo: o navegador nao rola a tela nem trata o gesto como arremesso.
+  /* O dedo sobre o quadro da foto fica so com o aplicativo: o navegador nao rola a tela nem trata o gesto como arremesso.
      Sem isto, depois de um risco rapido o navegador engole o primeiro toque seguinte num botao (ele serve para "parar o arremesso"). */
   function soMeu(cv) {
     cv.style.touchAction = 'none';
@@ -220,67 +220,6 @@
         window.addEventListener('resize', ajusta);
         ajusta(); setTimeout(ajusta, 60);
       });
-    });
-  };
-
-  /* ---------- tela de assinatura com o dedo ----------
-     op: {titulo, declara, dados, quem}. Resolve {png} ou null (Cancelar/Voltar). */
-  LV.telaAssinatura = function (op) {
-    return new Promise(function (resolve) {
-      var ov = document.createElement('div'); ov.className = 'overlay ov-sig'; ov.setAttribute('role', 'dialog');
-      ov.innerHTML = '<div class="ovtop"><h2></h2><p class="ovdecl" hidden></p><p class="ovdados" hidden></p><p class="ovquem"></p><p class="ovinstr">Assine com o dedo dentro do quadro.</p></div>' +
-        '<div class="sigbox"><canvas id="sig-cv"></canvas><div class="sigbase"></div></div>' +
-        '<div class="edbar sigbar"><button class="btn sm sec" data-a="limpar" disabled>Limpar</button>' +
-        '<button class="btn sm ok" data-a="ok" disabled>Salvar assinatura</button><button class="btn sm sec" data-a="cancel">Cancelar</button></div>';
-      ov.querySelector('h2').textContent = op.titulo || 'Assinatura';
-      if (op.declara) { var dc = ov.querySelector('.ovdecl'); dc.hidden = false; dc.textContent = op.declara; }
-      if (op.dados) { var dd = ov.querySelector('.ovdados'); dd.hidden = false; dd.textContent = op.dados; }
-      ov.querySelector('.ovquem').textContent = op.quem || '';
-      var tela = LV.abreTela(ov, function () { window.removeEventListener('resize', ajusta); resolve(null); });
-      var cv = ov.querySelector('canvas'), bx = ov.querySelector('.sigbox'), ctx = cv.getContext('2d');
-      var tracos = [], atual = null, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-      function desenha() {
-        ctx.clearRect(0, 0, cv.width, cv.height); ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.2 * dpr;
-        tracos.forEach(function (t) {
-          if (t.length === 1) { ctx.beginPath(); ctx.arc(t[0].x * cv.width, t[0].y * cv.height, 1.6 * dpr, 0, 6.2832); ctx.fill(); return; }
-          ctx.beginPath(); t.forEach(function (p, i) { if (i) ctx.lineTo(p.x * cv.width, p.y * cv.height); else ctx.moveTo(p.x * cv.width, p.y * cv.height); }); ctx.stroke();
-        });
-      }
-      function ajusta() {
-        var r = bx.getBoundingClientRect(); if (!r.width || !r.height) return;
-        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); desenha();
-      }
-      function estado() { ov.querySelector('[data-a=ok]').disabled = !tracos.length; ov.querySelector('[data-a=limpar]').disabled = !tracos.length; }
-      function pt(ev) { var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)) }; }
-      soMeu(cv);
-      cv.addEventListener('pointerdown', function (ev) { atual = [pt(ev)]; tracos.push(atual); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} desenha(); estado(); ev.preventDefault(); });
-      cv.addEventListener('pointermove', function (ev) { if (!atual) return; atual.push(pt(ev)); desenha(); });
-      function solta() { atual = null; }
-      cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
-      /* PNG de fundo branco, recortado em volta dos tracos (com folga), para a assinatura ocupar o espaco dela no PDF.
-         O recorte nunca fica menor que metade da largura e 30% da altura do quadro: um risco pequeno nao vira um borrao gigante. */
-      function png() {
-        var x0 = 1, y0 = 1, x1 = 0, y1 = 0;
-        tracos.forEach(function (t) { t.forEach(function (p) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }); });
-        function faixa(a, b, min, folga) { /* intervalo [a, b] com folga, largura minima e dentro de 0..1 */
-          var c = (a + b) / 2, l = Math.min(1, Math.max(b - a + 2 * folga, min)), ini = Math.max(0, Math.min(1 - l, c - l / 2));
-          return [ini, l];
-        }
-        var fx = faixa(x0, x1, 0.5, 0.04), fy = faixa(y0, y1, 0.3, 0.06);
-        var sx = Math.round(fx[0] * cv.width), sy = Math.round(fy[0] * cv.height), sw = Math.max(1, Math.round(fx[1] * cv.width)), sh = Math.max(1, Math.round(fy[1] * cv.height));
-        var W = Math.min(600, sw), H = Math.max(1, Math.round(sh * W / sw)), c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
-        var x2 = c2.getContext('2d'); x2.fillStyle = '#fff'; x2.fillRect(0, 0, W, H); x2.drawImage(cv, sx, sy, sw, sh, 0, 0, W, H);
-        return c2.toDataURL('image/png');
-      }
-      function fecha(v) { window.removeEventListener('resize', ajusta); tela.fechar().then(function () { resolve(v); }); }
-      ov.addEventListener('click', function (ev) {
-        var el = ev.target.closest ? ev.target.closest('[data-a]') : null, a = el && el.getAttribute('data-a'); if (!a || el.disabled) return;
-        if (a === 'limpar') { tracos = []; atual = null; desenha(); estado(); }
-        else if (a === 'ok' && tracos.length) fecha({ png: png() });
-        else if (a === 'cancel') fecha(null);
-      });
-      window.addEventListener('resize', ajusta);
-      ajusta(); setTimeout(ajusta, 60);
     });
   };
 })();

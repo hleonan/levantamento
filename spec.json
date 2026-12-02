@@ -1,6 +1,6 @@
 {
  "title": "Relatório de Levantamento da Unidade de Atendimento",
- "version": "3.0",
+ "version": "4.0",
  "teste": {
   "ativo": true,
   "texto": "TESTE: sem validade"
@@ -8,7 +8,7 @@
  "intro": {
   "title": "Apresentação",
   "paras": [
-   "Este relatório oferece à Coordenadoria-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços, fila e experiência de quem é atendido. O mesmo instrumento vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
+   "Este relatório oferece à Coordenadoria-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços e fila de cada área que funciona no local. O mesmo formulário vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
   ],
   "items": [
    [
@@ -17,26 +17,26 @@
    ],
    [
     "Quem aplica",
-    "Supervisores Regionais e Agentes de Verificação do Atendimento - AVAs, designados por ordem de serviço da CGIS."
+    "Supervisores Regionais e Agentes de Verificação do Atendimento - AVAs, designados por ordem de serviço da CGIS. Os supervisores trabalham em dupla."
    ],
    [
     "Como se aplica",
-    "por aplicativo no celular de quem visita, com ou sem internet. O supervisor responde apenas o que só se vê no local. O que está em contrato ou em sistema é lançado depois pela CGIS, na base, pelo código da unidade. O que o aplicativo sabe (data, horas, cadastro, somas e médias), ele mesmo preenche."
+    "por aplicativo no celular de quem visita, com ou sem internet. Primeiro se marcam as áreas que funcionam no local. O imóvel é avaliado uma só vez, e cada área tem a sua avaliação, uma de cada vez. O supervisor responde apenas o que só se vê no local. O que está em contrato ou em sistema é lançado depois pela CGIS, na base, pelo código da unidade. O que o aplicativo sabe (data, horas, localização, cadastro e somas), ele mesmo preenche."
    ],
    [
     "O que muda em relação ao Relatório de Supervisão de Unidades 2026 (junho de 2026)",
-    "permanecem a identificação, a região e as fotos; passam a constar a contagem e o estado de cada item, as pessoas presentes no dia, a contagem da fila e a entrevista com quem aguarda atendimento. O texto livre fica restrito ao que os números não registram."
+    "permanecem a identificação, a região e as fotos; passam a constar a contagem e o estado de cada item, as pessoas presentes no dia, a contagem da fila e a informação da chefia sobre a espera. O texto livre fica restrito ao que os números não registram."
    ],
    [
     "Relação com o Formulário de Verificação de Conformidade (Minuta C)",
-    "este levantamento é o retrato de base, realizado uma vez e atualizado nas visitas seguintes apenas no que tiver mudado; a Minuta C é a verificação recorrente. Os dois instrumentos usam o mesmo código de unidade."
+    "este levantamento é o retrato de base, realizado uma vez e atualizado nas visitas seguintes apenas no que tiver mudado; a Minuta C é a verificação recorrente. Os dois formulários usam o mesmo código de unidade."
    ]
   ],
   "rules_title": "Regras de conduta",
   "rules": [
    [
     "Natureza",
-    "trata-se de levantamento e verificação de conformidade do atendimento, e não de fiscalização de contrato, auditoria ou correição. Os prestadores de serviço são contados, e não avaliados em face do contrato. A comparação entre postos contratados e presentes é feita depois, na base da CGIS, sem juízo no local."
+    "trata-se de levantamento e verificação de conformidade do atendimento, e não de auditoria, correição ou acompanhamento de contrato. Os prestadores de serviço são contados, e não avaliados em face do contrato. A comparação entre postos contratados e presentes é feita depois, na base da CGIS, sem juízo no local."
    ],
    [
     "Sem decisão no local",
@@ -44,11 +44,11 @@
    ],
    [
     "Lei Geral de Proteção de Dados Pessoais - LGPD (Lei Federal nº 13.709/2018)",
-    "do cidadão não se registram nome, Cadastro de Pessoas Físicas - CPF, placa, telefone ou endereço. Servidores e prestadores são registrados apenas em número, por vínculo e função; os únicos nomes registrados são os de quem realiza o levantamento (1.23) e de quem atesta a visita (10.10). As fotos não podem conter rosto identificável, placa de veículo legível nem tela com dado de cidadão."
+    "do cidadão não se registram nome, Cadastro de Pessoas Físicas - CPF, placa, telefone ou endereço. Servidores e prestadores são registrados apenas em número, por vínculo e função; os únicos nomes registrados são os de quem realiza o levantamento (1.23) e o da dupla (1.31). As fotos não podem conter rosto identificável, placa de veículo legível nem tela com dado de cidadão."
    ],
    [
     "Vocabulário",
-    "usa-se \"unidade sem funcionamento\", nunca \"fechada\" ou \"desativada\"; e \"verificação de conformidade\", nunca \"fiscalização\"."
+    "usa-se \"unidade sem funcionamento\" para a unidade que não atende ao público, e \"verificação de conformidade\" para o que se faz nesta visita."
    ],
    [
     "Registro do dia",
@@ -56,7 +56,7 @@
    ],
    [
     "Prazo",
-    "o levantamento é finalizado no aplicativo no dia da visita. O PDF, com as assinaturas feitas na tela, segue sozinho para a CGIS. Se alguma assinatura ficar para o papel, o PDF impresso e assinado é entregue em até 2 dias úteis."
+    "o levantamento é finalizado no aplicativo no dia da visita. O PDF segue sozinho para a CGIS. Se for preciso corrigir depois de enviar, toque em \"Corrigir\" no levantamento e finalize de novo."
    ]
   ]
  },
@@ -77,6 +77,10 @@
    [
     "Demais municípios",
     "visitam-se, na mesma rodada, todas as unidades do DETRAN-RJ existentes no município, de modo a evidenciar sobreposições e lacunas de cobertura."
+   ],
+   [
+    "Dupla",
+    "os supervisores trabalham em dupla: o nome do colega vai no item 1.31. Quem está sozinho deixa em branco."
    ]
   ],
   "base_title": "Dados que a CGIS lança na base, depois da visita",
@@ -110,7 +114,7 @@
     "Sistema de agendamento e planilhas de produção mensal"
    ],
    [
-    "Cores por dimensão (10.01 a 10.05)",
+    "Cores por dimensão (10.01 a 10.04)",
     "Regra do Bloco 10, aplicada pela CGIS"
    ]
   ],
@@ -137,15 +141,23 @@
    ],
    [
     "Uma visita por unidade",
-    "escolha a unidade na lista. O aplicativo traz o que já está no cadastro e grava sozinho a data e as horas."
+    "escolha a unidade na lista. O aplicativo traz o que já está no cadastro, grava sozinho a data e as horas e pede a localização do celular (o GPS funciona sem internet)."
+   ],
+   [
+    "Áreas",
+    "no Bloco 1, marque as áreas que funcionam no local (item 1.30). Cada área marcada tem a sua avaliação, com cinco partes: equipamentos e TI, pessoas, serviços e guichês, fila agora e informações da chefia. As áreas abrem uma de cada vez, na ordem da lista: para abrir a seguinte, toque em \"Concluir área\" na anterior. A área concluída pode ser reaberta para correção."
+   ],
+   [
+    "Imóvel",
+    "o imóvel e o apoio do prédio (vigilância e limpeza) são avaliados uma só vez, no Bloco 2, e valem para todas as áreas."
    ],
    [
     "Ordem sugerida",
-    "na chegada, conte a fila (Bloco 6) e faça as entrevistas (Bloco 7). Depois siga os demais blocos na ordem que for mais prática."
+    "na chegada, marque as áreas e conte a fila da primeira área (parte \"Fila agora\"). Depois siga a ordem da tela."
    ],
    [
     "Campo sem resposta",
-    "deixe em branco. Nenhum número é registrado sem base: o que for estimativa ou informado pela chefia vai nas observações do bloco."
+    "deixe em branco. Nenhum número é registrado sem base: o que for estimativa ou informado pela chefia vai nas observações."
    ],
    [
     "Perguntas que aparecem e somem",
@@ -157,7 +169,7 @@
    ],
    [
     "No fim",
-    "colha as assinaturas na tela (itens 10.11 e 10.13) e toque em \"Revisar e finalizar\". O PDF segue sozinho para a CGIS. Se alguém preferir assinar no papel, deixe a assinatura em branco, imprima o PDF, colha a assinatura à caneta e entregue à CGIS."
+    "toque em \"Revisar e finalizar\". O PDF segue sozinho para a CGIS. Se achar um erro depois de enviar, toque em \"Corrigir\" no levantamento, ajuste e finalize de novo."
    ],
    [
     "Código de acesso",
@@ -169,7 +181,7 @@
   {
    "id": "1",
    "title": "Bloco 1. Identificação da unidade",
-   "lead": "Os dados do cadastro aparecem no quadro acima. Confirme o que está certo e corrija o que mudou.",
+   "lead": "Os dados do cadastro aparecem no quadro acima. Confirme o que está certo e corrija o que mudou. Marque as áreas que funcionam no local: sem isso, as avaliações de área não abrem.",
    "groups": [
     {
      "type": "fields",
@@ -190,6 +202,26 @@
         "Outro"
        ],
        "auto": "unidade_tipo"
+      },
+      {
+       "code": "1.30",
+       "label": "Quais áreas funcionam neste local?",
+       "kind": "multi",
+       "opts": [
+        "Habilitação (HAB)",
+        "Veículos (DRV)",
+        "Identificação civil (DIC)",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "obrig": true,
+       "hint": "Marque todas as áreas que atendem aqui. Cada área marcada tem a sua avaliação, aberta uma de cada vez."
+      },
+      {
+       "code": "1.31",
+       "label": "Dupla: nome completo do colega que faz a visita junto",
+       "kind": "txt",
+       "hint": "Os supervisores trabalham em dupla. Se estiver sozinho, deixe em branco."
       },
       {
        "code": "1.10",
@@ -223,22 +255,24 @@
       },
       {
        "code": "1.15",
-       "label": "Há horário de atendimento afixado na porta?",
+       "label": "O horário de funcionamento está afixado e visível para o público?",
        "kind": "sel",
        "opts": [
-        "Sim",
-        "Não"
+        "Sim, visível",
+        "Afixado, mas pouco visível",
+        "Não está afixado"
        ]
       },
       {
        "code": "1.24",
-       "label": "Qual horário está na porta?",
+       "label": "Qual horário está afixado?",
        "kind": "txt",
        "hint": "Exemplo: 8h às 17h.",
        "when": {
         "key": "c1_15",
         "in": [
-         "Sim"
+         "Sim, visível",
+         "Afixado, mas pouco visível"
         ]
        }
       },
@@ -340,23 +374,37 @@
   },
   {
    "id": "2",
-   "title": "Bloco 2. Imóvel e instalações",
-   "lead": "Registre o estado do imóvel pelo que se vê. Não é vistoria predial, e nada precisa ser medido com trena. Escala: Bom (funciona e está conservado), Regular (funciona com defeito ou desgaste), Ruim (não funciona, ou oferece risco ou constrangimento ao público), Inexistente. O item 2.33 é prioritário: indica onde podem ser acomodados os servidores que deixarão os postos de vistoria com a entrada em operação das Empresas Credenciadas de Vistoria - ECVs.",
+   "title": "Bloco 2. Imóvel e instalações (comum a todas as áreas)",
+   "lead": "Avaliado uma só vez, para o prédio inteiro. Registre o estado do imóvel pelo que se vê. Não é vistoria predial, e nada precisa ser medido com trena. Escala: Bom (funciona e está conservado), Regular (funciona com defeito ou desgaste), Ruim (não funciona, ou oferece risco ou constrangimento ao público), Inexistente. O item 2.33 é prioritário: indica onde podem ser acomodados os servidores que deixarão os postos de vistoria com a entrada em operação das Empresas Credenciadas de Vistoria - ECVs.",
    "groups": [
     {
      "type": "fields",
      "rows": [
       {
        "code": "2.06",
-       "label": "Área de atendimento ao público, em m² (estimativa)",
-       "kind": "num",
-       "hint": "Conte passos largos de largura e de comprimento e multiplique. Um passo largo tem cerca de 1 metro."
+       "label": "Área de atendimento ao público (estimativa)",
+       "kind": "sel",
+       "opts": [
+        "Até 50 m²",
+        "De 50 a 100 m²",
+        "De 100 a 200 m²",
+        "De 200 a 500 m²",
+        "Mais de 500 m²"
+       ],
+       "hint": "Estimativa a olho, sem trena."
       },
       {
        "code": "2.07",
-       "label": "Área total da unidade, em m² (estimativa)",
-       "kind": "num",
-       "hint": "Inclui salas internas, arquivo e copa."
+       "label": "Área total da unidade (estimativa)",
+       "kind": "sel",
+       "opts": [
+        "Até 50 m²",
+        "De 50 a 100 m²",
+        "De 100 a 200 m²",
+        "De 200 a 500 m²",
+        "Mais de 500 m²"
+       ],
+       "hint": "Estimativa a olho, sem trena. Inclui salas internas, arquivo e copa."
       },
       {
        "code": "2.08",
@@ -630,14 +678,324 @@
        "kind": "long"
       }
      ]
+    },
+    {
+     "type": "grid",
+     "subtitle": "Apoio do prédio",
+     "nota": "Pessoas do prédio, contadas uma só vez.",
+     "cols": [
+      "Presentes"
+     ],
+     "ids": [
+      2
+     ],
+     "cell": "num",
+     "rows": [
+      {
+       "code": "4.05",
+       "label": "Vigilância",
+       "kind": "txt"
+      },
+      {
+       "code": "4.06",
+       "label": "Limpeza",
+       "kind": "txt"
+      },
+      {
+       "code": "4.07",
+       "label": "Estagiários",
+       "kind": "txt"
+      },
+      {
+       "code": "4.08",
+       "label": "Outros",
+       "kind": "txt"
+      }
+     ]
+    },
+    {
+     "type": "fields",
+     "subtitle": "Empresas de vigilância e limpeza",
+     "nota": "Só aparecem quando há alguém presente.",
+     "rows": [
+      {
+       "code": "4.10",
+       "label": "Empresa de vigilância",
+       "kind": "multi",
+       "opts_ref": "empresas",
+       "extra": [
+        "Outra (escrever abaixo)",
+        "Não sabe"
+       ],
+       "hint": "Marque uma ou mais.",
+       "when": {
+        "key": "c4_05_c2",
+        "gt": 0
+       }
+      },
+      {
+       "code": "4.11",
+       "label": "Empresa de limpeza",
+       "kind": "multi",
+       "opts_ref": "empresas",
+       "extra": [
+        "Outra (escrever abaixo)",
+        "Não sabe"
+       ],
+       "hint": "Marque uma ou mais.",
+       "when": {
+        "key": "c4_06_c2",
+        "gt": 0
+       }
+      },
+      {
+       "code": "4.32",
+       "label": "Empresa que não está na lista: nome e serviço",
+       "kind": "txt",
+       "when": {
+        "any": [
+         {
+          "key": "c4_10",
+          "has": "Outra (escrever abaixo)"
+         },
+         {
+          "key": "c4_11",
+          "has": "Outra (escrever abaixo)"
+         }
+        ]
+       }
+      }
+     ]
     }
    ],
    "tail": "O risco visível (item 2.14 ou infiltração sobre área de atendimento) também é registrado como risco iminente no Bloco 10 (10.08)."
   },
   {
-   "id": "3",
-   "title": "Bloco 3. Mobiliário, equipamentos e Tecnologia da Informação - TI",
-   "lead": "Conte cada item, separando o que funciona (no mobiliário, o que está em condição de uso) do que não funciona. O total o aplicativo soma. É contagem para planejar compra e remanejamento, e não inventário patrimonial: não se anota número de tombamento.",
+   "id": "9",
+   "title": "Bloco 9. Fotos e evidências",
+   "lead": "Seis fotos obrigatórias, sempre com os mesmos enquadramentos, para que as fotos de uma unidade se comparem com as de outra. O achado grave tem foto própria: é grave o que configura risco iminente (10.08) ou leva a vermelho em alguma dimensão do Bloco 10. Fotos adicionais são livres. A foto pode ser tirada na hora ou escolhida na galeria do celular, e o aplicativo marca sozinho cada foto registrada.",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "9.01",
+       "label": "Fachada: de frente, com a placa do DETRAN visível (ou a falta dela)",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.02",
+       "label": "Entrada: mostrando degrau ou rampa",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.03",
+       "label": "Espera: do fundo para a entrada, mostrando assentos e fila",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.04",
+       "label": "Guichês: em linha, mostrando quantos estão ocupados",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.05",
+       "label": "Banheiro do público: por dentro, sem pessoas",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.06",
+       "label": "Área interna de trabalho ou arquivo",
+       "kind": "foto",
+       "calc": "foto_feita"
+      },
+      {
+       "code": "9.07",
+       "label": "Fotos de achados graves",
+       "kind": "fotos",
+       "calc": "conta_fotos"
+      },
+      {
+       "code": "9.08",
+       "label": "Fotos adicionais",
+       "kind": "fotos",
+       "calc": "conta_fotos"
+      },
+      {
+       "code": "9.09",
+       "label": "Se alguma foto obrigatória não pôde ser feita, diga qual e por quê",
+       "kind": "txt",
+       "hint": "Obrigatório quando faltar alguma das fotos 9.01 a 9.06."
+      }
+     ]
+    }
+   ],
+   "tail": "Nunca fotografe tela ou documento com dado de cidadão. Rostos e placas de veículos são cobertos no próprio aplicativo antes de salvar a foto; foto com rosto ou placa identificável não entra no relatório."
+  },
+  {
+   "id": "10",
+   "title": "Bloco 10. Síntese e classificação da unidade",
+   "lead": "As cores de cada dimensão são atribuídas depois pela CGIS, na base, pela regra abaixo aplicada aos números do imóvel e das áreas, e não pela impressão de quem visitou. Os limites são proposta da CGIS, a calibrar depois das primeiras visitas.",
+   "groups": [
+    {
+     "type": "static",
+     "cols": [
+      "Dimensão",
+      "Vermelho",
+      "Amarelo",
+      "Verde"
+     ],
+     "rows": [
+      [
+       "Imóvel (Bloco 2)",
+       "Risco visível (2.14 ou infiltração em área de atendimento), ou sem banheiro do público funcionando (não se aplica quando o público usa banheiro do imóvel ou do shopping)",
+       "3 ou mais itens Ruim dentre os itens 2.08 a 2.13, 2.18 e 2.21, ou sem extintor dentro da validade (2.28), ou saída de emergência sem sinalização (2.29)",
+       "Os demais casos"
+      ],
+      [
+       "Equipamentos (parte Equipamentos e TI de cada área; vale a pior área)",
+       "Menos da metade dos computadores de atendimento funcionando (3.10)",
+       "Guichê parado por equipamento (5.23), ou menos da metade dos aparelhos de ar-condicionado funcionando (3.07)",
+       "Os demais casos"
+      ],
+      [
+       "Pessoas (parte Pessoas de cada área; vale a pior área)",
+       "1 servidor atendendo, ou nenhum (soma de 4.01 a 4.03, coluna Atendendo)",
+       "Sem chefia ou chefia respondida por chefe de outra unidade (4.12)",
+       "Os demais casos"
+      ],
+      [
+       "Fila (Espera típica, item 11.04, de cada área; vale a pior área)",
+       "Mais de 2h",
+       "De 1h a 2h",
+       "Até 1h"
+      ]
+     ],
+     "note": [
+      "Na dimensão Pessoas, aplica-se também o critério do diagnóstico de chefias: a unidade com 1 servidor, cedido e sem cargo no DETRAN-RJ (dado da base da CGIS), recebe duplo vermelho.",
+      "A espera típica é informada pela chefia de cada área (item 11.04), com a origem da informação no item 11.05. A unidade sem funcionamento recebe \"Não se aplica\" em todas as dimensões."
+     ]
+    },
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "10.01",
+       "label": "Cor: Imóvel (atribuída pela CGIS)",
+       "kind": "sel",
+       "opts": [
+        "Verde",
+        "Amarelo",
+        "Vermelho",
+        "Não se aplica"
+       ],
+       "cgis": true
+      },
+      {
+       "code": "10.02",
+       "label": "Cor: Equipamentos (atribuída pela CGIS)",
+       "kind": "sel",
+       "opts": [
+        "Verde",
+        "Amarelo",
+        "Vermelho",
+        "Não se aplica"
+       ],
+       "cgis": true
+      },
+      {
+       "code": "10.03",
+       "label": "Cor: Pessoas (atribuída pela CGIS)",
+       "kind": "sel",
+       "opts": [
+        "Verde",
+        "Amarelo",
+        "Vermelho",
+        "Duplo vermelho",
+        "Não se aplica"
+       ],
+       "cgis": true
+      },
+      {
+       "code": "10.04",
+       "label": "Cor: Fila (atribuída pela CGIS)",
+       "kind": "sel",
+       "opts": [
+        "Verde",
+        "Amarelo",
+        "Vermelho",
+        "Não se aplica"
+       ],
+       "cgis": true
+      },
+      {
+       "code": "10.06",
+       "label": "Na sua avaliação, as três providências mais urgentes para esta unidade, em ordem de prioridade",
+       "kind": "long"
+      },
+      {
+       "code": "10.07",
+       "label": "Algo fora do atendimento que a CGIS precisa saber? Descreva o fato, sem opinião e sem nomes",
+       "kind": "long"
+      },
+      {
+       "code": "10.08",
+       "label": "Risco iminente a pessoas ou ao patrimônio",
+       "kind": "sel",
+       "opts": [
+        "Não houve",
+        "Comunicado"
+       ]
+      },
+      {
+       "code": "10.09",
+       "label": "A quem foi comunicado, data e hora",
+       "kind": "txt",
+       "when": {
+        "key": "c10_08",
+        "in": [
+         "Comunicado"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tail": "O risco iminente não aguarda o relatório: é comunicado no mesmo dia, por telefone, ao superior imediato de quem levantou e à CGIS."
+  }
+ ],
+ "areas": [
+  {
+   "id": "HAB",
+   "nome": "Habilitação (HAB)"
+  },
+  {
+   "id": "DRV",
+   "nome": "Veículos (DRV)"
+  },
+  {
+   "id": "DIC",
+   "nome": "Identificação civil (DIC)"
+  },
+  {
+   "id": "SAT",
+   "nome": "SAT"
+  },
+  {
+   "id": "CIRETRAN",
+   "nome": "CIRETRAN"
+  }
+ ],
+ "area_parts": [
+  {
+   "id": "eq",
+   "title": "Equipamentos e TI",
+   "lead": "Conte cada item da área, separando o que funciona (no mobiliário, o que está em condição de uso) do que não funciona. O total o aplicativo soma. É contagem para planejar compra e remanejamento, e não inventário patrimonial: não se anota número de tombamento.",
    "groups": [
     {
      "type": "grid",
@@ -733,12 +1091,24 @@
       {
        "code": "3.14",
        "label": "Leitor biométrico",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "3.28",
        "label": "Câmera de captura",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "3.15",
@@ -834,9 +1204,9 @@
    ]
   },
   {
-   "id": "4",
-   "title": "Bloco 4. Pessoas",
-   "lead": "Conte quem está na unidade hoje, só em número, sem nome. \"Presentes\" é quem veio trabalhar. \"Atendendo\" é quem está no guichê, atendendo o público, no momento da contagem. O quadro de pessoal no papel (lotação e postos contratados) a CGIS lança depois, na base.",
+   "id": "pe",
+   "title": "Pessoas",
+   "lead": "Conte quem está na área hoje, só em número, sem nome. \"Presentes\" é quem veio trabalhar. \"Atendendo\" é quem está no guichê, atendendo o público, no momento da contagem. O quadro de pessoal no papel (lotação e postos contratados) a CGIS lança depois, na base.",
    "groups": [
     {
      "type": "grid",
@@ -869,22 +1239,42 @@
       {
        "code": "4.21",
        "label": "Prestadores de veículos (guichê)",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.22",
        "label": "Prestadores de habilitação",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.23",
        "label": "Prestadores de identificação civil",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.24",
        "label": "Prestadores de vistoria (quem examina o veículo)",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.25",
@@ -905,42 +1295,9 @@
      ]
     },
     {
-     "type": "grid",
-     "subtitle": "Apoio",
-     "cols": [
-      "Presentes"
-     ],
-     "ids": [
-      2
-     ],
-     "cell": "num",
-     "rows": [
-      {
-       "code": "4.05",
-       "label": "Vigilância",
-       "kind": "txt"
-      },
-      {
-       "code": "4.06",
-       "label": "Limpeza",
-       "kind": "txt"
-      },
-      {
-       "code": "4.07",
-       "label": "Estagiários",
-       "kind": "txt"
-      },
-      {
-       "code": "4.08",
-       "label": "Outros",
-       "kind": "txt"
-      }
-     ]
-    },
-    {
      "type": "fields",
      "subtitle": "Empresas dos prestadores",
-     "nota": "Só aparecem as áreas em que há alguém presente.",
+     "nota": "Só aparecem as empresas das funções em que há alguém presente.",
      "rows": [
       {
        "code": "4.09",
@@ -955,7 +1312,12 @@
        "when": {
         "key": "c4_21_c2",
         "gt": 0
-       }
+       },
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.26",
@@ -970,7 +1332,12 @@
        "when": {
         "key": "c4_22_c2",
         "gt": 0
-       }
+       },
+       "so_areas": [
+        "HAB",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.27",
@@ -985,7 +1352,12 @@
        "when": {
         "key": "c4_23_c2",
         "gt": 0
-       }
+       },
+       "so_areas": [
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.28",
@@ -1000,7 +1372,12 @@
        "when": {
         "key": "c4_24_c2",
         "gt": 0
-       }
+       },
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "4.29",
@@ -1014,36 +1391,6 @@
        "hint": "Marque uma ou mais.",
        "when": {
         "key": "c4_25_c2",
-        "gt": 0
-       }
-      },
-      {
-       "code": "4.10",
-       "label": "Empresa de vigilância",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_05_c2",
-        "gt": 0
-       }
-      },
-      {
-       "code": "4.11",
-       "label": "Empresa de limpeza",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_06_c2",
         "gt": 0
        }
       },
@@ -1072,14 +1419,6 @@
          {
           "key": "c4_29",
           "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_10",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_11",
-          "has": "Outra (escrever abaixo)"
          }
         ]
        }
@@ -1092,7 +1431,7 @@
      "rows": [
       {
        "code": "4.12",
-       "label": "Chefia da unidade",
+       "label": "Chefia da área",
        "kind": "sel",
        "opts": [
         "Titular lotado e presente",
@@ -1129,9 +1468,9 @@
    "tail": "A chefia exercida por chefe de outra unidade equivale a ausência de chefia, pelo mesmo critério do diagnóstico de chefias da CGIS."
   },
   {
-   "id": "5",
-   "title": "Bloco 5. Serviços e capacidade",
-   "lead": "Registre o que a unidade oferece de fato hoje. A comparação com a Carta de Serviços e com o site é feita depois pela CGIS, na base.",
+   "id": "sv",
+   "title": "Serviços e guichês",
+   "lead": "Registre o que a área oferece de fato hoje. A comparação com a Carta de Serviços e com o site é feita depois pela CGIS, na base.",
    "groups": [
     {
      "type": "selgrid",
@@ -1171,32 +1510,62 @@
       {
        "code": "5.01",
        "label": "Veículos: licenciamento, Certificado de Registro e Licenciamento de Veículo - CRLV, transferência, alienação, comunicação e intenção de venda",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.02",
        "label": "Transferência de propriedade especial",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.03",
        "label": "Habilitação: renovação, 2ª via, mudança de categoria, exames",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.04",
        "label": "Identificação civil",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.05",
        "label": "Vistoria",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.06",
        "label": "Infrações e recursos (protocolo)",
-       "kind": "txt"
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ]
       },
       {
        "code": "5.07",
@@ -1276,13 +1645,13 @@
    ]
   },
   {
-   "id": "6",
-   "title": "Bloco 6. Fila e espera",
-   "lead": "A fila é contada uma vez, logo na chegada, antes de qualquer outra coisa. O aplicativo grava a hora da contagem. A espera é calculada pelo aplicativo a partir da hora de chegada que cada entrevistado informar no Bloco 7.",
+   "id": "fi",
+   "title": "Fila agora",
+   "lead": "A fila da área é contada uma vez, na chegada à área, antes de qualquer outra coisa. O aplicativo grava a hora da contagem.",
    "groups": [
     {
      "type": "fields",
-     "subtitle": "Contagem na chegada",
+     "subtitle": "Contagem na chegada à área",
      "rows": [
       {
        "code": "6.02",
@@ -1363,248 +1732,79 @@
        "kind": "long"
       }
      ]
-    },
-    {
-     "type": "fields",
-     "subtitle": "Espera, calculada pelo aplicativo",
-     "nota": "Os números aparecem conforme as entrevistas do Bloco 7 são feitas.",
-     "rows": [
-      {
-       "code": "6.14",
-       "label": "Espera média na fila, da chegada da pessoa até a entrevista (minutos)",
-       "kind": "num",
-       "calc": "espera_media_fila"
-      },
-      {
-       "code": "6.08",
-       "label": "Maior espera na fila, da chegada da pessoa até a entrevista (minutos)",
-       "kind": "num",
-       "calc": "espera_maior_fila"
-      },
-      {
-       "code": "6.15",
-       "label": "Tempo médio da chegada à saída, nas entrevistas de saída (minutos)",
-       "kind": "num",
-       "calc": "permanencia_media_saida"
-      }
-     ]
     }
-   ],
-   "tail": "Com esses números e com as entrevistas, o aplicativo calcula a espera, e a CGIS calcula as pessoas por guichê ativo. Quem visita não precisa calcular."
+   ]
   },
   {
-   "id": "7",
-   "title": "Bloco 7. Entrevista com quem é atendido",
-   "lead": "Registra o que nenhum sistema capta: o tempo de espera do cidadão, o retorno por falta de documento, a origem de quem é atendido e o motivo de não ter resolvido pela internet.",
-   "groups": [
-    {
-     "type": "paras",
-     "items": [
-      [
-       "Na fila",
-       "logo depois da contagem, até 10 pessoas, ou todas, se houver menos. Procure chegar a pelo menos 5. A escolha é feita pela posição na fila (a primeira, a do meio, a última e as que ficam entre elas), e não pela disposição aparente em falar."
-      ],
-      [
-       "Na saída",
-       "3 pessoas, ao longo da visita."
-      ],
-      [
-       "Abertura, sempre com as mesmas palavras",
-       "\"Bom dia, sou servidor do DETRAN e estamos ouvindo quem é atendido aqui para melhorar o serviço. São 2 minutos e não vou perguntar seu nome nem documento. Posso?\" Não se insiste com quem recusar."
-      ]
-     ]
-    },
-    {
-     "type": "questions",
-     "subtitle": "Perguntas na fila",
-     "intro": "Até 10 pessoas na fila (E01 a E10). O aplicativo grava a hora de cada entrevista.",
-     "n": 10,
-     "prefix": "E",
-     "rows": [
-      {
-       "code": "7.17",
-       "label": "Hora da entrevista",
-       "kind": "time",
-       "auto": "agora",
-       "hint": "O aplicativo grava sozinho."
-      },
-      {
-       "code": "7.01",
-       "label": "A que horas o(a) senhor(a) chegou à unidade?",
-       "kind": "time",
-       "sem_agora": true,
-       "hint": "É a hora em que a pessoa chegou, e não a hora de agora."
-      },
-      {
-       "code": "7.02",
-       "label": "Que serviço veio fazer?",
-       "kind": "sel",
-       "opts": [
-        "Veículos",
-        "Habilitação",
-        "Identif. civil",
-        "Vistoria",
-        "Infrações",
-        "Informação",
-        "Outro"
-       ]
-      },
-      {
-       "code": "7.03",
-       "label": "Agendou? Por onde?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Site",
-        "Aplicativo",
-        "Telefone",
-        "Na unidade"
-       ]
-      },
-      {
-       "code": "7.04",
-       "label": "É a primeira vez que vem para este serviço? Se não, por que voltou?",
-       "kind": "sel",
-       "opts": [
-        "1ª vez",
-        "Faltou documento",
-        "Sistema fora",
-        "Sem senha ou vaga",
-        "Veio de outra unidade",
-        "Outro"
-       ]
-      },
-      {
-       "code": "7.05",
-       "label": "De que município veio?",
-       "kind": "sel",
-       "opts_ref": "municipios",
-       "primeiro": "unidade_municipio",
-       "extra": [
-        "Outro estado"
-       ]
-      },
-      {
-       "code": "7.16",
-       "label": "No Rio, de que bairro?",
-       "kind": "txt",
-       "when": {
-        "key": "c7_05",
-        "in": [
-         "Rio de Janeiro"
-        ]
-       }
-      },
-      {
-       "code": "7.07",
-       "label": "Tentou resolver pela internet ou por telefone antes?",
-       "kind": "sel",
-       "opts": [
-        "Não tentou",
-        "Tentou e não conseguiu",
-        "Resolveu em parte",
-        "Serviço exige presença"
-       ]
-      },
-      {
-       "code": "7.08",
-       "label": "Sabia quais documentos trazer antes de vir?",
-       "kind": "sel",
-       "opts": [
-        "Sim",
-        "Não",
-        "Em parte"
-       ]
-      }
-     ]
-    },
-    {
-     "type": "questions",
-     "subtitle": "Perguntas na saída",
-     "intro": "A 3 pessoas na saída (S01 a S03). O aplicativo grava a hora da saída.",
-     "n": 3,
-     "prefix": "S",
-     "rows": [
-      {
-       "code": "7.10",
-       "label": "A que horas chegou à unidade?",
-       "kind": "time",
-       "sem_agora": true,
-       "hint": "É a hora em que a pessoa chegou, e não a hora de agora."
-      },
-      {
-       "code": "7.11",
-       "label": "Hora da saída",
-       "kind": "time",
-       "auto": "agora",
-       "hint": "O aplicativo grava sozinho."
-      },
-      {
-       "code": "7.12",
-       "label": "Resolveu o que veio fazer?",
-       "kind": "sel",
-       "opts": [
-        "Sim",
-        "Em parte",
-        "Não"
-       ]
-      },
-      {
-       "code": "7.13",
-       "label": "Por que não resolveu?",
-       "kind": "txt",
-       "when": {
-        "key": "c7_12",
-        "in": [
-         "Em parte",
-         "Não"
-        ]
-       }
-      },
-      {
-       "code": "7.14",
-       "label": "De 0 a 10, quanto recomendaria o atendimento desta unidade a um amigo?",
-       "kind": "sel",
-       "opts": [
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10"
-       ]
-      }
-     ]
-    },
-    {
-     "type": "fields",
-     "rows": [
-      {
-       "code": "7.15",
-       "label": "Problemas relatados por quem tentou resolver pela internet e não conseguiu (resumo)",
-       "kind": "long"
-      }
-     ]
-    }
-   ],
-   "tail": "Encerramento: agradecer e não prometer solução. O relato grave (cobrança indevida, atuação de intermediário, maus-tratos) é registrado no Bloco 10, no item 10.07, sem identificação de pessoas."
-  },
-  {
-   "id": "8",
-   "title": "Bloco 8. Fala da chefia e pedidos já abertos",
-   "lead": "A chefia indica, com suas próprias palavras, os principais problemas da unidade, e o bloco relaciona os pedidos já feitos e ainda não atendidos. Assim, a CGIS evita repetir pedidos e acompanha o tempo de resposta de cada área. Na ausência de chefia, responde o servidor mais antigo presente.",
+   "id": "ch",
+   "title": "Informações da chefia",
+   "lead": "A chefia da área informa, com suas próprias palavras, a espera e os principais problemas, e relaciona os pedidos já feitos e ainda não atendidos. Assim, a CGIS evita repetir pedidos e acompanha o tempo de resposta de cada área. Na ausência de chefia, responde o servidor mais antigo presente. Tudo o que está aqui é informado pela chefia.",
    "groups": [
     {
      "type": "fields",
+     "subtitle": "Funcionamento e espera da área",
+     "rows": [
+      {
+       "code": "11.01",
+       "label": "Hora em que a área abriu hoje",
+       "kind": "time",
+       "sem_agora": true,
+       "hint": "É a hora em que o atendimento começou, e não a hora de agora."
+      },
+      {
+       "code": "11.02",
+       "label": "Hora em que os servidores e prestadores costumam chegar",
+       "kind": "time",
+       "sem_agora": true,
+       "hint": "É a hora habitual de chegada, e não a hora de agora."
+      },
+      {
+       "code": "11.03",
+       "label": "Onde a fila costuma ficar",
+       "kind": "sel",
+       "opts": [
+        "Dentro da unidade",
+        "Na calçada ou área externa",
+        "Em corredor ou outro andar",
+        "Não costuma formar fila"
+       ]
+      },
+      {
+       "code": "11.04",
+       "label": "Espera típica de quem chega",
+       "kind": "sel",
+       "opts": [
+        "Até 30 min",
+        "De 30 min a 1h",
+        "De 1h a 2h",
+        "Mais de 2h"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "11.05",
+       "label": "De onde veio a informação da espera",
+       "kind": "sel",
+       "opts": [
+        "Sistema de senha",
+        "Chefia",
+        "Observação do supervisor"
+       ]
+      },
+      {
+       "code": "11.06",
+       "label": "Horário de maior movimento",
+       "kind": "txt"
+      }
+     ]
+    },
+    {
+     "type": "fields",
+     "subtitle": "Problemas da área",
      "rows": [
       {
        "code": "8.01",
-       "label": "Maior problema da unidade hoje",
+       "label": "Maior problema da área hoje",
        "kind": "long"
       },
       {
@@ -1695,342 +1895,9 @@
      ]
     }
    ]
-  },
-  {
-   "id": "9",
-   "title": "Bloco 9. Fotos e evidências",
-   "lead": "Seis fotos obrigatórias, sempre com os mesmos enquadramentos, para que as fotos de uma unidade se comparem com as de outra. O achado grave tem foto própria: é grave o que configura risco iminente (10.08) ou leva a vermelho em alguma dimensão do Bloco 10. Fotos adicionais são livres. A foto pode ser tirada na hora ou escolhida na galeria do celular, e o aplicativo marca sozinho cada foto registrada.",
-   "groups": [
-    {
-     "type": "fields",
-     "rows": [
-      {
-       "code": "9.01",
-       "label": "Fachada: de frente, com a placa do DETRAN visível (ou a falta dela)",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.02",
-       "label": "Entrada: mostrando degrau ou rampa",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.03",
-       "label": "Espera: do fundo para a entrada, mostrando assentos e fila",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.04",
-       "label": "Guichês: em linha, mostrando quantos estão ocupados",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.05",
-       "label": "Banheiro do público: por dentro, sem pessoas",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.06",
-       "label": "Área interna de trabalho ou arquivo",
-       "kind": "foto",
-       "calc": "foto_feita"
-      },
-      {
-       "code": "9.07",
-       "label": "Fotos de achados graves",
-       "kind": "fotos",
-       "calc": "conta_fotos"
-      },
-      {
-       "code": "9.08",
-       "label": "Fotos adicionais",
-       "kind": "fotos",
-       "calc": "conta_fotos"
-      },
-      {
-       "code": "9.09",
-       "label": "Se alguma foto obrigatória não pôde ser feita, diga qual e por quê",
-       "kind": "txt",
-       "hint": "Obrigatório quando faltar alguma das fotos 9.01 a 9.06."
-      }
-     ]
-    }
-   ],
-   "tail": "Nunca fotografe tela ou documento com dado de cidadão. Rostos e placas de veículos são cobertos no próprio aplicativo antes de salvar a foto; foto com rosto ou placa identificável não entra no relatório."
-  },
-  {
-   "id": "10",
-   "title": "Bloco 10. Síntese e classificação da unidade",
-   "lead": "As cores de cada dimensão são atribuídas depois pela CGIS, na base, pela regra abaixo aplicada aos números dos blocos, e não pela impressão de quem visitou. Os limites são proposta da CGIS, a calibrar depois das primeiras visitas.",
-   "groups": [
-    {
-     "type": "static",
-     "cols": [
-      "Dimensão",
-      "Vermelho",
-      "Amarelo",
-      "Verde"
-     ],
-     "rows": [
-      [
-       "Imóvel (Bloco 2)",
-       "Risco visível (2.14 ou infiltração em área de atendimento), ou sem banheiro do público funcionando (não se aplica quando o público usa banheiro do imóvel ou do shopping)",
-       "3 ou mais itens Ruim dentre os itens 2.08 a 2.13, 2.18 e 2.21, ou sem extintor dentro da validade (2.28), ou saída de emergência sem sinalização (2.29)",
-       "Os demais casos"
-      ],
-      [
-       "Equipamentos (Bloco 3)",
-       "Menos da metade dos computadores de atendimento funcionando (3.10)",
-       "Guichê parado por equipamento (5.23), ou menos da metade dos aparelhos de ar-condicionado funcionando (3.07)",
-       "Os demais casos"
-      ],
-      [
-       "Pessoas (Bloco 4)",
-       "1 servidor atendendo, ou nenhum (soma de 4.01 a 4.03, coluna Atendendo)",
-       "Sem chefia ou chefia respondida por chefe de outra unidade (4.12)",
-       "Os demais casos"
-      ],
-      [
-       "Fila (Blocos 6 e 7)",
-       "Maior espera na fila acima de 2h (6.08)",
-       "Maior espera de 1h a 2h",
-       "Maior espera abaixo de 1h"
-      ],
-      [
-       "Resolução (Bloco 7)",
-       "30% ou mais dos entrevistados na fila voltaram pelo mesmo serviço (7.04)",
-       "De 15% a 29%",
-       "Abaixo de 15%"
-      ]
-     ],
-     "note": [
-      "Na dimensão Pessoas, aplica-se também o critério do diagnóstico de chefias: a unidade com 1 servidor, cedido e sem cargo no DETRAN-RJ (dado da base da CGIS), recebe duplo vermelho.",
-      "Nas dimensões Fila e Resolução, a cor exige no mínimo 5 entrevistas na fila; abaixo disso, registra-se \"Sem amostra\". A espera é contada da chegada da pessoa até a hora da entrevista. A espera média (6.14) é o número de comparação entre as unidades. A resposta \"Veio de outra unidade\" (7.04) não conta como retorno desta unidade. A unidade sem funcionamento recebe \"Não se aplica\" em todas as dimensões."
-     ]
-    },
-    {
-     "type": "fields",
-     "rows": [
-      {
-       "code": "10.01",
-       "label": "Cor: Imóvel (atribuída pela CGIS)",
-       "kind": "sel",
-       "opts": [
-        "Verde",
-        "Amarelo",
-        "Vermelho",
-        "Não se aplica"
-       ],
-       "cgis": true
-      },
-      {
-       "code": "10.02",
-       "label": "Cor: Equipamentos (atribuída pela CGIS)",
-       "kind": "sel",
-       "opts": [
-        "Verde",
-        "Amarelo",
-        "Vermelho",
-        "Não se aplica"
-       ],
-       "cgis": true
-      },
-      {
-       "code": "10.03",
-       "label": "Cor: Pessoas (atribuída pela CGIS)",
-       "kind": "sel",
-       "opts": [
-        "Verde",
-        "Amarelo",
-        "Vermelho",
-        "Duplo vermelho",
-        "Não se aplica"
-       ],
-       "cgis": true
-      },
-      {
-       "code": "10.04",
-       "label": "Cor: Fila (atribuída pela CGIS)",
-       "kind": "sel",
-       "opts": [
-        "Verde",
-        "Amarelo",
-        "Vermelho",
-        "Sem amostra",
-        "Não se aplica"
-       ],
-       "cgis": true
-      },
-      {
-       "code": "10.05",
-       "label": "Cor: Resolução (atribuída pela CGIS)",
-       "kind": "sel",
-       "opts": [
-        "Verde",
-        "Amarelo",
-        "Vermelho",
-        "Sem amostra",
-        "Não se aplica"
-       ],
-       "cgis": true
-      },
-      {
-       "code": "10.06",
-       "label": "Na sua avaliação, as três providências mais urgentes para esta unidade, em ordem de prioridade",
-       "kind": "long"
-      },
-      {
-       "code": "10.07",
-       "label": "Algo fora do atendimento que a CGIS precisa saber? Descreva o fato, sem opinião e sem nomes",
-       "kind": "long"
-      },
-      {
-       "code": "10.08",
-       "label": "Risco iminente a pessoas ou ao patrimônio",
-       "kind": "sel",
-       "opts": [
-        "Não houve",
-        "Comunicado"
-       ]
-      },
-      {
-       "code": "10.09",
-       "label": "A quem foi comunicado, data e hora",
-       "kind": "txt",
-       "when": {
-        "key": "c10_08",
-        "in": [
-         "Comunicado"
-        ]
-       }
-      },
-      {
-       "code": "10.10",
-       "label": "Ateste da unidade: nome, cargo e ID funcional do responsável presente",
-       "kind": "txt",
-       "hint": "\"Atesto o comparecimento do servidor identificado no item 1.23, na data do item 1.18, com chegada na hora do item 1.19.\""
-      },
-      {
-       "code": "10.11",
-       "label": "Assinatura do responsável pela unidade",
-       "kind": "sig",
-       "calc": "assinatura",
-       "declara": "Atesto o comparecimento do servidor identificado no item 1.23, na data do item 1.18, com chegada na hora do item 1.19.",
-       "hint": "Quem assina desenha a assinatura com o dedo, na tela. Se preferir o papel, deixe em branco: o PDF sai com o espaço para assinar à caneta."
-      },
-      {
-       "code": "10.13",
-       "label": "Assinatura de quem levantou",
-       "kind": "sig",
-       "calc": "assinatura",
-       "hint": "Desenhe a assinatura com o dedo, na tela."
-      }
-     ]
-    }
-   ],
-   "tail": "O risco iminente não aguarda o relatório: é comunicado no mesmo dia, por telefone, ao superior imediato de quem levantou e à CGIS."
   }
  ],
  "lists": {
-  "municipios": [
-   "Angra dos Reis",
-   "Aperibé",
-   "Araruama",
-   "Areal",
-   "Armação dos Búzios",
-   "Arraial do Cabo",
-   "Barra do Piraí",
-   "Barra Mansa",
-   "Belford Roxo",
-   "Bom Jardim",
-   "Bom Jesus do Itabapoana",
-   "Cabo Frio",
-   "Cachoeiras de Macacu",
-   "Cambuci",
-   "Campos dos Goytacazes",
-   "Cantagalo",
-   "Carapebus",
-   "Cardoso Moreira",
-   "Carmo",
-   "Casimiro de Abreu",
-   "Comendador Levy Gasparian",
-   "Conceição de Macabu",
-   "Cordeiro",
-   "Duas Barras",
-   "Duque de Caxias",
-   "Engenheiro Paulo de Frontin",
-   "Guapimirim",
-   "Iguaba Grande",
-   "Itaboraí",
-   "Itaguaí",
-   "Italva",
-   "Itaocara",
-   "Itaperuna",
-   "Itatiaia",
-   "Japeri",
-   "Laje do Muriaé",
-   "Macaé",
-   "Macuco",
-   "Magé",
-   "Mangaratiba",
-   "Maricá",
-   "Mendes",
-   "Mesquita",
-   "Miguel Pereira",
-   "Miracema",
-   "Natividade",
-   "Nilópolis",
-   "Niterói",
-   "Nova Friburgo",
-   "Nova Iguaçu",
-   "Paracambi",
-   "Paraíba do Sul",
-   "Paraty",
-   "Paty do Alferes",
-   "Petrópolis",
-   "Pinheiral",
-   "Piraí",
-   "Porciúncula",
-   "Porto Real",
-   "Quatis",
-   "Queimados",
-   "Quissamã",
-   "Resende",
-   "Rio Bonito",
-   "Rio Claro",
-   "Rio das Flores",
-   "Rio das Ostras",
-   "Rio de Janeiro",
-   "Santa Maria Madalena",
-   "Santo Antônio de Pádua",
-   "São Fidélis",
-   "São Francisco de Itabapoana",
-   "São Gonçalo",
-   "São João da Barra",
-   "São João de Meriti",
-   "São José de Ubá",
-   "São José do Vale do Rio Preto",
-   "São Pedro da Aldeia",
-   "São Sebastião do Alto",
-   "Sapucaia",
-   "Saquarema",
-   "Seropédica",
-   "Silva Jardim",
-   "Sumidouro",
-   "Tanguá",
-   "Teresópolis",
-   "Trajano de Moraes",
-   "Três Rios",
-   "Valença",
-   "Varre-Sai",
-   "Vassouras",
-   "Volta Redonda"
-  ],
   "empresas": [
    "IBAP/RJ",
    "MD Soluções",
@@ -2253,12 +2120,6 @@
    "code": "10.04",
    "label": "Cor: Fila",
    "fonte": "Regra do Bloco 10"
-  },
-  {
-   "key": "c10_05",
-   "code": "10.05",
-   "label": "Cor: Resolução",
-   "fonte": "Regra do Bloco 10"
   }
  ],
  "retirados": [
@@ -2290,7 +2151,7 @@
   [
    "3.26",
    "Chamado técnico de TI aberto",
-   "vai como pedido no Bloco 8 (8.06 a 8.08)"
+   "vai como pedido nas informações da chefia (8.06 a 8.08)"
   ],
   [
    "4.13",
@@ -2300,17 +2161,17 @@
   [
    "4.14",
    "Presentes por função: atendentes",
-   "sai: repete a grade do Bloco 4"
+   "sai: repete a grade de pessoas"
   ],
   [
    "4.16",
    "Presentes por função: apoio administrativo",
-   "sai: repete a grade do Bloco 4"
+   "sai: repete a grade de pessoas"
   ],
   [
    "4.17",
    "Presentes por função: outros",
-   "sai: repete a grade do Bloco 4"
+   "sai: repete a grade de pessoas"
   ],
   [
    "4.19",
@@ -2388,25 +2249,137 @@
    "o aplicativo imprime no PDF, a partir de 1.23 e 1.18"
   ]
  ],
+ "retirados_40": [
+  [
+   "6.08",
+   "Maior espera na fila, da chegada da pessoa até a entrevista (minutos)",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão; a espera vem da chefia, no item 11.04"
+  ],
+  [
+   "6.14",
+   "Espera média na fila, da chegada da pessoa até a entrevista (minutos)",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão; a espera vem da chefia, no item 11.04"
+  ],
+  [
+   "6.15",
+   "Tempo médio da chegada à saída, nas entrevistas de saída (minutos)",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.01",
+   "Entrevista na fila: a que horas chegou à unidade",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.02",
+   "Entrevista na fila: que serviço veio fazer",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.03",
+   "Entrevista na fila: agendou e por onde",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.04",
+   "Entrevista na fila: primeira vez ou motivo da volta",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.05",
+   "Entrevista na fila: município de origem",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.07",
+   "Entrevista na fila: tentou resolver pela internet ou por telefone",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.08",
+   "Entrevista na fila: sabia quais documentos trazer",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.10",
+   "Entrevista na saída: a que horas chegou",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.11",
+   "Entrevista na saída: hora da saída",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.12",
+   "Entrevista na saída: resolveu o que veio fazer",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.13",
+   "Entrevista na saída: por que não resolveu",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.14",
+   "Entrevista na saída: nota de 0 a 10",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.15",
+   "Problemas relatados por quem tentou resolver pela internet",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.16",
+   "Entrevista na fila: bairro no Rio",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "7.17",
+   "Entrevista na fila: hora da entrevista",
+   "sai (ordem de Hugo, 01/12/2026): não há mais entrevista com o cidadão"
+  ],
+  [
+   "10.05",
+   "Cor: Resolução",
+   "sai (ordem de Hugo, 01/12/2026): a dimensão Resolução dependia das entrevistas"
+  ],
+  [
+   "10.10",
+   "Ateste da unidade: nome, cargo e ID funcional do responsável presente",
+   "sai (ordem de Hugo, 01/12/2026): sem assinatura nem ateste"
+  ],
+  [
+   "10.11",
+   "Assinatura do responsável pela unidade",
+   "sai (ordem de Hugo, 01/12/2026): sem assinatura nem ateste"
+  ],
+  [
+   "10.13",
+   "Assinatura de quem levantou",
+   "sai (ordem de Hugo, 01/12/2026): o aplicativo já sabe quem levanta (1.23)"
+  ]
+ ],
  "final_page": {
   "title": "Relatório final da unidade (uma página)",
-  "lead": "Cada unidade é sintetizada em uma página, gerada pela CGIS a partir da base, sempre na mesma ordem, para que o leitor compreenda a situação em 30 segundos. Todo número dessa página provém dos blocos, com a mesma fonte.",
+  "lead": "Cada unidade é sintetizada em uma página, gerada pela CGIS a partir da base, sempre na mesma ordem, para que o leitor compreenda a situação em 30 segundos. Todo número dessa página provém dos blocos e das áreas, com a mesma fonte.",
   "steps": [
-   "Cabeçalho: código, nome, tipo, município (e zona, no Rio), região, data da visita e quem levantou.",
-   "Faixa de cores: as 5 dimensões do Bloco 10.",
+   "Cabeçalho: código, nome, tipo, município (e zona, no Rio), região, data da visita, quem levantou e a dupla.",
+   "Faixa de cores: as 4 dimensões do Bloco 10.",
    "Números-chave (quadro abaixo).",
-   "Os 3 problemas, nas palavras da chefia (8.01 a 8.03).",
+   "Os 3 problemas de cada área, nas palavras da chefia (8.01 a 8.03).",
    "As 3 providências mais urgentes, na avaliação de quem visitou (10.06).",
    "Fotos da fachada, da espera e dos guichês (9.01, 9.03 e 9.04).",
    "Fatos fora do atendimento e risco iminente, quando houver (10.07 a 10.09)."
   ],
   "table": [
    [
-    "Servidores lotados × presentes no dia",
+    "Servidores lotados × presentes no dia, por área",
     "base da CGIS e 4.01 a 4.03"
    ],
    [
-    "Guichês existentes × atendendo",
+    "Guichês existentes × atendendo, por área",
     "3.01 e 6.06"
    ],
    [
@@ -2414,16 +2387,8 @@
     "base da CGIS (5.14)"
    ],
    [
-    "Espera média e maior espera na fila (min)",
-    "6.14 e 6.08"
-   ],
-   [
-    "Entrevistados que voltaram pelo mesmo serviço (%)",
-    "7.04"
-   ],
-   [
-    "Entrevistados que resolveram o que vieram fazer (%) e nota média de 0 a 10",
-    "7.12 e 7.14"
+    "Espera típica de cada área, segundo a chefia",
+    "11.04 e 11.05"
    ],
    [
     "Guichês que ainda cabem no espaço",
@@ -2435,19 +2400,19 @@
   "title": "Calendário, entrega e consolidação",
   "lead": "O cronograma geral de visitas a todas as unidades de atendimento é definido pela CGIS depois que o formulário é validado com os Supervisores Regionais.",
   "steps": [
-   "Formulário: esta versão (3.0), ajustada em 19/11/2026 depois do teste de mesa da versão 2.0 pelos Supervisores Regionais.",
-   "Teste de campo da versão 3.0 nas unidades, pelos Supervisores Regionais, seguido de reunião de briefing e debriefing. Os levantamentos do teste não valem.",
+   "Formulário: esta versão, ajustada em 01/12/2026 depois do teste de campo da versão anterior pelos Supervisores Regionais.",
+   "Teste de campo desta versão nas unidades, pelos Supervisores Regionais, seguido de reunião de briefing e debriefing. Os levantamentos do teste não valem.",
    "Ajuste dos campos e dos limites de cor, a partir do teste de campo.",
-   "Cronograma geral de visitas, definido pela CGIS. Os postos de vistoria vão primeiro, porque se desmobilizam até 08/12/2026: é a última chance de registrar pessoas e equipamentos para o remanejamento. Como a fila é contada uma só vez, na chegada, a visita cabe em um turno. Não há visitas em feriado."
+   "Cronograma geral de visitas, definido pela CGIS. Os postos de vistoria vão primeiro, porque se desmobilizam até 08/12/2026: é a última chance de registrar pessoas e equipamentos para o remanejamento. Não há visitas em feriado."
   ],
   "items": [
    [
     "Entrega",
-    "o levantamento é finalizado no aplicativo no dia da visita e segue sozinho para a base, com as fotos e com o PDF que leva as assinaturas feitas na tela. Se alguma assinatura ficar para o papel, o PDF impresso e assinado é entregue em até 2 dias úteis. A página final da unidade é gerada pela CGIS."
+    "o levantamento é finalizado no aplicativo no dia da visita e segue sozinho para a base, com as fotos e com o PDF. Se for preciso corrigir depois de enviar, o levantamento é reaberto no aplicativo e finalizado de novo, na mesma linha da planilha. A página final da unidade é gerada pela CGIS."
    ],
    [
     "Consolidação",
-    "cada código do formulário corresponde a uma coluna de uma base única da CGIS, e cada unidade, a uma linha. As páginas finais saem dessa base, e o mesmo número vale em todos os documentos. O aplicativo avisa quando os números não batem: guichês atendendo em número maior que os existentes, pessoas atendendo em número maior que as presentes e hora de chegada posterior à da entrevista."
+    "cada código do formulário corresponde a uma coluna de uma base única da CGIS: uma linha por visita para o imóvel e uma linha por área avaliada. As páginas finais saem dessa base, e o mesmo número vale em todos os documentos. O aplicativo avisa quando os números não batem: guichês atendendo em número maior que os existentes e pessoas atendendo em número maior que as presentes."
    ]
   ],
   "open_title": "Pontos em aberto",
@@ -2456,8 +2421,7 @@
    "Ordem de serviço da CGIS designando quem aplica.",
    "Carga da base da CGIS: lotação, postos contratados, Carta de Serviços, vagas de agendamento e produção.",
    "Lista de empresas prestadoras, a conferir com os gestores dos contratos.",
-   "Limites de cor da dimensão Fila, a calibrar depois das primeiras visitas.",
-   "Assinatura na tela: vale como registro de presença. Se o PDF for usado como prova formal, a ratificar pela Assessoria Jurídica."
+   "Limites de cor da dimensão Fila, a calibrar depois das primeiras visitas."
   ]
  },
  "header": [
@@ -2465,7 +2429,7 @@
   "Departamento de Trânsito do Estado do Rio de Janeiro",
   "Coordenadoria-Geral de Integração de Serviços"
  ],
- "subtitle_html": "Versão 3.0, para teste de campo com os Supervisores Regionais",
+ "subtitle_html": "Para teste de campo com os Supervisores Regionais",
  "subtitle_pdf": "Levantamento de campo",
  "footer_pdf": "Relatório de Levantamento da Unidade de Atendimento"
 }
