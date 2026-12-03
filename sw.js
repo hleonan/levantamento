@@ -1,7 +1,7 @@
 /* Service worker: guarda todos os arquivos no aparelho (cache-first).
    A versao abaixo tem de ser igual a de js/version.js: o empacotador confere. Trocar a versao muda este arquivo,
    e e essa mudanca que faz todo navegador perceber a publicacao nova. */
-var VERSAO = '4.0.0';
+var VERSAO = '4.1.0';
 var CACHE = 'levantamento-' + VERSAO;
 var ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'config.json', 'spec.json', 'unidades_app.json',
@@ -40,8 +40,8 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return; // backend e demais: direto na rede
-  if (url.pathname.slice(-11) === 'config.json') { // configuracao: rede primeiro, cache como reserva
+  if (url.origin !== location.origin) return; // backend e demais: direto da internet
+  if (url.pathname.slice(-11) === 'config.json') { // configuracao: internet primeiro, cache como reserva
     e.respondWith(fetch(req).then(function (r) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put('config.json', cp); }); return r; })
       .catch(function () { return caches.match('config.json'); }));
     return;

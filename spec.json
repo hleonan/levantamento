@@ -1,6 +1,6 @@
 {
  "title": "Relatório de Levantamento da Unidade de Atendimento",
- "version": "4.0",
+ "version": "4.1",
  "teste": {
   "ativo": true,
   "texto": "TESTE: sem validade"
@@ -8,7 +8,7 @@
  "intro": {
   "title": "Apresentação",
   "paras": [
-   "Este relatório oferece à Coordenadoria-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços e fila de cada área que funciona no local. O mesmo formulário vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
+   "Este relatório oferece à Coordenação-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços e fila de cada área que funciona no local. O mesmo formulário vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
   ],
   "items": [
    [
@@ -21,7 +21,7 @@
    ],
    [
     "Como se aplica",
-    "por aplicativo no celular de quem visita, com ou sem internet. Primeiro se marcam as áreas que funcionam no local. O imóvel é avaliado uma só vez, e cada área tem a sua avaliação, uma de cada vez. O supervisor responde apenas o que só se vê no local. O que está em contrato ou em sistema é lançado depois pela CGIS, na base, pelo código da unidade. O que o aplicativo sabe (data, horas, localização, cadastro e somas), ele mesmo preenche."
+    "por aplicativo no celular de quem visita, com ou sem internet. Primeiro se marca o que funciona no local. Cada item marcado tem a sua etapa, uma de cada vez, e o imóvel é avaliado uma só vez, depois delas. O supervisor responde apenas o que só se vê no local. O que está em contrato ou em sistema é lançado depois pela CGIS, na base, pelo código da unidade. O que o aplicativo sabe (data, horas, localização, cadastro e somas), ele mesmo preenche."
    ],
    [
     "O que muda em relação ao Relatório de Supervisão de Unidades 2026 (junho de 2026)",
@@ -44,7 +44,7 @@
    ],
    [
     "Lei Geral de Proteção de Dados Pessoais - LGPD (Lei Federal nº 13.709/2018)",
-    "do cidadão não se registram nome, Cadastro de Pessoas Físicas - CPF, placa, telefone ou endereço. Servidores e prestadores são registrados apenas em número, por vínculo e função; os únicos nomes registrados são os de quem realiza o levantamento (1.23) e o da dupla (1.31). As fotos não podem conter rosto identificável, placa de veículo legível nem tela com dado de cidadão."
+    "do cidadão não se registram nome, Cadastro de Pessoas Físicas - CPF, placa, telefone ou endereço. Servidores e prestadores são registrados apenas em número, por vínculo e função; os únicos nomes registrados são os de quem realiza o levantamento e o da dupla. As fotos não podem conter rosto identificável, placa de veículo legível nem tela com dado de cidadão."
    ],
    [
     "Vocabulário",
@@ -56,7 +56,7 @@
    ],
    [
     "Prazo",
-    "o levantamento é finalizado no aplicativo no dia da visita. O PDF segue sozinho para a CGIS. Se for preciso corrigir depois de enviar, toque em \"Corrigir\" no levantamento e finalize de novo."
+    "o levantamento é enviado pelo aplicativo no dia da visita. O PDF segue sozinho para a CGIS. Se for preciso corrigir depois de enviar, toque em \"Corrigir\" no levantamento e envie de novo."
    ]
   ]
  },
@@ -136,24 +136,28 @@
   "title": "Como preencher",
   "items": [
    [
-    "Como funciona",
-    "o levantamento é feito neste aplicativo, com ou sem internet. Tudo fica salvo no aparelho a cada alteração, e o envio à CGIS acontece sozinho quando houver conexão."
+    "Passo a passo",
+    "o aplicativo conduz a visita em etapas, uma tela de cada vez. A barra no alto mostra em que etapa você está. O botão Continuar leva à próxima tela e o botão Voltar traz a anterior. Tudo fica salvo no aparelho a cada resposta, e você pode sair e voltar de onde parou."
    ],
    [
-    "Uma visita por unidade",
-    "escolha a unidade na lista. O aplicativo traz o que já está no cadastro, grava sozinho a data e as horas e pede a localização do celular (o GPS funciona sem internet)."
+    "Mapa das etapas",
+    "toque em Etapas, no alto da tela, para ver todas as etapas e pular para a que quiser. Cada etapa mostra se está concluída, em andamento ou por fazer."
    ],
    [
-    "Áreas",
-    "no Bloco 1, marque as áreas que funcionam no local (item 1.30). Cada área marcada tem a sua avaliação, com cinco partes: equipamentos e TI, pessoas, serviços e guichês, fila agora e informações da chefia. As áreas abrem uma de cada vez, na ordem da lista: para abrir a seguinte, toque em \"Concluir área\" na anterior. A área concluída pode ser reaberta para correção."
+    "Chegada",
+    "o aplicativo grava a data, a hora e a localização do celular (o GPS funciona sem internet). Você confirma os dados da unidade e marca o que funciona nela: Habilitação, Veículos, Identificação civil, SAT, CIRETRAN."
    ],
    [
-    "Imóvel",
-    "o imóvel e o apoio do prédio (vigilância e limpeza) são avaliados uma só vez, no Bloco 2, e valem para todas as áreas."
+    "Uma etapa para cada item marcado",
+    "cada item marcado abre a sua etapa, na ordem da lista: pessoas, serviços, equipamentos, fila e informações da chefia. A etapa seguinte só abre quando você concluir a anterior. Uma etapa concluída pode ser reaberta para corrigir."
    ],
    [
-    "Ordem sugerida",
-    "na chegada, marque as áreas e conte a fila da primeira área (parte \"Fila agora\"). Depois siga a ordem da tela."
+    "A unidade como um todo",
+    "depois das etapas de cada item, vêm mobiliário e conforto, infraestrutura, tecnologia geral, apoio do prédio, fotos e avisos. O que é do prédio é contado uma só vez."
+   ],
+   [
+    "Confira antes de enviar",
+    "a última tela resume tudo, mostra o que falta (com um atalho para o campo) e tem o botão Alterar em cada etapa. O PDF segue sozinho para a CGIS."
    ],
    [
     "Campo sem resposta",
@@ -168,8 +172,8 @@
     "podem ser tiradas pelo aplicativo ou escolhidas na galeria do celular. Em cada foto, cubra os rostos e as placas de veículos antes de salvar."
    ],
    [
-    "No fim",
-    "toque em \"Revisar e finalizar\". O PDF segue sozinho para a CGIS. Se achar um erro depois de enviar, toque em \"Corrigir\" no levantamento, ajuste e finalize de novo."
+    "Depois de enviar",
+    "se achar um erro, toque em Corrigir, ajuste e envie de novo. A planilha é atualizada no mesmo levantamento."
    ],
    [
     "Código de acesso",
@@ -179,150 +183,86 @@
  },
  "blocks": [
   {
-   "id": "1",
-   "title": "Bloco 1. Identificação da unidade",
-   "lead": "Os dados do cadastro aparecem no quadro acima. Confirme o que está certo e corrija o que mudou. Marque as áreas que funcionam no local: sem isso, as avaliações de área não abrem.",
+   "id": "ch1",
+   "title": "Confira a unidade",
+   "cartao": "cadastro",
+   "lead": "Confira o cadastro com o local.",
    "groups": [
     {
      "type": "fields",
      "rows": [
       {
-       "code": "1.03",
-       "label": "Tipo de unidade",
-       "kind": "sel",
-       "opts": [
-        "CIRETRAN",
-        "SAT",
-        "Posto de identificação civil",
-        "Posto de habilitação",
-        "Posto de vistoria ou USV",
-        "Posto em shopping",
-        "Rio Poupa Tempo",
-        "Sede",
-        "Outro"
-       ],
-       "auto": "unidade_tipo"
-      },
-      {
-       "code": "1.30",
-       "label": "Quais áreas funcionam neste local?",
-       "kind": "multi",
-       "opts": [
-        "Habilitação (HAB)",
-        "Veículos (DRV)",
-        "Identificação civil (DIC)",
-        "SAT",
-        "CIRETRAN"
-       ],
-       "obrig": true,
-       "hint": "Marque todas as áreas que atendem aqui. Cada área marcada tem a sua avaliação, aberta uma de cada vez."
-      },
-      {
-       "code": "1.31",
-       "label": "Dupla: nome completo do colega que faz a visita junto",
-       "kind": "txt",
-       "hint": "Os supervisores trabalham em dupla. Se estiver sozinho, deixe em branco."
-      },
-      {
        "code": "1.10",
-       "label": "O endereço que aparece no quadro acima está certo?",
+       "label": "O endereço do cadastro está certo?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "1.11",
-       "label": "Endereço correto, com CEP",
+       "label": "Qual é o endereço correto?",
        "kind": "txt",
+       "hint": "Escreva a rua, o número e o CEP.",
        "when": {
         "key": "c1_10",
         "in": [
          "Não"
         ]
-       }
+       },
+       "obrig": true
       },
       {
        "code": "1.14",
-       "label": "Situação da unidade hoje",
+       "label": "Como a unidade está hoje?",
        "kind": "sel",
        "opts": [
         "Em funcionamento",
         "Funcionamento parcial",
         "Sem funcionamento"
-       ]
-      },
-      {
-       "code": "1.15",
-       "label": "O horário de funcionamento está afixado e visível para o público?",
-       "kind": "sel",
-       "opts": [
-        "Sim, visível",
-        "Afixado, mas pouco visível",
-        "Não está afixado"
-       ]
-      },
-      {
-       "code": "1.24",
-       "label": "Qual horário está afixado?",
-       "kind": "txt",
-       "hint": "Exemplo: 8h às 17h.",
-       "when": {
-        "key": "c1_15",
-        "in": [
-         "Sim, visível",
-         "Afixado, mas pouco visível"
-        ]
-       }
-      },
-      {
-       "code": "1.17",
-       "label": "Há outra unidade do DETRAN-RJ no mesmo imóvel?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Sim"
-       ]
-      },
-      {
-       "code": "1.25",
-       "label": "Qual unidade?",
-       "kind": "txt",
-       "when": {
-        "key": "c1_17",
-        "in": [
-         "Sim"
-        ]
-       }
-      },
-      {
-       "code": "1.21",
-       "label": "O movimento de hoje foi normal?",
-       "kind": "sel",
-       "opts": [
-        "Sim",
-        "Não"
        ],
-       "hint": "Responda \"Não\" se algo mudou o movimento: sistema fora do ar, greve, chuva forte, véspera de feriado."
-      },
+       "res": true,
+       "curto": "Situação hoje",
+       "obrig": true,
+       "hint": "Sem funcionamento: a unidade não atende ao público.",
+       "alerta": [
+        "Funcionamento parcial",
+        "Sem funcionamento"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "title": "Localização e dupla",
+   "cartao": "local",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
-       "code": "1.22",
-       "label": "O que houve de diferente hoje?",
+       "code": "1.31",
+       "label": "Dupla: nome do colega que faz a visita junto",
        "kind": "txt",
-       "when": {
-        "key": "c1_21",
-        "in": [
-         "Não"
-        ]
-       }
+       "res": true,
+       "curto": "Dupla",
+       "opc": true,
+       "hint": "Escreva o nome completo. Se estiver sozinho, deixe em branco."
       }
      ]
     },
     {
      "type": "fields",
-     "subtitle": "Preenchido pelo aplicativo",
+     "subtitle": "Dados que o aplicativo registrou",
      "recolhido": true,
+     "opc": true,
      "nota": "Confira e corrija só se estiver errado.",
      "rows": [
       {
@@ -360,7 +300,7 @@
        "label": "Hora de saída",
        "kind": "time",
        "auto": "agora_fim",
-       "hint": "O aplicativo grava a cada finalização feita no dia da visita. Se você finalizar em outro dia, informe a hora em que saiu da unidade."
+       "hint": "O aplicativo grava a hora a cada envio feito no dia da visita. Se você enviar em outro dia, informe a hora em que saiu da unidade no dia da visita."
       },
       {
        "code": "1.23",
@@ -373,49 +313,430 @@
    ]
   },
   {
-   "id": "2",
-   "title": "Bloco 2. Imóvel e instalações (comum a todas as áreas)",
-   "lead": "Avaliado uma só vez, para o prédio inteiro. Registre o estado do imóvel pelo que se vê. Não é vistoria predial, e nada precisa ser medido com trena. Escala: Bom (funciona e está conservado), Regular (funciona com defeito ou desgaste), Ruim (não funciona, ou oferece risco ou constrangimento ao público), Inexistente. O item 2.33 é prioritário: indica onde podem ser acomodados os servidores que deixarão os postos de vistoria com a entrada em operação das Empresas Credenciadas de Vistoria - ECVs.",
+   "id": "ch3",
+   "title": "Horário e movimento",
    "groups": [
     {
      "type": "fields",
      "rows": [
       {
-       "code": "2.06",
-       "label": "Área de atendimento ao público (estimativa)",
+       "code": "1.15",
+       "label": "O horário de funcionamento está afixado e visível ao público?",
        "kind": "sel",
        "opts": [
-        "Até 50 m²",
-        "De 50 a 100 m²",
-        "De 100 a 200 m²",
-        "De 200 a 500 m²",
-        "Mais de 500 m²"
+        "Sim, visível",
+        "Afixado, mas pouco visível",
+        "Não está afixado"
        ],
-       "hint": "Estimativa a olho, sem trena."
+       "res": true,
+       "curto": "Horário afixado",
+       "alerta": [
+        "Afixado, mas pouco visível",
+        "Não está afixado"
+       ],
+       "obrig": true
       },
       {
-       "code": "2.07",
-       "label": "Área total da unidade (estimativa)",
+       "code": "1.24",
+       "label": "Qual horário está afixado?",
+       "kind": "txt",
+       "hint": "Exemplo: 8h às 17h.",
+       "when": {
+        "key": "c1_15",
+        "in": [
+         "Sim, visível",
+         "Afixado, mas pouco visível"
+        ]
+       },
+       "obrig": true
+      },
+      {
+       "code": "1.17",
+       "label": "Há outra unidade do DETRAN-RJ no mesmo imóvel?",
        "kind": "sel",
        "opts": [
-        "Até 50 m²",
-        "De 50 a 100 m²",
-        "De 100 a 200 m²",
-        "De 200 a 500 m²",
-        "Mais de 500 m²"
+        "Sim",
+        "Não"
        ],
-       "hint": "Estimativa a olho, sem trena. Inclui salas internas, arquivo e copa."
+       "obrig": true
       },
+      {
+       "code": "1.25",
+       "label": "Qual unidade?",
+       "kind": "txt",
+       "when": {
+        "key": "c1_17",
+        "in": [
+         "Sim"
+        ]
+       },
+       "obrig": true
+      },
+      {
+       "code": "1.21",
+       "label": "O movimento de hoje está normal?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "hint": "Responda \"Não\" se algo mudou o movimento: sistema fora do ar, greve, chuva forte, véspera de feriado.",
+       "obrig": true
+      },
+      {
+       "code": "1.22",
+       "label": "O que está diferente hoje?",
+       "kind": "txt",
+       "when": {
+        "key": "c1_21",
+        "in": [
+         "Não"
+        ]
+       },
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch4",
+   "title": "O que funciona nesta unidade?",
+   "lead": "Marque tudo o que atende aqui.",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "1.30",
+       "label": "O que funciona nesta unidade?",
+       "kind": "multi",
+       "opts": [
+        "Habilitação (HAB)",
+        "Veículos (DRV)",
+        "Identificação civil (DIC)",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "obrig": true,
+       "res": true,
+       "curto": "Funciona aqui",
+       "hint": "Marque SAT ou CIRETRAN quando o atendimento é um balcão único, sem separação por diretoria.",
+       "opts_desc": {
+        "Habilitação (HAB)": "Renovação, 2ª via e exames",
+        "Veículos (DRV)": "Licenciamento e vistoria",
+        "Identificação civil (DIC)": "Carteira de identidade",
+        "SAT": "Balcão único de vários serviços",
+        "CIRETRAN": "Balcão único de vários serviços"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fi0",
+   "title": "Fila da unidade",
+   "lead": "Vale para a unidade inteira, uma vez só.",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "6.03",
+       "label": "Pessoas esperando do lado de fora",
+       "kind": "num",
+       "obrig": true,
+       "res": true,
+       "curto": "Esperando fora",
+       "hint": "Se nenhuma, digite 0.",
+       "nota_dic": "Na 4.1 é contado uma só vez, para a unidade (na 4.0 era por área)."
+      },
+      {
+       "code": "6.12",
+       "label": "Há intermediários na porta oferecendo facilitação de serviço?",
+       "kind": "sel",
+       "opts": [
+        "Não observado",
+        "Observado"
+       ],
+       "alerta": [
+        "Observado"
+       ],
+       "obrig": true,
+       "res": true,
+       "curto": "Intermediários na porta",
+       "nota_dic": "Na 4.1 é perguntado uma só vez, para a unidade."
+      },
+      {
+       "code": "6.16",
+       "label": "O que foi observado?",
+       "kind": "long",
+       "hint": "Descreva o fato, sem opinião e sem nomes.",
+       "when": {
+        "key": "c6_12",
+        "in": [
+         "Observado"
+        ]
+       },
+       "obrig": true
+      },
+      {
+       "code": "11.03",
+       "label": "Onde a fila costuma ficar?",
+       "kind": "sel",
+       "opts": [
+        "Dentro da unidade",
+        "Na calçada ou área externa",
+        "Em corredor ou outro andar",
+        "Não costuma formar fila"
+       ],
+       "alerta": [
+        "Na calçada ou área externa"
+       ],
+       "obrig": true,
+       "res": true,
+       "curto": "Onde a fila fica",
+       "hint": "Informado pela chefia.",
+       "nota_dic": "Na 4.1 é perguntado uma só vez, para a unidade."
+      },
+      {
+       "code": "11.01",
+       "label": "Hora em que o atendimento começou hoje",
+       "kind": "time",
+       "sem_agora": true,
+       "hint": "Informado pela chefia. Não é a hora de agora.",
+       "nota_dic": "Na 4.1 é perguntado uma só vez, para a unidade."
+      },
+      {
+       "code": "11.02",
+       "label": "Hora em que os servidores costumam chegar",
+       "kind": "time",
+       "sem_agora": true,
+       "hint": "Informado pela chefia. É a hora habitual, e não a de agora.",
+       "nota_dic": "Na 4.1 é perguntado uma só vez, para a unidade."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mo1",
+   "title": "Móveis de trabalho",
+   "lead": "Conte o prédio todo. Nenhum: digite 0.",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Total",
+      "Funcionando",
+      "Com defeito"
+     ],
+     "ids": [
+      1,
+      2,
+      3
+     ],
+     "soma": {
+      "col": 1,
+      "de": [
+       2,
+       3
+      ]
+     },
+     "cell": "num",
+     "rows": [
+      {
+       "code": "3.05",
+       "label": "Armários",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.06",
+       "label": "Arquivos de aço e gaveteiros",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.04",
+       "label": "Mesas de trabalho",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mo1b",
+   "title": "Móveis do público",
+   "lead": "Conte o prédio todo. Nenhum: digite 0.",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Total",
+      "Funcionando",
+      "Com defeito"
+     ],
+     "ids": [
+      1,
+      2,
+      3
+     ],
+     "soma": {
+      "col": 1,
+      "de": [
+       2,
+       3
+      ]
+     },
+     "cell": "num",
+     "rows": [
+      {
+       "code": "3.03",
+       "label": "Assentos de espera do público",
+       "kind": "txt",
+       "res": true,
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.29",
+       "label": "Cadeiras do cidadão no guichê",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      }
+     ]
+    },
+    {
+     "type": "fields",
+     "subtitle": "Móveis fora do padrão",
+     "rows": [
+      {
+       "code": "3.20",
+       "label": "Há móveis fora do padrão ou trazidos de fora do DETRAN-RJ?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
+        "Sim"
+       ],
+       "obrig": true,
+       "foto_em": "9.08",
+       "foto_quando": [
+        "Sim"
+       ],
+       "foto_hint": "Fotografe esses móveis. As fotos entram em \"Fotos adicionais\".",
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mo2",
+   "title": "Conforto e segurança",
+   "lead": "Conte o prédio todo. Nenhum: digite 0.",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Total",
+      "Funcionando",
+      "Com defeito"
+     ],
+     "ids": [
+      1,
+      2,
+      3
+     ],
+     "soma": {
+      "col": 1,
+      "de": [
+       2,
+       3
+      ]
+     },
+     "cell": "num",
+     "rows": [
+      {
+       "code": "3.07",
+       "label": "Aparelhos de ar-condicionado",
+       "kind": "txt",
+       "res": true,
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.08",
+       "label": "Ventiladores",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.09",
+       "label": "Bebedouros",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.17",
+       "label": "TV ou painel informativo",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.18",
+       "label": "Totem de autoatendimento",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      },
+      {
+       "code": "3.19",
+       "label": "Câmeras de segurança",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in1",
+   "title": "Fachada e estrutura",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "2.08",
-       "label": "Fachada e placa de identificação do DETRAN",
+       "label": "Fachada e placa do DETRAN",
        "kind": "sel",
        "opts": [
         "Bom",
         "Regular",
         "Ruim",
         "Inexistente"
-       ]
+       ],
+       "escala": "brri",
+       "alerta": [
+        "Ruim",
+        "Inexistente"
+       ],
+       "obrig": true
       },
       {
        "code": "2.09",
@@ -425,7 +746,12 @@
         "Bom",
         "Regular",
         "Ruim"
-       ]
+       ],
+       "escala": "brr",
+       "alerta": [
+        "Ruim"
+       ],
+       "obrig": true
       },
       {
        "code": "2.10",
@@ -435,63 +761,97 @@
         "Bom",
         "Regular",
         "Ruim"
-       ]
+       ],
+       "escala": "brr",
+       "alerta": [
+        "Ruim"
+       ],
+       "obrig": true
       },
       {
        "code": "2.11",
-       "label": "Paredes, piso e forro (infiltração, goteira, mofo)",
+       "label": "Paredes, piso e forro",
        "kind": "sel",
        "opts": [
         "Bom",
         "Regular",
         "Ruim"
-       ]
+       ],
+       "escala": "brr",
+       "alerta": [
+        "Ruim"
+       ],
+       "obrig": true,
+       "hint": "Olhe infiltração, goteira e mofo."
       },
       {
        "code": "2.12",
-       "label": "Portas e janelas (fechadura, vidro, vedação)",
+       "label": "Portas e janelas",
        "kind": "sel",
        "opts": [
         "Bom",
         "Regular",
         "Ruim"
-       ]
+       ],
+       "escala": "brr",
+       "alerta": [
+        "Ruim"
+       ],
+       "obrig": true,
+       "hint": "Fechadura, vidro e vedação."
       },
       {
        "code": "2.13",
-       "label": "Iluminação da espera e dos guichês (inclui lâmpadas queimadas ou piscando)",
+       "label": "Iluminação da espera e dos guichês",
        "kind": "sel",
        "opts": [
         "Bom",
         "Regular",
         "Ruim"
-       ]
-      },
-      {
-       "code": "2.14",
-       "label": "Instalação elétrica aparente (fio exposto, tomada quebrada, gambiarra)",
-       "kind": "sel",
-       "opts": [
-        "Sem risco visível",
-        "Com risco visível"
-       ]
-      },
+       ],
+       "escala": "brr",
+       "alerta": [
+        "Ruim"
+       ],
+       "obrig": true,
+       "hint": "Inclui lâmpadas queimadas ou piscando."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in2",
+   "title": "Banheiros e água",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "2.15",
-       "label": "Banheiro do público existe?",
+       "label": "Há banheiro para o público?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não",
         "Usa banheiro do imóvel ou do shopping"
-       ]
+       ],
+       "res": true,
+       "curto": "Banheiro do público",
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "2.16",
-       "label": "Banheiro do público funciona?",
+       "label": "O banheiro do público funciona?",
        "kind": "sel",
        "opts": [
         "Sim",
+        "Não"
+       ],
+       "alerta": [
         "Não"
        ],
        "when": {
@@ -500,14 +860,18 @@
          "Sim",
          "Usa banheiro do imóvel ou do shopping"
         ]
-       }
+       },
+       "obrig": true
       },
       {
        "code": "2.17",
-       "label": "Banheiro do público é acessível?",
+       "label": "O banheiro do público é acessível?",
        "kind": "sel",
        "opts": [
         "Sim",
+        "Não"
+       ],
+       "alerta": [
         "Não"
        ],
        "when": {
@@ -516,8 +880,33 @@
          "Sim",
          "Usa banheiro do imóvel ou do shopping"
         ]
-       }
+       },
+       "obrig": true
       },
+      {
+       "code": "2.19",
+       "label": "Há água potável para o público?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in2b",
+   "title": "Apoio dos servidores",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "2.18",
        "label": "Banheiro dos servidores",
@@ -527,122 +916,268 @@
         "Regular",
         "Ruim",
         "Inexistente"
-       ]
-      },
-      {
-       "code": "2.19",
-       "label": "Água potável para o público",
-       "kind": "sel",
-       "opts": [
-        "Sim",
-        "Não"
-       ]
+       ],
+       "escala": "brri",
+       "alerta": [
+        "Ruim",
+        "Inexistente"
+       ],
+       "obrig": true
       },
       {
        "code": "2.20",
-       "label": "Água potável para os servidores",
+       "label": "Há água potável para os servidores?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "2.21",
-       "label": "Copa ou espaço de apoio dos servidores (considerar geladeira, micro-ondas e pia)",
+       "label": "Copa ou espaço de apoio dos servidores",
        "kind": "sel",
        "opts": [
         "Bom",
         "Regular",
         "Ruim",
         "Inexistente"
-       ]
-      },
+       ],
+       "escala": "brri",
+       "alerta": [
+        "Ruim",
+        "Inexistente"
+       ],
+       "obrig": true,
+       "hint": "Considere geladeira, micro-ondas e pia."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in3",
+   "title": "Acessibilidade e acesso",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "2.22",
-       "label": "Entrada sem degrau ou com rampa",
+       "label": "Cadeira de rodas entra sem ajuda?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "hint": "Sem degrau, ou com rampa.",
+       "obrig": true
       },
       {
        "code": "2.24",
-       "label": "Assento preferencial",
+       "label": "Há assento preferencial?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "2.25",
-       "label": "Guichê rebaixado",
+       "label": "Há guichê rebaixado?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "2.26",
-       "label": "Transporte público a até 10 minutos a pé",
+       "label": "Há transporte público a até 10 minutos a pé?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "obrig": true
       },
       {
        "code": "2.27",
-       "label": "Estacionamento",
+       "label": "Há estacionamento?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in4",
+   "title": "Segurança",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "2.14",
+       "label": "Instalação elétrica à vista",
+       "kind": "sel",
+       "opts": [
+        "Sem risco visível",
+        "Com risco visível"
+       ],
+       "res": true,
+       "curto": "Instalação elétrica",
+       "hint": "Risco: fio exposto, tomada quebrada, gambiarra. Se houver risco, registre também nos avisos finais.",
+       "alerta": [
+        "Com risco visível"
+       ],
+       "obrig": true
       },
       {
        "code": "2.28",
-       "label": "Há extintor dentro da validade?",
+       "label": "O extintor está dentro da validade?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
+       ],
+       "res": true,
+       "curto": "Extintor na validade",
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
       },
       {
        "code": "2.29",
-       "label": "Saída de emergência sinalizada",
+       "label": "A saída de emergência está sinalizada?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não"
-       ]
-      },
+       ],
+       "alerta": [
+        "Não"
+       ],
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in5",
+   "title": "Área do imóvel",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
-       "code": "2.30",
-       "label": "Acúmulo de processos e documentos",
+       "code": "2.06",
+       "label": "Área de atendimento ao público",
        "kind": "sel",
        "opts": [
-        "Não",
+        "Até 50 m²",
+        "De 50 a 100 m²",
+        "De 100 a 200 m²",
+        "De 200 a 500 m²",
+        "Mais de 500 m²"
+       ],
+       "res": true,
+       "curto": "Área de atendimento",
+       "hint": "Estimativa a olho, sem trena.",
+       "obrig": true
+      },
+      {
+       "code": "2.07",
+       "label": "Área total da unidade",
+       "kind": "sel",
+       "opts": [
+        "Até 50 m²",
+        "De 50 a 100 m²",
+        "De 100 a 200 m²",
+        "De 200 a 500 m²",
+        "Mais de 500 m²"
+       ],
+       "hint": "Estimativa a olho, sem trena. Inclui salas internas, arquivo e copa.",
+       "obrig": true
+      },
+      {
+       "code": "2.33",
+       "label": "Quantos guichês novos cabem no espaço livre?",
+       "kind": "sel",
+       "opts": [
+        "Nenhum",
+        "1 a 2",
+        "3 a 5",
+        "6 a 10",
+        "Mais de 10"
+       ],
+       "cols2": true,
+       "hint": "Na sua estimativa. Este espaço poderá receber os servidores que deixarão os postos de vistoria.",
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "in6",
+   "title": "Acúmulo no imóvel",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "2.30",
+       "label": "Há acúmulo de processos e documentos?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
         "Sim"
-       ]
+       ],
+       "obrig": true
       },
       {
        "code": "2.31",
-       "label": "Bens inservíveis aguardando recolhimento",
+       "label": "Há bens inservíveis aguardando recolhimento?",
        "kind": "sel",
        "opts": [
-        "Não",
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
         "Sim"
-       ]
+       ],
+       "obrig": true
       },
       {
-       "code": "2.32",
-       "label": "O que se acumula e quanto (estimativa)",
-       "kind": "long",
+       "code": "2.32a",
+       "label": "O que se acumula?",
+       "kind": "txt",
        "when": {
         "any": [
          {
@@ -658,31 +1193,175 @@
           ]
          }
         ]
-       }
+       },
+       "obrig": true
       },
       {
-       "code": "2.33",
-       "label": "Quantos guichês novos cabem no espaço livre, na sua estimativa?",
+       "code": "2.32b",
+       "label": "Quanto se acumula?",
        "kind": "sel",
        "opts": [
-        "Nenhum",
-        "1 a 2",
-        "3 a 5",
-        "6 a 10",
-        "Mais de 10"
-       ]
+        "Pouco: cabe em um armário",
+        "Médio: ocupa uma sala pequena",
+        "Muito: ocupa mais de uma sala"
+       ],
+       "hint": "Estimativa a olho.",
+       "when": {
+        "any": [
+         {
+          "key": "c2_30",
+          "in": [
+           "Sim"
+          ]
+         },
+         {
+          "key": "c2_31",
+          "in": [
+           "Sim"
+          ]
+         }
+        ]
+       },
+       "obrig": true
       },
       {
        "code": "2.35",
-       "label": "Observações",
+       "label": "Observações sobre o imóvel",
        "kind": "long"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "te1",
+   "title": "Tecnologia geral",
+   "lead": "Unidade inteira. Se não houver, digite 0.",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Total",
+      "Funcionando",
+      "Com defeito"
+     ],
+     "ids": [
+      1,
+      2,
+      3
+     ],
+     "soma": {
+      "col": 1,
+      "de": [
+       2,
+       3
+      ]
+     },
+     "cell": "num",
+     "rows": [
+      {
+       "code": "3.11",
+       "label": "Computadores administrativos",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
       }
      ]
     },
     {
+     "type": "fields",
+     "subtitle": "Sistema e insumos",
+     "rows": [
+      {
+       "code": "3.22",
+       "label": "O sistema ficou fora do ar ou lento durante a visita?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "res": true,
+       "curto": "Sistema fora do ar",
+       "alerta": [
+        "Sim"
+       ],
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área).",
+       "obrig": true
+      },
+      {
+       "code": "3.23a",
+       "label": "Qual sistema?",
+       "kind": "txt",
+       "when": {
+        "key": "c3_22",
+        "in": [
+         "Sim"
+        ]
+       },
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área).",
+       "obrig": true
+      },
+      {
+       "code": "3.23b",
+       "label": "Por quanto tempo?",
+       "kind": "sel",
+       "opts": [
+        "Até 15 min",
+        "De 15 min a 1h",
+        "Mais de 1h"
+       ],
+       "when": {
+        "key": "c3_22",
+        "in": [
+         "Sim"
+        ]
+       },
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área).",
+       "obrig": true
+      },
+      {
+       "code": "3.24",
+       "label": "Quedas do sistema nos últimos 30 dias",
+       "kind": "sel",
+       "opts": [
+        "Nenhuma",
+        "1 a 3",
+        "4 ou mais"
+       ],
+       "hint": "Informado pela chefia.",
+       "res": true,
+       "curto": "Quedas em 30 dias",
+       "alerta": [
+        "4 ou mais"
+       ],
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área).",
+       "obrig": true
+      },
+      {
+       "code": "3.25",
+       "label": "Faltou papel, toner ou formulário nos últimos 30 dias?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
+        "Sim"
+       ],
+       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área).",
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ap1a",
+   "title": "Pessoas do prédio",
+   "lead": "Quem está aqui hoje. Se não houver, digite 0.",
+   "groups": [
+    {
      "type": "grid",
-     "subtitle": "Apoio do prédio",
-     "nota": "Pessoas do prédio, contadas uma só vez.",
      "cols": [
       "Presentes"
      ],
@@ -694,29 +1373,40 @@
       {
        "code": "4.05",
        "label": "Vigilância",
-       "kind": "txt"
+       "kind": "txt",
+       "res": true,
+       "obrig": true
       },
       {
        "code": "4.06",
        "label": "Limpeza",
-       "kind": "txt"
+       "kind": "txt",
+       "res": true,
+       "obrig": true
       },
       {
        "code": "4.07",
        "label": "Estagiários",
-       "kind": "txt"
+       "kind": "txt",
+       "obrig": true
       },
       {
        "code": "4.08",
        "label": "Outros",
-       "kind": "txt"
+       "kind": "txt",
+       "obrig": true
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "ap1b",
+   "title": "Empresas do prédio",
+   "vazio": "Não há vigilância nem limpeza presentes, então não há empresa para informar. Toque em Continuar.",
+   "groups": [
     {
      "type": "fields",
-     "subtitle": "Empresas de vigilância e limpeza",
-     "nota": "Só aparecem quando há alguém presente.",
      "rows": [
       {
        "code": "4.10",
@@ -727,11 +1417,13 @@
         "Outra (escrever abaixo)",
         "Não sabe"
        ],
-       "hint": "Marque uma ou mais.",
+       "cols2": true,
+       "hint": "Marque uma ou mais. Só aparece quando há alguém presente.",
        "when": {
         "key": "c4_05_c2",
         "gt": 0
-       }
+       },
+       "obrig": true
       },
       {
        "code": "4.11",
@@ -742,15 +1434,17 @@
         "Outra (escrever abaixo)",
         "Não sabe"
        ],
-       "hint": "Marque uma ou mais.",
+       "cols2": true,
+       "hint": "Marque uma ou mais. Só aparece quando há alguém presente.",
        "when": {
         "key": "c4_06_c2",
         "gt": 0
-       }
+       },
+       "obrig": true
       },
       {
        "code": "4.32",
-       "label": "Empresa que não está na lista: nome e serviço",
+       "label": "Outra empresa: nome e serviço",
        "kind": "txt",
        "when": {
         "any": [
@@ -763,85 +1457,206 @@
           "has": "Outra (escrever abaixo)"
          }
         ]
-       }
+       },
+       "obrig": true
       }
      ]
     }
-   ],
-   "tail": "O risco visível (item 2.14 ou infiltração sobre área de atendimento) também é registrado como risco iminente no Bloco 10 (10.08)."
+   ]
   },
   {
-   "id": "9",
-   "title": "Bloco 9. Fotos e evidências",
-   "lead": "Seis fotos obrigatórias, sempre com os mesmos enquadramentos, para que as fotos de uma unidade se comparem com as de outra. O achado grave tem foto própria: é grave o que configura risco iminente (10.08) ou leva a vermelho em alguma dimensão do Bloco 10. Fotos adicionais são livres. A foto pode ser tirada na hora ou escolhida na galeria do celular, e o aplicativo marca sozinho cada foto registrada.",
+   "id": "fo1",
+   "title": "Fotos padrão",
+   "lead": "Cubra rostos e placas. Não fotografe telas.",
    "groups": [
     {
      "type": "fields",
      "rows": [
       {
        "code": "9.01",
-       "label": "Fachada: de frente, com a placa do DETRAN visível (ou a falta dela)",
+       "label": "Fachada",
        "kind": "foto",
-       "calc": "foto_feita"
+       "calc": "foto_feita",
+       "hint": "De frente, com a placa do DETRAN visível (ou a falta dela)."
       },
       {
        "code": "9.02",
-       "label": "Entrada: mostrando degrau ou rampa",
+       "label": "Entrada",
        "kind": "foto",
-       "calc": "foto_feita"
+       "calc": "foto_feita",
+       "hint": "Mostre o degrau ou a rampa."
       },
       {
        "code": "9.03",
-       "label": "Espera: do fundo para a entrada, mostrando assentos e fila",
+       "label": "Espera",
        "kind": "foto",
-       "calc": "foto_feita"
-      },
+       "calc": "foto_feita",
+       "hint": "Do fundo para a entrada, mostrando assentos e fila."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fo1b",
+   "title": "Mais fotos padrão",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "9.04",
-       "label": "Guichês: em linha, mostrando quantos estão ocupados",
+       "label": "Guichês",
        "kind": "foto",
-       "calc": "foto_feita"
+       "calc": "foto_feita",
+       "hint": "Em linha, mostrando quantos estão ocupados."
       },
       {
        "code": "9.05",
-       "label": "Banheiro do público: por dentro, sem pessoas",
+       "label": "Banheiro do público",
        "kind": "foto",
-       "calc": "foto_feita"
+       "calc": "foto_feita",
+       "hint": "Por dentro, sem pessoas."
       },
       {
        "code": "9.06",
        "label": "Área interna de trabalho ou arquivo",
        "kind": "foto",
        "calc": "foto_feita"
-      },
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fo2",
+   "title": "Outras fotos",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
       {
        "code": "9.07",
-       "label": "Fotos de achados graves",
+       "label": "Fotos de problemas graves",
        "kind": "fotos",
-       "calc": "conta_fotos"
+       "calc": "conta_fotos",
+       "hint": "Fotografe o que oferece risco a pessoas ou impede o atendimento."
       },
       {
        "code": "9.08",
        "label": "Fotos adicionais",
        "kind": "fotos",
-       "calc": "conta_fotos"
+       "calc": "conta_fotos",
+       "hint": "Fotos livres, a seu critério."
       },
       {
        "code": "9.09",
-       "label": "Se alguma foto obrigatória não pôde ser feita, diga qual e por quê",
+       "label": "Justificativa das fotos padrão que faltaram",
        "kind": "txt",
-       "hint": "Obrigatório quando faltar alguma das fotos 9.01 a 9.06."
+       "calc": "just_fotos",
+       "nota_dic": "O aplicativo junta o motivo escrito no cartão de cada foto padrão que faltou."
       }
      ]
     }
-   ],
-   "tail": "Nunca fotografe tela ou documento com dado de cidadão. Rostos e placas de veículos são cobertos no próprio aplicativo antes de salvar a foto; foto com rosto ou placa identificável não entra no relatório."
+   ]
   },
   {
-   "id": "10",
-   "title": "Bloco 10. Síntese e classificação da unidade",
-   "lead": "As cores de cada dimensão são atribuídas depois pela CGIS, na base, pela regra abaixo aplicada aos números do imóvel e das áreas, e não pela impressão de quem visitou. Os limites são proposta da CGIS, a calibrar depois das primeiras visitas.",
+   "id": "av1",
+   "title": "Providências urgentes",
+   "lead": "As três mais urgentes, uma frase curta cada.",
    "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "10.06a",
+       "label": "Primeira providência",
+       "kind": "txt",
+       "res": true,
+       "curto": "1ª providência",
+       "obrig": true
+      },
+      {
+       "code": "10.06b",
+       "label": "Segunda providência",
+       "kind": "txt"
+      },
+      {
+       "code": "10.06c",
+       "label": "Terceira providência",
+       "kind": "txt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "av2",
+   "title": "Avisos à CGIS",
+   "lead": "Risco iminente: telefone ao superior e à CGIS hoje.",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "10.07",
+       "label": "Algo fora do atendimento que a CGIS precisa saber?",
+       "kind": "long",
+       "hint": "Descreva o fato, sem opinião e sem nomes."
+      },
+      {
+       "code": "10.08",
+       "label": "Risco iminente a pessoas ou ao patrimônio",
+       "kind": "sel",
+       "opts": [
+        "Não houve",
+        "Comunicado"
+       ],
+       "res": true,
+       "curto": "Risco iminente",
+       "alerta": [
+        "Comunicado"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "10.09a",
+       "label": "A quem foi comunicado?",
+       "kind": "txt",
+       "when": {
+        "key": "c10_08",
+        "in": [
+         "Comunicado"
+        ]
+       },
+       "obrig": true
+      },
+      {
+       "code": "10.09b",
+       "label": "Data da comunicação",
+       "kind": "date",
+       "when": {
+        "key": "c10_08",
+        "in": [
+         "Comunicado"
+        ]
+       },
+       "obrig": true
+      },
+      {
+       "code": "10.09c",
+       "label": "Hora da comunicação",
+       "kind": "time",
+       "when": {
+        "key": "c10_08",
+        "in": [
+         "Comunicado"
+        ]
+       },
+       "obrig": true
+      }
+     ]
+    },
     {
      "type": "static",
      "cols": [
@@ -852,25 +1667,25 @@
      ],
      "rows": [
       [
-       "Imóvel (Bloco 2)",
+       "Imóvel (infraestrutura)",
        "Risco visível (2.14 ou infiltração em área de atendimento), ou sem banheiro do público funcionando (não se aplica quando o público usa banheiro do imóvel ou do shopping)",
        "3 ou mais itens Ruim dentre os itens 2.08 a 2.13, 2.18 e 2.21, ou sem extintor dentro da validade (2.28), ou saída de emergência sem sinalização (2.29)",
        "Os demais casos"
       ],
       [
-       "Equipamentos (parte Equipamentos e TI de cada área; vale a pior área)",
+       "Equipamentos (etapa Equipamentos de cada item marcado, vale a pior; mais o ar-condicionado de Mobiliário e conforto)",
        "Menos da metade dos computadores de atendimento funcionando (3.10)",
        "Guichê parado por equipamento (5.23), ou menos da metade dos aparelhos de ar-condicionado funcionando (3.07)",
        "Os demais casos"
       ],
       [
-       "Pessoas (parte Pessoas de cada área; vale a pior área)",
+       "Pessoas (etapa Pessoas de cada item marcado; vale a pior)",
        "1 servidor atendendo, ou nenhum (soma de 4.01 a 4.03, coluna Atendendo)",
        "Sem chefia ou chefia respondida por chefe de outra unidade (4.12)",
        "Os demais casos"
       ],
       [
-       "Fila (Espera típica, item 11.04, de cada área; vale a pior área)",
+       "Fila (Espera típica, item 11.04, de cada item marcado; vale a pior)",
        "Mais de 2h",
        "De 1h a 2h",
        "Até 1h"
@@ -878,11 +1693,12 @@
      ],
      "note": [
       "Na dimensão Pessoas, aplica-se também o critério do diagnóstico de chefias: a unidade com 1 servidor, cedido e sem cargo no DETRAN-RJ (dado da base da CGIS), recebe duplo vermelho.",
-      "A espera típica é informada pela chefia de cada área (item 11.04), com a origem da informação no item 11.05. A unidade sem funcionamento recebe \"Não se aplica\" em todas as dimensões."
+      "A espera típica é informada pela chefia (item 11.04), com a origem da informação no item 11.05. A unidade sem funcionamento recebe \"Não se aplica\" em todas as dimensões. As cores são atribuídas pela CGIS, na base, e não aparecem na tela do aplicativo."
      ]
     },
     {
      "type": "fields",
+     "so_planilha": true,
      "rows": [
       {
        "code": "10.01",
@@ -932,77 +1748,594 @@
         "Não se aplica"
        ],
        "cgis": true
-      },
-      {
-       "code": "10.06",
-       "label": "Na sua avaliação, as três providências mais urgentes para esta unidade, em ordem de prioridade",
-       "kind": "long"
-      },
-      {
-       "code": "10.07",
-       "label": "Algo fora do atendimento que a CGIS precisa saber? Descreva o fato, sem opinião e sem nomes",
-       "kind": "long"
-      },
-      {
-       "code": "10.08",
-       "label": "Risco iminente a pessoas ou ao patrimônio",
-       "kind": "sel",
-       "opts": [
-        "Não houve",
-        "Comunicado"
-       ]
-      },
-      {
-       "code": "10.09",
-       "label": "A quem foi comunicado, data e hora",
-       "kind": "txt",
-       "when": {
-        "key": "c10_08",
-        "in": [
-         "Comunicado"
-        ]
-       }
       }
      ]
     }
-   ],
-   "tail": "O risco iminente não aguarda o relatório: é comunicado no mesmo dia, por telefone, ao superior imediato de quem levantou e à CGIS."
+   ]
+  }
+ ],
+ "etapas": [
+  {
+   "id": "chegada",
+   "title": "Chegada",
+   "curto": "Chegada",
+   "blocos": [
+    "ch1",
+    "ch2",
+    "ch3",
+    "ch4"
+   ]
+  },
+  {
+   "id": "fila",
+   "title": "Fila da unidade",
+   "curto": "Fila da unidade",
+   "antes": true,
+   "blocos": [
+    "fi0"
+   ]
+  },
+  {
+   "id": "mobiliario",
+   "title": "Mobiliário e conforto",
+   "curto": "Mobiliário",
+   "blocos": [
+    "mo1",
+    "mo1b",
+    "mo2"
+   ]
+  },
+  {
+   "id": "infra",
+   "title": "Infraestrutura",
+   "curto": "Infraestrutura",
+   "blocos": [
+    "in1",
+    "in2",
+    "in2b",
+    "in3",
+    "in4",
+    "in5",
+    "in6"
+   ]
+  },
+  {
+   "id": "tec",
+   "title": "Tecnologia geral",
+   "curto": "Tecnologia",
+   "blocos": [
+    "te1"
+   ]
+  },
+  {
+   "id": "apoio",
+   "title": "Apoio do prédio",
+   "curto": "Apoio",
+   "blocos": [
+    "ap1a",
+    "ap1b"
+   ]
+  },
+  {
+   "id": "fotos",
+   "title": "Fotos",
+   "curto": "Fotos",
+   "blocos": [
+    "fo1",
+    "fo1b",
+    "fo2"
+   ]
+  },
+  {
+   "id": "avisos",
+   "title": "Avisos e encerramento",
+   "curto": "Avisos",
+   "blocos": [
+    "av1",
+    "av2"
+   ]
   }
  ],
  "areas": [
   {
    "id": "HAB",
-   "nome": "Habilitação (HAB)"
+   "nome": "Habilitação (HAB)",
+   "curto": "Habilitação",
+   "desc": "Renovação, 2ª via e exames"
   },
   {
    "id": "DRV",
-   "nome": "Veículos (DRV)"
+   "nome": "Veículos (DRV)",
+   "curto": "Veículos",
+   "desc": "Licenciamento e vistoria"
   },
   {
    "id": "DIC",
-   "nome": "Identificação civil (DIC)"
+   "nome": "Identificação civil (DIC)",
+   "curto": "Identificação",
+   "desc": "Carteira de identidade"
   },
   {
    "id": "SAT",
-   "nome": "SAT"
+   "nome": "SAT",
+   "curto": "SAT",
+   "desc": "Balcão único de vários serviços"
   },
   {
    "id": "CIRETRAN",
-   "nome": "CIRETRAN"
+   "nome": "CIRETRAN",
+   "curto": "CIRETRAN",
+   "desc": "Balcão único de vários serviços"
   }
  ],
  "area_parts": [
   {
-   "id": "eq",
-   "title": "Equipamentos e TI",
-   "lead": "Conte cada item da área, separando o que funciona (no mobiliário, o que está em condição de uso) do que não funciona. O total o aplicativo soma. É contagem para planejar compra e remanejamento, e não inventário patrimonial: não se anota número de tombamento.",
+   "id": "pes",
+   "title": "Pessoas",
+   "lead": "Só números. Atendendo: no guichê agora.",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Presentes",
+      "Atendendo"
+     ],
+     "ids": [
+      2,
+      3
+     ],
+     "cell": "num",
+     "rows": [
+      {
+       "code": "4.01",
+       "label": "Servidores efetivos do DETRAN-RJ",
+       "kind": "txt",
+       "res": true,
+       "curto": "Servidores efetivos",
+       "obrig": "todas"
+      },
+      {
+       "code": "4.02",
+       "label": "Servidores cedidos de outros órgãos",
+       "kind": "txt"
+      },
+      {
+       "code": "4.03",
+       "label": "Comissionados sem vínculo efetivo",
+       "kind": "txt"
+      },
+      {
+       "code": "4.21",
+       "label": "Prestadores de veículos (guichê)",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": "todas"
+      },
+      {
+       "code": "4.22",
+       "label": "Prestadores de habilitação",
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "HAB"
+       ],
+       "obrig": "todas"
+      },
+      {
+       "code": "4.23",
+       "label": "Prestadores de identificação civil",
+       "kind": "txt",
+       "so_areas": [
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DIC"
+       ],
+       "obrig": "todas"
+      },
+      {
+       "code": "4.24",
+       "label": "Prestadores de vistoria (quem examina o veículo)",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": "todas"
+      },
+      {
+       "code": "4.25",
+       "label": "Prestadores de recepção e orientação",
+       "kind": "txt",
+       "obrig": "todas"
+      },
+      {
+       "code": "4.04",
+       "label": "Total de prestadores, com a recepção",
+       "kind": "txt",
+       "soma_de": [
+        "4.21",
+        "4.22",
+        "4.23",
+        "4.24",
+        "4.25"
+       ],
+       "res": true
+      }
+     ]
+    },
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "4.30",
+       "label": "Observações sobre pessoas",
+       "kind": "long"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "che",
+   "title": "Chefia e empresas",
+   "lead": "Chefe de outra unidade vale como sem chefia.",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "4.12",
+       "label": "Como está a chefia?",
+       "kind": "sel",
+       "opts": [
+        "Titular lotado e presente",
+        "Titular lotado e ausente",
+        "Respondida por substituto designado",
+        "Respondida por chefe de outra unidade",
+        "Sem chefia"
+       ],
+       "res": true,
+       "curto": "Chefia",
+       "alerta": [
+        "Sem chefia",
+        "Respondida por chefe de outra unidade"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "4.09",
+       "label": "Empresa dos prestadores",
+       "kind": "multi",
+       "opts_ref": "empresas",
+       "extra": [
+        "Outra (escrever abaixo)",
+        "Não sabe"
+       ],
+       "hint": "Marque uma ou mais. Só aparece quando há prestador presente.",
+       "when": {
+        "any": [
+         {
+          "key": "c4_21_c2",
+          "gt": 0
+         },
+         {
+          "key": "c4_22_c2",
+          "gt": 0
+         },
+         {
+          "key": "c4_23_c2",
+          "gt": 0
+         },
+         {
+          "key": "c4_24_c2",
+          "gt": 0
+         },
+         {
+          "key": "c4_25_c2",
+          "gt": 0
+         }
+        ]
+       },
+       "cols2": true,
+       "igual_anterior": true,
+       "nota_dic": "Na 4.1 é uma só pergunta por diretoria (na 4.0 havia uma por tipo de prestador, de 4.26 a 4.29)."
+      },
+      {
+       "code": "4.31",
+       "label": "Outra empresa: nome e serviço",
+       "kind": "txt",
+       "when": {
+        "key": "c4_09",
+        "has": "Outra (escrever abaixo)"
+       }
+      },
+      {
+       "code": "4.15",
+       "label": "Supervisores das empresas prestadoras presentes",
+       "kind": "num",
+       "hint": "Quantidade. Se não houver, digite 0."
+      },
+      {
+       "code": "4.18",
+       "label": "O horário dos prestadores cobre todo o horário de atendimento?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não",
+        "Não há prestador na unidade"
+       ],
+       "alerta": [
+        "Não"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ser",
+   "title": "Serviços",
+   "lead": "Registre o que se oferece de fato hoje.",
+   "groups": [
+    {
+     "type": "selgrid",
+     "cols": [
+      [
+       "Oferece?",
+       [
+        "Sim",
+        "Parcial",
+        "Não"
+       ]
+      ],
+      [
+       "Agendamento?",
+       [
+        "Sim",
+        "Misto",
+        "Não"
+       ]
+      ]
+     ],
+     "ids": [
+      1,
+      2
+     ],
+     "dep": [
+      {
+       "col": 2,
+       "de": 1,
+       "in": [
+        "Sim",
+        "Parcial"
+       ]
+      }
+     ],
+     "rows": [
+      {
+       "code": "5.01",
+       "label": "Licenciamento, CRLV, transferência e comunicação de venda",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.02",
+       "label": "Transferência de propriedade especial",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.03",
+       "label": "Renovação, 2ª via, mudança de categoria e exames de habilitação",
+       "kind": "txt",
+       "so_areas": [
+        "HAB",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "HAB"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.04",
+       "label": "Identificação civil",
+       "kind": "txt",
+       "so_areas": [
+        "DIC",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DIC"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.05",
+       "label": "Vistoria",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.06",
+       "label": "Infrações e recursos (protocolo)",
+       "kind": "txt",
+       "so_areas": [
+        "DRV",
+        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "DRV"
+       ],
+       "obrig": true
+      },
+      {
+       "code": "5.07",
+       "label": "Informação e orientação",
+       "kind": "txt",
+       "obrig": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gui",
+   "title": "Guichês e encaminhamentos",
+   "groups": [
+    {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "5.25",
+       "label": "Guichês parados agora",
+       "kind": "num",
+       "res": true,
+       "curto": "Guichês parados",
+       "hint": "Se nenhum, digite 0.",
+       "alerta": {
+        "gt": 0
+       }
+      },
+      {
+       "code": "5.23",
+       "label": "Motivo principal",
+       "kind": "sel",
+       "opts": [
+        "Falta de pessoal",
+        "Equipamento",
+        "Sistema",
+        "Outro motivo"
+       ],
+       "when": {
+        "key": "c5_25",
+        "gt": 0
+       },
+       "nota_dic": "Na 4.1 só aparece quando há guichê parado (5.25 maior que zero)."
+      },
+      {
+       "code": "5.24",
+       "label": "Qual é o outro motivo?",
+       "kind": "txt",
+       "when": {
+        "key": "c5_23",
+        "in": [
+         "Outro motivo"
+        ]
+       }
+      },
+      {
+       "code": "5.16",
+       "label": "Quantos cidadãos foram mandados a outra unidade durante a visita?",
+       "kind": "num",
+       "hint": "Se nenhum, digite 0."
+      },
+      {
+       "code": "5.17a",
+       "label": "Para qual serviço?",
+       "kind": "txt",
+       "when": {
+        "key": "c5_16",
+        "gt": 0
+       }
+      },
+      {
+       "code": "5.17b",
+       "label": "Para qual unidade?",
+       "kind": "txt",
+       "when": {
+        "key": "c5_16",
+        "gt": 0
+       }
+      },
+      {
+       "code": "5.18",
+       "label": "Algum serviço foi recusado hoje por limite de senhas ou de vagas?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não"
+       ],
+       "alerta": [
+        "Sim"
+       ]
+      },
+      {
+       "code": "5.19",
+       "label": "A partir de que horário?",
+       "kind": "time",
+       "when": {
+        "key": "c5_18",
+        "in": [
+         "Sim"
+        ]
+       }
+      },
+      {
+       "code": "5.22",
+       "label": "Observações sobre serviços e guichês",
+       "kind": "long"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equ",
+   "title": "Equipamentos",
+   "lead": "Só de atendimento. Se não houver, digite 0.",
    "groups": [
     {
      "type": "grid",
      "cols": [
       "Total",
-      "Funciona",
-      "Não funciona"
+      "Funcionando",
+      "Com defeito"
      ],
      "ids": [
       1,
@@ -1021,62 +2354,20 @@
       {
        "code": "3.01",
        "label": "Guichês de atendimento",
-       "kind": "txt"
+       "kind": "txt",
+       "res": true,
+       "obrig": true
       },
       {
        "code": "3.02",
-       "label": "Cadeiras de servidor (funciona: rodízio em condição de uso)",
-       "kind": "txt"
-      },
-      {
-       "code": "3.03",
-       "label": "Assentos de espera do público",
-       "kind": "txt"
-      },
-      {
-       "code": "3.29",
-       "label": "Cadeiras do cidadão no guichê",
-       "kind": "txt"
-      },
-      {
-       "code": "3.04",
-       "label": "Mesas de trabalho",
-       "kind": "txt"
-      },
-      {
-       "code": "3.05",
-       "label": "Armários",
-       "kind": "txt"
-      },
-      {
-       "code": "3.06",
-       "label": "Arquivos de aço e gaveteiros",
-       "kind": "txt"
-      },
-      {
-       "code": "3.07",
-       "label": "Aparelhos de ar-condicionado",
-       "kind": "txt"
-      },
-      {
-       "code": "3.08",
-       "label": "Ventiladores",
-       "kind": "txt"
-      },
-      {
-       "code": "3.09",
-       "label": "Bebedouros",
+       "label": "Cadeiras de servidor",
        "kind": "txt"
       },
       {
        "code": "3.10",
        "label": "Computadores de atendimento",
-       "kind": "txt"
-      },
-      {
-       "code": "3.11",
-       "label": "Computadores administrativos",
-       "kind": "txt"
+       "kind": "txt",
+       "obrig": true
       },
       {
        "code": "3.12",
@@ -1087,7 +2378,36 @@
        "code": "3.13",
        "label": "Scanners",
        "kind": "txt"
-      },
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "equ2",
+   "title": "Equipamentos de apoio",
+   "groups": [
+    {
+     "type": "grid",
+     "cols": [
+      "Total",
+      "Funcionando",
+      "Com defeito"
+     ],
+     "ids": [
+      1,
+      2,
+      3
+     ],
+     "soma": {
+      "col": 1,
+      "de": [
+       2,
+       3
+      ]
+     },
+     "cell": "num",
+     "rows": [
       {
        "code": "3.14",
        "label": "Leitor biométrico",
@@ -1119,84 +2439,15 @@
        "code": "3.16",
        "label": "Telefones fixos",
        "kind": "txt"
-      },
-      {
-       "code": "3.17",
-       "label": "TV ou painel informativo",
-       "kind": "txt"
-      },
-      {
-       "code": "3.18",
-       "label": "Totem de autoatendimento",
-       "kind": "txt"
-      },
-      {
-       "code": "3.19",
-       "label": "Câmeras de segurança",
-       "kind": "txt"
       }
      ]
     },
     {
      "type": "fields",
-     "subtitle": "Sistema e insumos",
      "rows": [
-      {
-       "code": "3.20",
-       "label": "Há móveis fora do padrão ou trazidos de fora do DETRAN-RJ?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Sim"
-       ],
-       "foto_em": "9.08",
-       "foto_quando": [
-        "Sim"
-       ],
-       "foto_hint": "Fotografe esses móveis. As fotos ficam no item 9.08, Fotos adicionais."
-      },
-      {
-       "code": "3.22",
-       "label": "O sistema ficou fora do ar ou lento durante a visita?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Sim"
-       ]
-      },
-      {
-       "code": "3.23",
-       "label": "Qual sistema e por quanto tempo",
-       "kind": "txt",
-       "when": {
-        "key": "c3_22",
-        "in": [
-         "Sim"
-        ]
-       }
-      },
-      {
-       "code": "3.24",
-       "label": "Quedas de sistema nos últimos 30 dias (informado pela chefia)",
-       "kind": "sel",
-       "opts": [
-        "Nenhuma",
-        "1 a 3",
-        "4 ou mais"
-       ]
-      },
-      {
-       "code": "3.25",
-       "label": "Faltou papel, toner ou formulário nos últimos 30 dias?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Sim"
-       ]
-      },
       {
        "code": "3.27",
-       "label": "Observações",
+       "label": "Observações sobre os equipamentos",
        "kind": "long"
       }
      ]
@@ -1204,464 +2455,20 @@
    ]
   },
   {
-   "id": "pe",
-   "title": "Pessoas",
-   "lead": "Conte quem está na área hoje, só em número, sem nome. \"Presentes\" é quem veio trabalhar. \"Atendendo\" é quem está no guichê, atendendo o público, no momento da contagem. O quadro de pessoal no papel (lotação e postos contratados) a CGIS lança depois, na base.",
-   "groups": [
-    {
-     "type": "grid",
-     "subtitle": "Quem atende",
-     "cols": [
-      "Presentes",
-      "Atendendo"
-     ],
-     "ids": [
-      2,
-      3
-     ],
-     "cell": "num",
-     "rows": [
-      {
-       "code": "4.01",
-       "label": "Servidores efetivos do DETRAN-RJ",
-       "kind": "txt"
-      },
-      {
-       "code": "4.02",
-       "label": "Servidores cedidos de outros órgãos",
-       "kind": "txt"
-      },
-      {
-       "code": "4.03",
-       "label": "Comissionados sem vínculo efetivo",
-       "kind": "txt"
-      },
-      {
-       "code": "4.21",
-       "label": "Prestadores de veículos (guichê)",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.22",
-       "label": "Prestadores de habilitação",
-       "kind": "txt",
-       "so_areas": [
-        "HAB",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.23",
-       "label": "Prestadores de identificação civil",
-       "kind": "txt",
-       "so_areas": [
-        "DIC",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.24",
-       "label": "Prestadores de vistoria (quem examina o veículo)",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.25",
-       "label": "Prestadores de recepção e orientação",
-       "kind": "txt"
-      },
-      {
-       "code": "4.04",
-       "label": "Total de prestadores de atendimento (soma de 4.21 a 4.24)",
-       "kind": "txt",
-       "soma_de": [
-        "4.21",
-        "4.22",
-        "4.23",
-        "4.24"
-       ]
-      }
-     ]
-    },
-    {
-     "type": "fields",
-     "subtitle": "Empresas dos prestadores",
-     "nota": "Só aparecem as empresas das funções em que há alguém presente.",
-     "rows": [
-      {
-       "code": "4.09",
-       "label": "Empresa dos prestadores de veículos",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_21_c2",
-        "gt": 0
-       },
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.26",
-       "label": "Empresa dos prestadores de habilitação",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_22_c2",
-        "gt": 0
-       },
-       "so_areas": [
-        "HAB",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.27",
-       "label": "Empresa dos prestadores de identificação civil",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_23_c2",
-        "gt": 0
-       },
-       "so_areas": [
-        "DIC",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.28",
-       "label": "Empresa dos prestadores de vistoria",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_24_c2",
-        "gt": 0
-       },
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "4.29",
-       "label": "Empresa dos prestadores de recepção e orientação",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais.",
-       "when": {
-        "key": "c4_25_c2",
-        "gt": 0
-       }
-      },
-      {
-       "code": "4.31",
-       "label": "Empresa que não está na lista: nome e serviço",
-       "kind": "txt",
-       "when": {
-        "any": [
-         {
-          "key": "c4_09",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_26",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_27",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_28",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_29",
-          "has": "Outra (escrever abaixo)"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "type": "fields",
-     "subtitle": "Chefia e cobertura",
-     "rows": [
-      {
-       "code": "4.12",
-       "label": "Chefia da área",
-       "kind": "sel",
-       "opts": [
-        "Titular lotado e presente",
-        "Titular lotado e ausente",
-        "Respondida por substituto designado",
-        "Respondida por chefe de outra unidade",
-        "Sem chefia"
-       ]
-      },
-      {
-       "code": "4.15",
-       "label": "Supervisores das empresas prestadoras presentes (quantidade)",
-       "kind": "num",
-       "hint": "Se não houver, digite 0."
-      },
-      {
-       "code": "4.18",
-       "label": "O horário dos prestadores cobre todo o horário de atendimento?",
-       "kind": "sel",
-       "opts": [
-        "Sim",
-        "Não",
-        "Não há prestador na unidade"
-       ]
-      },
-      {
-       "code": "4.30",
-       "label": "Observações",
-       "kind": "long"
-      }
-     ]
-    }
-   ],
-   "tail": "A chefia exercida por chefe de outra unidade equivale a ausência de chefia, pelo mesmo critério do diagnóstico de chefias da CGIS."
-  },
-  {
-   "id": "sv",
-   "title": "Serviços e guichês",
-   "lead": "Registre o que a área oferece de fato hoje. A comparação com a Carta de Serviços e com o site é feita depois pela CGIS, na base.",
-   "groups": [
-    {
-     "type": "selgrid",
-     "cols": [
-      [
-       "Oferece?",
-       [
-        "Sim",
-        "Parcial",
-        "Não"
-       ]
-      ],
-      [
-       "Agendamento?",
-       [
-        "Sim",
-        "Não",
-        "Misto"
-       ]
-      ]
-     ],
-     "ids": [
-      1,
-      2
-     ],
-     "dep": [
-      {
-       "col": 2,
-       "de": 1,
-       "in": [
-        "Sim",
-        "Parcial"
-       ]
-      }
-     ],
-     "rows": [
-      {
-       "code": "5.01",
-       "label": "Veículos: licenciamento, Certificado de Registro e Licenciamento de Veículo - CRLV, transferência, alienação, comunicação e intenção de venda",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.02",
-       "label": "Transferência de propriedade especial",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.03",
-       "label": "Habilitação: renovação, 2ª via, mudança de categoria, exames",
-       "kind": "txt",
-       "so_areas": [
-        "HAB",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.04",
-       "label": "Identificação civil",
-       "kind": "txt",
-       "so_areas": [
-        "DIC",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.05",
-       "label": "Vistoria",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.06",
-       "label": "Infrações e recursos (protocolo)",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ]
-      },
-      {
-       "code": "5.07",
-       "label": "Informação e orientação",
-       "kind": "txt"
-      }
-     ]
-    },
-    {
-     "type": "fields",
-     "rows": [
-      {
-       "code": "5.23",
-       "label": "Há guichê parado agora? Motivo principal",
-       "kind": "sel",
-       "opts": [
-        "Não há guichê parado",
-        "Falta de pessoal",
-        "Equipamento",
-        "Sistema",
-        "Outro motivo"
-       ]
-      },
-      {
-       "code": "5.24",
-       "label": "Qual é o outro motivo?",
-       "kind": "txt",
-       "when": {
-        "key": "c5_23",
-        "in": [
-         "Outro motivo"
-        ]
-       }
-      },
-      {
-       "code": "5.16",
-       "label": "Cidadãos encaminhados a outra unidade durante a visita (quantidade)",
-       "kind": "num",
-       "hint": "Se não houve, digite 0."
-      },
-      {
-       "code": "5.17",
-       "label": "Para qual serviço e para qual unidade",
-       "kind": "txt",
-       "when": {
-        "key": "c5_16",
-        "gt": 0
-       }
-      },
-      {
-       "code": "5.18",
-       "label": "Algum serviço foi recusado hoje por limite de senhas ou de vagas?",
-       "kind": "sel",
-       "opts": [
-        "Não",
-        "Sim"
-       ]
-      },
-      {
-       "code": "5.19",
-       "label": "A partir de que horário",
-       "kind": "time",
-       "when": {
-        "key": "c5_18",
-        "in": [
-         "Sim"
-        ]
-       }
-      },
-      {
-       "code": "5.22",
-       "label": "Observações",
-       "kind": "long"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "fi",
-   "title": "Fila agora",
-   "lead": "A fila da área é contada uma vez, na chegada à área, antes de qualquer outra coisa. O aplicativo grava a hora da contagem.",
+   "id": "fil",
+   "title": "Contagem da fila",
+   "lead": "Conte a fila agora. Se não houver, digite 0.",
    "groups": [
     {
      "type": "fields",
-     "subtitle": "Contagem na chegada à área",
      "rows": [
       {
        "code": "6.02",
-       "label": "Pessoas aguardando dentro da unidade",
-       "kind": "num"
-      },
-      {
-       "code": "6.03",
-       "label": "Pessoas aguardando do lado de fora",
-       "kind": "num"
+       "label": "Pessoas esperando dentro da unidade",
+       "kind": "num",
+       "res": true,
+       "curto": "Esperando dentro",
+       "obrig": true
       },
       {
        "code": "6.04",
@@ -1670,65 +2477,74 @@
       },
       {
        "code": "6.05",
-       "label": "Pessoas com prioridade legal aguardando",
+       "label": "Pessoas com prioridade legal esperando",
        "kind": "num"
       },
       {
        "code": "6.06",
-       "label": "Guichês atendendo neste momento",
-       "kind": "num"
+       "label": "Guichês atendendo agora",
+       "kind": "num",
+       "res": true,
+       "curto": "Guichês atendendo"
       },
       {
        "code": "6.01",
        "label": "Hora da contagem",
        "kind": "time",
        "auto": "agora_primeira_contagem",
+       "opc": true,
        "hint": "O aplicativo grava quando o primeiro número é digitado."
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "fil2",
+   "title": "Organização da fila",
+   "groups": [
     {
      "type": "fields",
-     "subtitle": "Organização da fila",
      "rows": [
       {
        "code": "6.09",
-       "label": "Controle de fila",
+       "label": "Como a fila é controlada?",
        "kind": "sel",
        "opts": [
         "Eletrônico",
         "Senha em papel",
         "Lista manual",
         "Nenhum"
+       ],
+       "alerta": [
+        "Nenhum"
        ]
       },
       {
        "code": "6.10",
-       "label": "Prioridade legal atendida em separado",
+       "label": "A prioridade legal é atendida em separado?",
        "kind": "sel",
        "opts": [
         "Sim",
         "Não",
         "Não havia prioritário"
+       ],
+       "alerta": [
+        "Não"
        ]
       },
       {
        "code": "6.11",
-       "label": "Pessoas que foram embora sem atendimento durante a visita (quantidade observada)",
-       "kind": "num"
-      },
-      {
-       "code": "6.12",
-       "label": "Intermediários na porta oferecendo facilitação de serviço",
-       "kind": "sel",
-       "opts": [
-        "Não observado",
-        "Observado (descrever em 10.07)"
-       ]
+       "label": "Quantas pessoas foram embora sem atendimento durante a visita?",
+       "kind": "num",
+       "hint": "Só as que você viu. Se nenhuma, digite 0.",
+       "alerta": {
+        "gt": 0
+       }
       },
       {
        "code": "6.13",
-       "label": "Observações",
+       "label": "Observações sobre a fila",
        "kind": "long"
       }
      ]
@@ -1736,42 +2552,16 @@
    ]
   },
   {
-   "id": "ch",
-   "title": "Informações da chefia",
-   "lead": "A chefia da área informa, com suas próprias palavras, a espera e os principais problemas, e relaciona os pedidos já feitos e ainda não atendidos. Assim, a CGIS evita repetir pedidos e acompanha o tempo de resposta de cada área. Na ausência de chefia, responde o servidor mais antigo presente. Tudo o que está aqui é informado pela chefia.",
+   "id": "esp",
+   "title": "Espera e funcionamento",
+   "lead": "Chefia, ou o servidor mais antigo presente.",
    "groups": [
     {
      "type": "fields",
-     "subtitle": "Funcionamento e espera da área",
      "rows": [
       {
-       "code": "11.01",
-       "label": "Hora em que a área abriu hoje",
-       "kind": "time",
-       "sem_agora": true,
-       "hint": "É a hora em que o atendimento começou, e não a hora de agora."
-      },
-      {
-       "code": "11.02",
-       "label": "Hora em que os servidores e prestadores costumam chegar",
-       "kind": "time",
-       "sem_agora": true,
-       "hint": "É a hora habitual de chegada, e não a hora de agora."
-      },
-      {
-       "code": "11.03",
-       "label": "Onde a fila costuma ficar",
-       "kind": "sel",
-       "opts": [
-        "Dentro da unidade",
-        "Na calçada ou área externa",
-        "Em corredor ou outro andar",
-        "Não costuma formar fila"
-       ]
-      },
-      {
        "code": "11.04",
-       "label": "Espera típica de quem chega",
+       "label": "Quanto se espera, em geral, para ser atendido?",
        "kind": "sel",
        "opts": [
         "Até 30 min",
@@ -1779,11 +2569,16 @@
         "De 1h a 2h",
         "Mais de 2h"
        ],
-       "obrig": true
+       "obrig": true,
+       "res": true,
+       "curto": "Espera típica",
+       "alerta": [
+        "Mais de 2h"
+       ]
       },
       {
        "code": "11.05",
-       "label": "De onde veio a informação da espera",
+       "label": "De onde veio a informação da espera?",
        "kind": "sel",
        "opts": [
         "Sistema de senha",
@@ -1794,27 +2589,42 @@
       {
        "code": "11.06",
        "label": "Horário de maior movimento",
-       "kind": "txt"
+       "kind": "txt",
+       "hint": "Exemplo: das 9h às 11h."
       }
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "pro1",
+   "title": "Problemas",
+   "lead": "Os principais problemas de hoje.",
+   "groups": [
     {
      "type": "fields",
-     "subtitle": "Problemas da área",
+     "mais": {
+      "texto": "Adicionar outro problema",
+      "a_partir": 2,
+      "passo": 2
+     },
      "rows": [
       {
        "code": "8.01",
-       "label": "Maior problema da área hoje",
+       "label": "Maior problema hoje",
        "kind": "long"
       },
       {
        "code": "8.09",
-       "label": "Impacto do problema 8.01 no atendimento",
+       "label": "Impacto do primeiro problema no atendimento",
        "kind": "sel",
        "opts": [
         "Impede o atendimento",
         "Reduz o atendimento",
         "Não afeta diretamente o atendimento"
+       ],
+       "alerta": [
+        "Impede o atendimento"
        ],
        "when": {
         "key": "c8_01",
@@ -1828,12 +2638,15 @@
       },
       {
        "code": "8.10",
-       "label": "Impacto do problema 8.02 no atendimento",
+       "label": "Impacto do segundo problema no atendimento",
        "kind": "sel",
        "opts": [
         "Impede o atendimento",
         "Reduz o atendimento",
         "Não afeta diretamente o atendimento"
+       ],
+       "alerta": [
+        "Impede o atendimento"
        ],
        "when": {
         "key": "c8_02",
@@ -1847,33 +2660,52 @@
       },
       {
        "code": "8.11",
-       "label": "Impacto do problema 8.03 no atendimento",
+       "label": "Impacto do terceiro problema no atendimento",
        "kind": "sel",
        "opts": [
         "Impede o atendimento",
         "Reduz o atendimento",
         "Não afeta diretamente o atendimento"
        ],
+       "alerta": [
+        "Impede o atendimento"
+       ],
        "when": {
         "key": "c8_03",
         "filled": true
        }
-      },
-      {
-       "code": "8.05",
-       "label": "O que funciona bem aqui e poderia servir às outras unidades?",
-       "kind": "long"
       }
      ]
     },
     {
+     "type": "fields",
+     "rows": [
+      {
+       "code": "8.05",
+       "label": "O que funciona bem aqui e poderia servir a outras unidades?",
+       "kind": "long"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ped",
+   "title": "Pedidos sem resposta",
+   "lead": "Pedidos sem resposta, inclusive chamado de TI.",
+   "groups": [
+    {
      "type": "grid",
-     "subtitle": "Pedidos já feitos e sem resposta, inclusive chamado de TI (informado pela chefia)",
+     "opc": true,
+     "adicionar": "Adicionar outro pedido",
+     "kinds": {
+      "3": "mesano"
+     },
      "cols": [
       "Para qual área",
       "O que foi pedido",
       "Quando",
-      "Nº do processo no Sistema Eletrônico de Informações - SEI ou do chamado"
+      "Nº do processo SEI ou do chamado"
      ],
      "cell": "txt",
      "rows": [
@@ -1896,6 +2728,17 @@
     }
    ]
   }
+ ],
+ "tipos_unidade": [
+  "CIRETRAN",
+  "SAT",
+  "Posto de identificação civil",
+  "Posto de habilitação",
+  "Posto de vistoria ou USV",
+  "Posto em shopping",
+  "Rio Poupa Tempo",
+  "Sede",
+  "Outro"
  ],
  "lists": {
   "empresas": [
@@ -2361,6 +3204,58 @@
    "sai (ordem de Hugo, 01/12/2026): o aplicativo já sabe quem levanta (1.23)"
   ]
  ],
+ "retirados_41": [
+  [
+   "2.32",
+   "O que se acumula e quanto?",
+   "vira 2.32a (o que se acumula) e 2.32b (quanto, em faixa)"
+  ],
+  [
+   "3.23",
+   "Qual sistema e por quanto tempo?",
+   "vira 3.23a (qual sistema) e 3.23b (por quanto tempo, em faixa)"
+  ],
+  [
+   "5.17",
+   "Para qual serviço e para qual unidade?",
+   "vira 5.17a (serviço) e 5.17b (unidade)"
+  ],
+  [
+   "10.09",
+   "A quem foi comunicado, data e hora",
+   "vira 10.09a (a quem), 10.09b (data) e 10.09c (hora)"
+  ],
+  [
+   "4.26",
+   "Empresa dos prestadores de habilitação",
+   "sai: a empresa passa a ser uma só pergunta por diretoria (4.09)"
+  ],
+  [
+   "4.27",
+   "Empresa dos prestadores de identificação civil",
+   "sai: a empresa passa a ser uma só pergunta por diretoria (4.09)"
+  ],
+  [
+   "4.28",
+   "Empresa dos prestadores de vistoria",
+   "sai: a empresa passa a ser uma só pergunta por diretoria (4.09)"
+  ],
+  [
+   "4.29",
+   "Empresa dos prestadores de recepção e orientação",
+   "sai: a empresa passa a ser uma só pergunta por diretoria (4.09)"
+  ],
+  [
+   "1.03",
+   "Tipo de unidade",
+   "sai da tela (ordem de Hugo, 02/12/2026): o tipo vem do cadastro e segue na coluna fixa \"tipo\""
+  ],
+  [
+   "10.06",
+   "As três providências mais urgentes (um campo só)",
+   "vira 10.06a, 10.06b e 10.06c (uma providência curta em cada campo)"
+  ]
+ ],
  "final_page": {
   "title": "Relatório final da unidade (uma página)",
   "lead": "Cada unidade é sintetizada em uma página, gerada pela CGIS a partir da base, sempre na mesma ordem, para que o leitor compreenda a situação em 30 segundos. Todo número dessa página provém dos blocos e das áreas, com a mesma fonte.",
@@ -2400,7 +3295,7 @@
   "title": "Calendário, entrega e consolidação",
   "lead": "O cronograma geral de visitas a todas as unidades de atendimento é definido pela CGIS depois que o formulário é validado com os Supervisores Regionais.",
   "steps": [
-   "Formulário: esta versão, ajustada em 01/12/2026 depois do teste de campo da versão anterior pelos Supervisores Regionais.",
+   "Formulário: esta versão, ajustada em 02/12/2026 (fluxo em etapas) depois do teste de campo da versão anterior pelos Supervisores Regionais.",
    "Teste de campo desta versão nas unidades, pelos Supervisores Regionais, seguido de reunião de briefing e debriefing. Os levantamentos do teste não valem.",
    "Ajuste dos campos e dos limites de cor, a partir do teste de campo.",
    "Cronograma geral de visitas, definido pela CGIS. Os postos de vistoria vão primeiro, porque se desmobilizam até 08/12/2026: é a última chance de registrar pessoas e equipamentos para o remanejamento. Não há visitas em feriado."
@@ -2408,11 +3303,11 @@
   "items": [
    [
     "Entrega",
-    "o levantamento é finalizado no aplicativo no dia da visita e segue sozinho para a base, com as fotos e com o PDF. Se for preciso corrigir depois de enviar, o levantamento é reaberto no aplicativo e finalizado de novo, na mesma linha da planilha. A página final da unidade é gerada pela CGIS."
+    "o levantamento é enviado pelo aplicativo no dia da visita e segue sozinho para a base, com as fotos e com o PDF. Se for preciso corrigir depois de enviar, o levantamento é reaberto no aplicativo e enviado de novo, na mesma linha da planilha. A página final da unidade é gerada pela CGIS."
    ],
    [
     "Consolidação",
-    "cada código do formulário corresponde a uma coluna de uma base única da CGIS: uma linha por visita para o imóvel e uma linha por área avaliada. As páginas finais saem dessa base, e o mesmo número vale em todos os documentos. O aplicativo avisa quando os números não batem: guichês atendendo em número maior que os existentes e pessoas atendendo em número maior que as presentes."
+    "cada código do formulário corresponde a uma coluna de uma base única da CGIS: uma linha por visita para o imóvel (inclui o mobiliário, contado uma vez) e uma linha por item avaliado (HAB, DRV, DIC, SAT, CIRETRAN). As páginas finais saem dessa base, e o mesmo número vale em todos os documentos. O aplicativo avisa quando os números não batem: guichês atendendo em número maior que os existentes e pessoas atendendo em número maior que as presentes."
    ]
   ],
   "open_title": "Pontos em aberto",
@@ -2427,7 +3322,7 @@
  "header": [
   "Secretaria da Casa Civil",
   "Departamento de Trânsito do Estado do Rio de Janeiro",
-  "Coordenadoria-Geral de Integração de Serviços"
+  "Coordenação-Geral de Integração de Serviços"
  ],
  "subtitle_html": "Para teste de campo com os Supervisores Regionais",
  "subtitle_pdf": "Levantamento de campo",

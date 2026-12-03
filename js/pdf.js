@@ -1,7 +1,7 @@
 /* PDF A4 retrato gerado no aparelho com jsPDF (funciona sem internet) */
 (function () {
   var LV = window.LV = window.LV || {};
-  var AZUL = [0, 93, 159], CINZA = [242, 245, 248], LINHA = [184, 196, 206], TXT = [31, 41, 51];
+  var AZUL = [15, 42, 74], AMBAR = [122, 77, 0], CINZA = [242, 245, 248], LINHA = [184, 196, 206], TXT = [31, 41, 51];
   var M = 14, PW = 210, PH = 297, CW = PW - 2 * M;
 
   function t(s) {
@@ -24,29 +24,39 @@
     var doc = new J({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     doc.setProperties({ title: t(spec.title) + ' - versão ' + LV.APP_VERSION, author: 'DETRAN-RJ CGIS' });
     var teste = spec.teste && spec.teste.ativo ? t(spec.teste.texto) : '';
-    var y = M;
+    var y = 16;
 
+    var quebras = [];   /* altura usada (mm) em cada página no momento da quebra: os testes conferem que não sobram páginas pela metade */
     function novaPagina() {
+      quebras.push(Math.round(y));
       doc.addPage();
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]);
-      doc.text('DETRAN-RJ - Coordenadoria-Geral de Integração de Serviços', M, 10);
+      doc.text(t('DETRAN-RJ · Coordenação-Geral de Integração de Serviços'), M, 13);
       doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 112, 124);
-      doc.text(t('Unidade: ' + (lev.unidade.nome || '')), PW - M, 10, { align: 'right' });
-      doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.line(M, 12, PW - M, 12);
-      y = 17;
+      doc.text(t('Unidade: ' + (lev.unidade.nome || '')), PW - M, 13, { align: 'right' });
+      doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.line(M, 15, PW - M, 15);
+      y = 20;
     }
-    function precisa(h) { if (y + h > PH - 16) novaPagina(); }
-    function barra(titulo) {
-      precisa(30);
-      doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]); doc.rect(M, y, CW, 7, 'F');
-      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
-      doc.text(t(titulo), M + 2, y + 4.9); y += 9.5;
+    /* títulos preguiçosos: o título só é desenhado junto do primeiro conteúdo que vem depois dele, na mesma página (nunca fica título órfão no pé) */
+    var pend = [];
+    function altTit(p) { return p.barra ? 9.5 : 6; }
+    function desenhaTit(p) {
+      if (p.barra) {
+        doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]); doc.rect(M, y, CW, 7, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+        doc.text(t(p.titulo), M + 2, y + 4.9); y += 9.5;
+      } else {
+        doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+        doc.text(t(p.titulo), M, y + 3); y += 6;
+      }
     }
-    function sub(titulo) {
-      precisa(20);
-      doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-      doc.text(t(titulo), M, y + 3); y += 6;
+    function precisa(h) {
+      var extra = pend.reduce(function (n, p) { return n + altTit(p); }, 0);
+      if (y + extra + h > PH - 16) novaPagina();
+      while (pend.length) desenhaTit(pend.shift());
     }
+    function barra(titulo) { pend.push({ barra: true, titulo: titulo }); }
+    function sub(titulo) { pend.push({ barra: false, titulo: titulo }); }
     function para(txt, size, bold, cor) {
       doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size || 8.5);
       doc.setTextColor.apply(doc, cor || TXT);
@@ -101,24 +111,27 @@
 
     function resp(d, v) {
       if (d.cgis) return { txt: LV.CGIS_TXT, it: true };
-      if (d.kind === 'fotos') return (v === undefined || v === null || v === '' ? '0' : v) + ' foto(s)';
+      if (d.kind === 'fotos') return LV.pl(v === undefined || v === null || v === '' ? 0 : v, 'foto', 'fotos');
       if (d.kind === 'foto') return v || 'Não feita';
       if (d.calc && (v === undefined || v === '')) return 'sem dados';
       return v === undefined || v === null ? '' : v;
     }
 
-    doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
-    spec.header.forEach(function (l, i) { doc.text(t(l), PW / 2, y + 4 + i * 5, { align: 'center' }); });
-    y += 4 + spec.header.length * 5 + 2;
-    doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.setFontSize(14);
-    doc.text(t(spec.title.toUpperCase()), PW / 2, y + 5, { align: 'center' }); y += 9;
-    doc.setTextColor.apply(doc, TXT); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-    doc.text(t(spec.subtitle_pdf + ' · versão ' + LV.APP_VERSION), PW / 2, y + 3, { align: 'center' }); y += 8;
-    if (teste) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(200, 0, 0);
-      doc.text(teste, PW / 2, y + 3, { align: 'center' }); y += 8;
-      doc.setTextColor.apply(doc, TXT); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-    }
+    /* capa: marca, nome do aplicativo, órgão, unidade, data e dupla */
+    doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]); doc.roundedRect(M, y, 15, 15, 3, 3, 'F');
+    doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.5);
+    doc.lines([[4.2, -2.6], [4.2, 2.6], [0, 5.6], [-8.4, 0], [0, -5.6]], M + 3.4, y + 6.4, [1, 1], 'S', true);
+    doc.rect(M + 6.2, y + 9.2, 2.6, 3.2);
+    doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+    doc.text(t('Levantamento da Unidade'), M + 19, y + 6.2);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(80, 92, 104);
+    doc.text(t('DETRAN-RJ · ' + spec.header[spec.header.length - 1]), M + 19, y + 11.8);
+    y += 19;
+    doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.line(M, y, PW - M, y); y += 7;
+    doc.setTextColor.apply(doc, TXT); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+    doc.splitTextToSize(t(lev.unidade.nome || ''), CW).forEach(function (l) { doc.text(l, M, y); y += 5.6; });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(80, 92, 104);
+    doc.text(t('Visita em ' + (D.c1_18 || '') + ' · ' + (D.c1_31 ? 'dupla: ' + D.c1_31 : 'sem dupla') + ' · versão ' + LV.APP_VERSION), M, y); y += 8;
     var u = lev.unidade, g = lev.geo || null;
     var marcadas = LV.areasMarcadas(lev, model);
     var locTxt = g && typeof g.lat === 'number' && typeof g.lon === 'number'
@@ -126,28 +139,43 @@
       : 'Não registrada';
     tabela([34, CW - 34], ['Dado', 'Informação'], [
       ['Unidade', (u.nome || '') + (u.id ? ' (' + u.id + ')' : '')],
-      ['Tipo e município', [D.c1_03 || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
+      ['Tipo e município', [lev.tipo_unidade || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
       ['Data da visita', D.c1_18 || ''],
       ['Chegada e saída', (D.c1_19 || '') + (D.c1_19 || D.c1_20 ? ' a ' : '') + (D.c1_20 || '')],
       ['Levantado por', (lev.levantado_por || '') + (lev.perfil ? ' (' + lev.perfil + ')' : '')],
       ['Dupla', D.c1_31 || 'Sem dupla'],
-      ['Áreas avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma'],
+      ['Diretorias avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma'],
       ['Localização', locTxt],
       ['ID do levantamento', lev.id]
     ]);
+
+    /* achados no topo (campo "alerta" do formulário) e sumário das etapas */
+    var achados = LV.achados(lev, model).map(function (a) { return [a.onde, a.labelLonga || a.label, a.valor]; });
+    sub('Achados (' + achados.length + ')');
+    if (achados.length) tabela([30, 100, CW - 130], ['Onde', 'Item', 'Resposta'], achados);
+    else para('Nenhuma resposta foi marcada como achado.', 9);
+    sub('Etapas deste levantamento');
+    var trilha = LV.etapasDe(lev, model).filter(function (e) { return e.tipo !== 'conf'; }), nomesEt = trilha.map(function (e) { return e.tipo === 'dir' ? LV.areaNome(model, e.areaId) : e.title; });
+    /* lista em duas colunas, inteira na mesma página do título (nunca partida entre páginas) */
+    var meio = Math.ceil(nomesEt.length / 2);
+    precisa(meio * 4.6 + 3);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, TXT);
+    nomesEt.forEach(function (n, i) { doc.text(t((i + 1) + '. ' + n), M + 1 + (i >= meio ? CW / 2 : 0), y + 3 + (i % meio) * 4.6); });
+    y += meio * 4.6 + 3;
 
     /* tabelas de uma lista de itens (bloco comum ou parte de area); areaId filtra as linhas que nao existem na area */
     function itensPdf(items, S, areaId) {
       items.forEach(function (it) {
         if (it.type === 'fields') {
-          var rs = it.rows.filter(function (d) { return (!areaId || LV.naArea(d, areaId)) && LV.visivel(d, S); });
+          var rs = it.rows.filter(function (d) { return !d.cgis && (!areaId || LV.naArea(d, areaId, lev)) && LV.visivel(d, S); });
+          if (!rs.length) return;
           if (it.subtitle) sub(it.subtitle);
-          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], rs.map(function (d) { return [d.code, d.label, resp(d, S[d.key])]; }));
+          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], rs.map(function (d) { var r = resp(d, S[d.key]); return [d.code, d.label, LV.ehAlerta(d, S[d.key]) && typeof r === 'string' ? r + ' (achado)' : r]; }));
         } else if (it.type === 'grid') {
           if (it.subtitle) sub(it.subtitle);
           var nc = it.cols.length, iw = nc >= 4 ? 52 : 64, cw = (CW - 13 - iw) / nc;
           var ws = [13, iw]; for (var i = 0; i < nc; i++) ws.push(cw);
-          tabela(ws, ['Código', 'Item'].concat(it.cols), it.rows.filter(function (r) { return !areaId || !r.areas || r.areas.indexOf(areaId) >= 0; }).map(function (r) {
+          tabela(ws, ['Código', 'Item'].concat(it.cols), it.rows.filter(function (r) { return !r.cgis && (!areaId || LV.naArea(r, areaId, lev)); }).map(function (r) {
             if (r.cgis) { var row = [r.code, r.label]; for (var k = 0; k < nc; k++) row.push(k === 0 ? { txt: LV.CGIS_TXT, it: true } : ''); return row; }
             return [r.code, r.label].concat(r.cells.map(function (d) { return LV.visivel(d, S) ? (S[d.key] || '') : ''; }));
           }));
@@ -155,46 +183,49 @@
       });
     }
 
-    function secaoAreas() {
-      marcadas.forEach(function (id) {
-        var A = (lev.areas || {})[id];
-        barra('Área: ' + LV.areaNome(model, id));
-        if (!A) { para('Área não avaliada.', 8.5, false, [100, 112, 124]); return; }
-        para(A.concluida_em ? 'Concluída em ' + LV.isoParaBr(A.concluida_em) + '.' : 'Área não concluída.', 8.5, false, [100, 112, 124]);
-        model.parts.forEach(function (pt) { sub(pt.title); itensPdf(pt.items, A.dados || {}, id); });
-      });
+    function secaoArea(id) {
+      var A = (lev.areas || {})[id];
+      barra('Etapa: ' + LV.areaNome(model, id));
+      if (!A) { para('Etapa não preenchida.', 8.5, false, [100, 112, 124]); return; }
+      para(A.concluida_em ? 'Concluída em ' + LV.isoParaBr(A.concluida_em) + '.' : 'Etapa não concluída.', 8.5, false, [100, 112, 124]);
+      model.parts.forEach(function (pt) { sub(pt.title); itensPdf(pt.items, A.dados || {}, id); });
     }
-
-    model.blocks.forEach(function (b) {
-      barra(b.title);
-      itensPdf(b.items, D, null);
-      if (b.id === '2') secaoAreas();   /* o imovel e comum; depois dele vem uma secao por area */
-      if (b.id === '9') {
-        sub('Fotos registradas');
-        if (!fotos.length) para('Nenhuma foto registrada.', 8.5, false, [100, 112, 124]);
-        else if (!opts.fotos) para(fotos.length + ' foto(s) registrada(s): ' + fotos.map(function (f) { return f.codigo; }).join(', ') + '.', 8.5);
-        else {
-          var tw = 40, th = 30, gap = 4, per = Math.floor((CW + gap) / (tw + gap)), idx = 0;
-          while (idx < fotos.length) {
-            precisa(th + 12);
-            for (var c = 0; c < per && idx < fotos.length; c++, idx++) {
-              var f = fotos[idx], x = M + c * (tw + gap);
-              /* a foto mantem a proporcao dentro da caixa (foto em pe nao sai achatada) */
-              var asp = f.w && f.h ? f.w / f.h : tw / th, iw2 = tw, ih = th;
-              if (asp > tw / th) ih = tw / asp; else iw2 = th * asp;
-              var ix = x + (tw - iw2) / 2, iy = y + (th - ih) / 2;
-              try { doc.addImage(f.thumb, 'JPEG', ix, iy, iw2, ih, undefined, 'FAST'); } catch (e) {}
-              doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, tw, th);
-              doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, TXT);
-              doc.text(t('Foto ' + f.codigo), x, y + th + 3);
-              var fi = LV.fotoInfo(f, D.c1_18 || '');
-              if (fi.sem) doc.text('(sem data)', x, y + th + 6.2);
-              else if (fi.fora) doc.text(t('(foto de ' + fi.dia + ')'), x, y + th + 6.2);
-            }
-            y += th + 9;
+    function secaoFotos() {
+      sub('Fotos registradas');
+      if (!fotos.length) para('Nenhuma foto registrada.', 8.5, false, [100, 112, 124]);
+      else if (!opts.fotos) para(LV.pl(fotos.length, 'foto registrada', 'fotos registradas') + ': ' + fotos.map(function (f) { return f.codigo; }).join(', ') + '.', 8.5);
+      else {
+        var tw = 40, th = 30, gap = 4, per = Math.floor((CW + gap) / (tw + gap)), idx = 0;
+        while (idx < fotos.length) {
+          precisa(th + 12);
+          for (var c = 0; c < per && idx < fotos.length; c++, idx++) {
+            var f = fotos[idx], x = M + c * (tw + gap);
+            /* a foto mantem a proporcao dentro da caixa (foto em pe nao sai achatada) */
+            var asp = f.w && f.h ? f.w / f.h : tw / th, iw2 = tw, ih = th;
+            if (asp > tw / th) ih = tw / asp; else iw2 = th * asp;
+            var ix = x + (tw - iw2) / 2, iy = y + (th - ih) / 2;
+            try { doc.addImage(f.thumb, 'JPEG', ix, iy, iw2, ih, undefined, 'FAST'); } catch (e) {}
+            doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, tw, th);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, TXT);
+            doc.text(t('Foto ' + f.codigo), x, y + th + 3);
+            var fi = LV.fotoInfo(f, D.c1_18 || '');
+            if (fi.sem) doc.text('(sem data)', x, y + th + 6.2);
+            else if (fi.fora) doc.text(t('(foto de ' + fi.dia + ')'), x, y + th + 6.2);
           }
+          y += th + 9;
         }
       }
+    }
+    /* mesma ordem da trilha do aplicativo: Chegada, Fila da unidade, uma etapa por item marcado, Mobiliario, Infraestrutura, Tecnologia, Apoio, Fotos, Avisos */
+    trilha.forEach(function (et) {
+      if (et.tipo === 'dir') return secaoArea(et.areaId);
+      var e = model.etapas.filter(function (x) { return x.id === et.id; })[0];
+      barra(e.title);
+      e.telas.forEach(function (b) {
+        if (e.telas.length > 1 || b.title !== e.title) sub(b.title);
+        itensPdf(b.items, D, null);
+        if (b.id === 'fo2') secaoFotos();
+      });
     });
 
     var total = doc.getNumberOfPages();
@@ -203,8 +234,9 @@
       doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.line(M, PH - 12, PW - M, PH - 12);
       doc.text(t(spec.footer_pdf + '  |  versão ' + LV.APP_VERSION + '  |  ID ' + lev.id), M, PH - 8);
       doc.text('Página ' + p + ' de ' + total, PW - M, PH - 8, { align: 'right' });
-      if (teste) { doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(200, 0, 0); doc.text(teste, PW / 2, 6.5, { align: 'center' }); }
+      if (teste) { doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(163, 21, 21); doc.text(teste, PW / 2, 6, { align: 'center' }); }
     }
+    LV.ultimoPdf = { paginas: total, quebras: quebras };
     return doc.output('blob');
   };
 

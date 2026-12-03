@@ -36,11 +36,13 @@
     erro_interno: 'Erro no servidor. O aplicativo tenta de novo sozinho.',
     sem_conexao: 'Sem conexão com o servidor.',
     sem_internet: 'Sem internet.',
-    sem_config: 'Informe o código de acesso em Configurações.'
+    sem_config: 'Informe o código de acesso em Configurações.',
+    foto_vazia_ou_grande: 'O servidor não aceitou uma foto (vazia ou grande demais). Refaça a foto ou avise a CGIS.'
   };
+  /* nunca mostra código interno ao usuário: o que não tem texto próprio vira uma frase comum */
   LV.msgErro = function (e) {
     if (!e) return '';
-    return MSG[e] || ('Erro no servidor (' + e + '). O aplicativo tenta de novo sozinho.');
+    return MSG[e] || 'O servidor não conseguiu receber agora. O aplicativo tenta de novo sozinho.';
   };
 
   function erro(codigo) { var e = new Error(codigo); e.codigo = codigo; return e; }
@@ -130,7 +132,7 @@
     if (!forcar && cacheVer && cacheVer.url === c.url && Date.now() - cacheVer.em < 600000) return Promise.resolve(cacheVer.v);
     return LV.ping(c).then(function (j) {
       if (j.token_valido === false) throw erro('token_invalido');
-      var v = j.versao ? parseInt(String(j.versao).split('.')[0], 10) : 1;
+      var pv = String(j.versao || '1').split('.'), v = (parseInt(pv[0], 10) || 1) * 1000 + (parseInt(pv[1], 10) || 0);   /* 4.1.0 -> 4001 */
       cacheVer = { url: c.url, em: Date.now(), v: v };
       return j.token_limpo ? LV.salvaConfig({ token: c.token }).then(function () { return v; }) : v;
     });
@@ -156,7 +158,7 @@
     if (LV.model && l.versao_instrumento === LV.model.spec.version) LV.deriva(l, fotos, LV.model);
     var p = {
       id: l.id, versao_instrumento: l.versao_instrumento, versao_app: l.versao_app,
-      unidade_id: u.id, unidade_nome: u.nome, tipo: (l.dados.c1_03 || u.tipo || ''), municipio: (l.dados.c1_06 || u.municipio || ''), zona: u.zona || '',
+      unidade_id: u.id, unidade_nome: u.nome, tipo: (l.tipo_unidade || u.tipo || ''), municipio: (l.dados.c1_06 || u.municipio || ''), zona: u.zona || '',
       levantado_por: l.levantado_por, perfil: l.perfil, situacao: 'finalizado',
       teste: !!(LV.model && LV.model.spec.teste && LV.model.spec.teste.ativo),
       criado_em: l.criado_em, primeira_finalizacao_em: l.primeira_finalizacao_em || l.finalizado_em, finalizado_em: l.finalizado_em, reaberturas: l.reaberturas || [],
@@ -170,25 +172,54 @@
 
   function atual(l) { return !LV.model || l.versao_instrumento === LV.model.spec.version; }
 
-  /* levantamento e fotos (o PDF vem depois, em pdfEnvia) */
+  /* 1. os dados do levantamento: assim que o servidor responde ok, o levantamento vale como enviado.
+        As fotos (2) e o PDF (3) têm fila própria, com tentativa e erro próprios. */
   function enviaUm(l, c) {
     return LV.db.fotosDe(l.id).then(function (fotos) {
-      return post(c.url, { acao: 'levantamento', token: c.token, levantamento: LV.payloadLev(l, fotos) }).then(function () {
-        var seq = Promise.resolve();
-        fotos.forEach(function (f) {
-          if (f.enviada) return;
-          seq = seq.then(function () {
-            var info = LV.fotoInfo(f, '');
-            return blobB64(f.blob).then(function (b64) {
-              return post(c.url, { acao: 'foto', token: c.token, id_levantamento: l.id, unidade_id: (l.unidade || {}).id, codigo: f.codigo, data_visita: l.dados.c1_18 || '', mime: 'image/jpeg', base64: b64,
-                origem: info.origem, tirada_em: info.sem ? '' : info.dia.split('/').reverse().join('-') + 'T' + info.hora });
-            }).then(function () { f.enviada = true; return LV.db.putFoto(f); });
-          });
-        });
-        return seq;
+      return post(c.url, { acao: 'levantamento', token: c.token, levantamento: LV.payloadLev(l, fotos) });
+    });
+  }
+  function fotoNaVez(f, forcar) { return !f.enviada && (forcar || !f.proxima_tentativa || Date.parse(f.proxima_tentativa) <= Date.now()); }
+  /* envia UMA foto. Falha aqui nunca mexe na situação do levantamento: só no registro da foto (erro, tentativas, próxima tentativa). Devolve o código de erro ou ''. */
+  function fotoEnvia(l, f, c) {
+    var info = LV.fotoInfo(f, ''), rev = f.rev || '';
+    return blobB64(f.blob).then(function (b64) {
+      return post(c.url, { acao: 'foto', token: c.token, id_levantamento: l.id, unidade_id: (l.unidade || {}).id, codigo: f.codigo, data_visita: l.dados.c1_18 || '', mime: 'image/jpeg', base64: b64,
+        origem: info.origem, tirada_em: info.sem ? '' : info.dia.split('/').reverse().join('-') + 'T' + info.hora });
+    }).then(function () { return ''; }, function (e) { return (e && e.codigo) || 'erro_foto'; }).then(function (cod) {
+      /* grava sobre o registro atual: se a foto foi refeita no meio do caminho (Corrigir), não pisa nela */
+      return LV.db.getFoto(f.fid).then(function (fresh) {
+        if (!fresh || (fresh.rev || '') !== rev) return cod;
+        if (!cod) { fresh.enviada = true; fresh.erro = ''; fresh.tentativas = 0; fresh.proxima_tentativa = null; }
+        else { fresh.erro = cod; fresh.tentativas = (fresh.tentativas || 0) + 1; fresh.proxima_tentativa = new Date(Date.now() + ESPERAS[Math.min(fresh.tentativas - 1, ESPERAS.length - 1)] * 1000).toISOString(); }
+        return LV.db.putFoto(fresh).then(function () { return cod; });
       });
     });
   }
+  /* fila das fotos de um levantamento já enviado. ctx.parar vira true quando não adianta insistir (sem conexão, código recusado). */
+  function enviaFotos(l, c, forcar, res, ctx) {
+    return LV.db.fotosDe(l.id).then(function (fotos) {
+      var seq = Promise.resolve();
+      fotos.filter(function (f) { return !f.enviada; }).sort(function (a, b) { return a.codigo < b.codigo ? -1 : 1; }).forEach(function (f) {
+        seq = seq.then(function () {
+          if (ctx.parar || !fotoNaVez(f, forcar)) return;
+          return fotoEnvia(l, f, c).then(function (cod) {
+            if (!cod) { res.fotos++; return; }
+            res.falhasFotos++; if (!res.erro) res.erro = cod;
+            if (cod === 'sem_conexao') ctx.parar = true;
+            if (cod === 'token_invalido') { ctx.parar = true; ctx.recusado = true; }
+          }).then(avisa);
+        });
+      });
+      return seq;
+    });
+  }
+  LV.fotosResumo = function (levId) {
+    return LV.db.fotosDe(levId).then(function (fs) {
+      var pend = fs.filter(function (f) { return !f.enviada; }), comErro = pend.filter(function (f) { return f.erro; })[0];
+      return { total: fs.length, enviadas: fs.length - pend.length, erro: comErro ? comErro.erro : '', proxima: comErro ? comErro.proxima_tentativa : null };
+    });
+  };
 
   /* ---------- PDF do levantamento ---------- */
   var geracoes = {};
@@ -243,7 +274,7 @@
   LV.enviarPendentes = function (forcar) {
     if (rodando) return Promise.resolve({ ocupado: true });
     rodando = true;
-    var res = { enviados: 0, falhas: 0, erro: '', pdfs: 0 };
+    var res = { enviados: 0, falhas: 0, erro: '', pdfs: 0, fotos: 0, falhasFotos: 0 };
     return cfg().then(function (c) {
       if (!c.url || !c.token) { res.erro = 'sem_config'; return res; }
       if (!navigator.onLine) { res.erro = 'sem_internet'; return res; }
@@ -257,10 +288,14 @@
             l.pdf = LV.novoEstadoPdf(l); if (l.situacao === 'enviado') LV.db.putLev(l);
           }
         });
+        return Promise.all(ls.map(function (l) {
+          return l.situacao === 'enviado' ? LV.db.fotosDe(l.id).then(function (fs) { return fs.some(function (f) { return fotoNaVez(f, forcar); }) ? l.id : null; }) : null;
+        })).then(function (ids) {
+        var fotosPorEnviar = {}; ids.forEach(function (i) { if (i) fotosPorEnviar[i] = true; });
         var fila = ls.filter(function (l) {
           var dados = l.situacao === 'finalizado' || l.situacao === 'aguardando';
           if (dados) return forcar || !l.proxima_tentativa || Date.parse(l.proxima_tentativa) <= Date.now();
-          return l.situacao === 'enviado' && pdfNaVez(l, forcar);
+          return l.situacao === 'enviado' && (pdfNaVez(l, forcar) || fotosPorEnviar[l.id]);
         }).sort(function (a, b) { return (a.finalizado_em || '') < (b.finalizado_em || '') ? -1 : 1; });
         var V = LV.model ? LV.model.spec.version : null, parar = false, srv = null;
         var seq = Promise.resolve();
@@ -269,7 +304,7 @@
             if (parar) return;
             var precisaDados = l.situacao === 'finalizado' || l.situacao === 'aguardando';
             var novo = !V || l.versao_instrumento === V;
-            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 4) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
+            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 4001) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
             var etapaDados = !precisaDados ? Promise.resolve(false) : pre.then(function () { return enviaUm(l, c); }).then(function () {
               l.situacao = 'enviado'; l.enviado_em = new Date().toISOString(); l.tentativas = 0; l.ultimo_erro = ''; l.proxima_tentativa = null;
               res.enviados++;
@@ -291,17 +326,27 @@
               });
               return grava.then(avisa).then(function () {
                 if (parar && !enviou && precisaDados) return;
-                if (l.situacao !== 'enviado' || !pdfNaVez(l, forcar || enviou)) return;
+                if (l.situacao !== 'enviado') return;
+                /* fotos: fila própria; falha de foto nunca desfaz o "enviado" do levantamento */
+                var fx = { parar: parar };
+                return enviaFotos(l, c, forcar || enviou, res, fx).then(function () {
+                  if (fx.parar) parar = true;
+                  if (fx.recusado) { c.estado_codigo = 'recusado'; return LV.salvaConfig({ estado_codigo: 'recusado' }); }
+                }).then(function () {
+                if (parar && !pdfNaVez(l, forcar || enviou)) return;
+                if (!pdfNaVez(l, forcar || enviou)) return;
                 return pdfEnvia(l, c).then(function (cod) {
                   if (!cod) res.pdfs++;
                   else if (cod === 'token_invalido') { parar = true; c.estado_codigo = 'recusado'; return LV.salvaConfig({ estado_codigo: 'recusado' }); }
                   else if (cod === 'sem_conexao') parar = true;
                 }).then(avisa);
+                });
               });
             });
           });
         });
         return seq.then(function () { return res; });
+        });
       });
     }).catch(function (e) { res.erro = (e && e.codigo) || String(e && e.message || e); return res; })
       .then(function (r) { rodando = false; avisa(); return r; });

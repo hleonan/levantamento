@@ -4,6 +4,12 @@
   LV.CGIS_TXT = 'Preenchido pela CGIS na base';
 
   LV.clean = function (s) { return typeof s === 'string' ? s.replace(/[\u2013\u2014]/g, '-') : s; };
+  /* plural: LV.pl(1, 'foto', 'fotos') = "1 foto"; LV.pl(2, ...) = "2 fotos"; com o 4o argumento, o zero vira texto ("Nenhuma foto") */
+  LV.pl = function (n, um, varios, zero) {
+    n = +n || 0;
+    if (n === 0 && zero) return zero;
+    return n + ' ' + (n === 1 ? um : varios);
+  };
 
   function keyOf(code) { return 'c' + code.replace('.', '_'); }
   function norm(k) { return (k === 'txt' || k === 'text') ? 'text' : k; }
@@ -19,8 +25,11 @@
       var d = { key: keyOf(r.code), code: r.code, label: r.label, kind: norm(r.kind), opts: r.opts || null, cgis: !!r.cgis, block: bid,
         opts_ref: r.opts_ref || null, extra: r.extra || null, primeiro: r.primeiro || null, hint: r.hint || '', when: r.when || null,
         auto: r.auto || null, calc: r.calc || null, sem_agora: !!r.sem_agora, obrig: !!r.obrig, areas: r.so_areas || null,
-        foto_em: r.foto_em || null, foto_quando: r.foto_quando || null, foto_hint: r.foto_hint || '' };
+        foto_em: r.foto_em || null, foto_quando: r.foto_quando || null, foto_hint: r.foto_hint || '',
+        escala: r.escala || null, opts_desc: r.opts_desc || null, res: !!r.res, curto: r.curto || '',
+        alerta: r.alerta || null, cobre: r.cobre || null, cols2: !!r.cols2, igual_anterior: !!r.igual_anterior, opc: !!r.opc };
       if (ex) for (var k in ex) d[k] = ex[k];
+      if (d.escala && !d.foto_em) { d.foto_em = '9.08'; d.foto_quando = ['Ruim']; d.foto_hint = 'Se puder, fotografe o problema. A foto é opcional e entra em "Fotos adicionais".'; }
       return d;
     }
     function registra(d, daArea) {
@@ -38,16 +47,16 @@
           var apcKey = null;
           rows.forEach(function (d) { if (d.auto === 'agora_primeira_contagem') apcKey = d.key; });
           if (apcKey) rows.forEach(function (d) { if (d.key !== apcKey) apc[d.key] = apcKey; });
-          items.push({ type: 'fields', subtitle: g.subtitle, nota: g.nota || '', recolhido: !!g.recolhido, rows: rows });
+          items.push({ type: 'fields', mais: g.mais || null, subtitle: g.subtitle, nota: g.nota || '', recolhido: !!g.recolhido, opc: !!g.opc || !!g.recolhido, soPlanilha: !!g.so_planilha, rows: rows });
         } else if (t === 'grid' || t === 'selgrid') {
           var sel = t === 'selgrid';
           var cols = g.cols.map(function (c) { return sel ? c[0] : c; });
           var ids = g.ids || cols.map(function (_, i) { return i + 1; });
           var rows2 = g.rows.map(function (r) {
-            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, areas: r.so_areas || null, cells: [] };
+            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, areas: r.so_areas || null, cobre: r.cobre || null, res: !!r.res, curto: r.curto || '', obrig: !!r.obrig, todas: r.obrig === 'todas', opc: !!r.opc || !!g.opc, cells: [] };
             if (r.cgis) return row;
             cols.forEach(function (cn, i) {
-              var kind = sel ? 'sel' : (norm(r.kind) !== 'text' ? norm(r.kind) : norm(g.cell || 'txt'));
+              var kind = sel ? 'sel' : (g.kinds && g.kinds[ids[i]] ? g.kinds[ids[i]] : (norm(r.kind) !== 'text' ? norm(r.kind) : norm(g.cell || 'txt')));
               var ex = { key: keyOf(r.code) + '_c' + ids[i], kind: kind, colLabel: cn, colId: ids[i], opts: sel ? g.cols[i][1] : null, row: row };
               var d = def(r, b.id, ex);
               if (r.soma_de) { d.calc = 'soma_linha'; d.somaFrom = r.soma_de.map(function (rc) { return keyOf(rc) + '_c' + ids[i]; }); }
@@ -57,18 +66,26 @@
             });
             return row;
           });
-          items.push({ type: 'grid', subtitle: g.subtitle, nota: g.nota || '', cols: cols, ids: ids, rows: rows2 });
+          items.push({ type: 'grid', subtitle: g.subtitle, nota: g.nota || '', opc: !!g.opc, cols: cols, ids: ids, rows: rows2, sel: sel, somaCol: g.soma ? g.soma.col : null, adicionar: g.adicionar || '' });
         } else if (t === 'paras') {
           items.push({ type: 'paras', items: g.items });
         } else if (t === 'static') {
           items.push({ type: 'static', subtitle: g.subtitle, cols: g.cols, rows: g.rows, note: g.note || [] });
         }
       });
-      return { id: b.id, title: b.title, lead: b.lead, tail: b.tail, items: items };
+      return { id: b.id, title: b.title, lead: b.lead, tail: b.tail, vazio: b.vazio || '', cartao: b.cartao || null, items: items };
     }
     var blocks = spec.blocks.map(function (b) { return itens(b, false); });
     var parts = (spec.area_parts || []).map(function (p) { return itens(p, true); });
-    return { spec: spec, blocks: blocks, parts: parts, areas: (spec.areas || []).map(function (a) { return { id: a.id, nome: a.nome }; }),
+    /* etapas da unidade (cada uma com as suas telas) e posicao de cada campo: {etapa, n} (telas da unidade) ou {parte: n} (telas de cada item marcado) */
+    var etapas = (spec.etapas || []).map(function (e) {
+      return { id: e.id, title: e.title, curto: e.curto || e.title, antes: !!e.antes, tipo: 'unid', telas: e.blocos.map(function (bid) { return blocks.filter(function (b) { return b.id === bid; })[0]; }) };
+    });
+    var telaDe = {};
+    etapas.forEach(function (e) { e.telas.forEach(function (t, i) { telaDe[t.id] = { etapa: e.id, n: i + 1 }; }); });
+    parts.forEach(function (p, i) { telaDe[p.id] = { parte: true, n: i + 1 }; });
+    return { spec: spec, blocks: blocks, parts: parts, etapas: etapas, telaDe: telaDe, tipos: (spec.tipos_unidade || []).slice(),
+      areas: (spec.areas || []).map(function (a) { return { id: a.id, nome: a.nome, curto: a.curto || a.nome, desc: a.desc || '' }; }),
       fields: fields, afields: afields, lists: lists, auto: auto, calcs: calcs, apc: apc };
   };
 
@@ -195,8 +212,50 @@
     for (var k = 0; k < i; k++) if (!LV.areaConcluida(l, m[k])) return false;
     return true;
   };
+  /* ---------- trilha da visita ----------
+     Lista as etapas na ordem: Chegada, uma etapa para cada item marcado em 1.30 (na ordem da lista), as demais etapas da unidade e a conferencia.
+     {id, tipo: 'unid' | 'dir' | 'conf', title, areaId?, telas (n de telas)} */
+  LV.etapasDe = function (l, model) {
+    var out = [], un = model.etapas;
+    out.push({ id: un[0].id, tipo: 'unid', title: un[0].title, curto: un[0].curto, telas: un[0].telas.length });
+    un.slice(1).filter(function (e) { return e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
+    LV.areasMarcadas(l, model).forEach(function (id) {
+      var a = model.areas.filter(function (x) { return x.id === id; })[0];
+      out.push({ id: 'a-' + id, tipo: 'dir', title: a.curto, curto: a.curto, nome: a.nome, areaId: id, telas: model.parts.length });
+    });
+    un.slice(1).filter(function (e) { return !e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
+    out.push({ id: 'confira', tipo: 'conf', title: 'Confira antes de enviar', curto: 'Conferência', telas: 1 });
+    return out;
+  };
+  LV.etapaConcluida = function (l, et) {
+    if (et.tipo === 'dir') return LV.areaConcluida(l, et.areaId);
+    return !!(l.etapas && l.etapas[et.id] && l.etapas[et.id].concluida_em);
+  };
+  /* concluida | andamento | fazer | bloqueada */
+  LV.etapaEstado = function (l, et, model) {
+    if (et.tipo === 'conf') return 'fazer';
+    if (LV.etapaConcluida(l, et)) return 'concluida';
+    if (et.tipo === 'dir') {
+      if (!LV.areaLiberada(l, et.areaId, model)) return 'bloqueada';
+      return l.areas && l.areas[et.areaId] ? 'andamento' : 'fazer';
+    }
+    return l.etapas && l.etapas[et.id] ? 'andamento' : 'fazer';
+  };
   /* a linha (campo ou celula de grade) aparece nesta area? */
-  LV.naArea = function (d, areaId) { return !d.areas || d.areas.indexOf(areaId) >= 0; };
+  /* a linha aparece nesta area? SAT e CIRETRAN (balcao unico) nao repetem o que ja foi contado em Habilitacao, Veiculos ou Identificacao marcadas (l: o levantamento) */
+  LV.naArea = function (d, areaId, l) {
+    if (d.areas && d.areas.indexOf(areaId) < 0) return false;
+    if (l && d.cobre && (areaId === 'SAT' || areaId === 'CIRETRAN') && LV.model) {
+      var m = LV.areasMarcadas(l, LV.model);
+      if (d.cobre.some(function (c) { return m.indexOf(c) >= 0; })) return false;
+    }
+    return true;
+  };
+  /* a diretoria (HAB, DRV, DIC) que ja cobre linhas do SAT ou da CIRETRAN: lista de nomes curtos, para o aviso na tela */
+  LV.coberturaDe = function (l, areaId, model) {
+    if (areaId !== 'SAT' && areaId !== 'CIRETRAN') return [];
+    return LV.areasMarcadas(l, model).filter(function (id) { return id === 'HAB' || id === 'DRV' || id === 'DIC'; });
+  };
   LV.areaDados = function (l, id, criar) {
     if (!l.areas) { if (!criar) return null; l.areas = {}; }
     if (!l.areas[id]) { if (!criar) return null; l.areas[id] = { dados: {}, concluida_em: '', aberta_em: new Date().toISOString() }; }
@@ -217,11 +276,46 @@
         var D = l.areas[id].dados;
         Object.keys(D).forEach(function (k) {
           var d = model.afields[k];
-          if (!d || !LV.naArea(d, id) || (d.when && !LV.visivel(d, D))) { delete D[k]; mudou = true; }
+          if (!d || !LV.naArea(d, id, l) || (d.when && !LV.visivel(d, D))) { delete D[k]; mudou = true; }
         });
       });
     }
   };
+
+  /* onde fica o campo na trilha: {etapa, n} */
+  LV.localDe = function (model, d, areaId) {
+    var t = model.telaDe[d.block] || { etapa: 'chegada', n: 1 };
+    return t.parte ? { etapa: 'a-' + areaId, n: t.n } : { etapa: t.etapa, n: t.n };
+  };
+  /* a resposta e um achado? (campo "alerta" do spec: lista de respostas, ou {gt: n} para numero) */
+  LV.ehAlerta = function (d, v) {
+    if (!d || !d.alerta || v === undefined || v === null || v === '') return false;
+    if (Array.isArray(d.alerta)) return String(v).split('; ').some(function (x) { return d.alerta.indexOf(x) >= 0; });
+    if (d.alerta.gt !== undefined) return /^\d+$/.test(String(v).trim()) && +String(v).trim() > d.alerta.gt;
+    return false;
+  };
+  /* Lista de achados do levantamento: [{code, label, valor, onde, areaId, etapa, n, key}] na ordem da trilha */
+  LV.achados = function (l, model) {
+    var out = [], D = l.dados || {};
+    function um(d, S, areaId, onde) {
+      if (d.cgis || !LV.visivel(d, S) || !LV.ehAlerta(d, S[d.key])) return;
+      var lc = LV.localDe(model, d, areaId);
+      out.push({ code: d.code, label: d.curto || d.label, labelLonga: d.label, valor: String(S[d.key]), onde: onde, areaId: areaId || '', etapa: lc.etapa, n: lc.n, key: d.key });
+    }
+    model.etapas.forEach(function (e, ei) {
+      e.telas.forEach(function (b) {
+        b.items.forEach(function (it) { if (it.type === 'fields') it.rows.forEach(function (d) { um(d, D, null, e.curto); }); });
+      });
+      if (ei === 0) LV.areasMarcadas(l, model).forEach(function (id) {
+        var AD = (l.areas && l.areas[id] && l.areas[id].dados) || {};
+        model.parts.forEach(function (pt) {
+          pt.items.forEach(function (it) { if (it.type === 'fields') it.rows.forEach(function (d) { if (LV.naArea(d, id, l)) um(d, AD, id, LV.areaCurto(model, id)); }); });
+        });
+      });
+    });
+    return out;
+  };
+  LV.areaCurto = function (model, id) { var r = model.areas.filter(function (a) { return a.id === id; })[0]; return r ? r.curto : id; };
 
   /* Numero sem zero a esquerda: "04" -> "4", "00" -> "0". Outros valores ficam como estao. */
   LV.semZeroEsq = function (v) {
@@ -237,7 +331,7 @@
       Object.keys(D).forEach(function (k) { var d = campos[k]; if (d && d.kind === 'num') D[k] = LV.semZeroEsq(D[k]); });
       Object.keys(campos).forEach(function (k) {
         var d = campos[k];
-        if (d.calc !== 'soma' || (areaId && !LV.naArea(d, areaId)) || !LV.visivel(d, D)) return;
+        if (d.calc !== 'soma' || (areaId && !LV.naArea(d, areaId, l)) || !LV.visivel(d, D)) return;
         var origem = d.somaFrom;
         if (origem.some(function (kk) { return temNum(D[kk]); })) origem.forEach(function (kk) { if (vazio(D[kk]) && LV.visivel(campos[kk], D)) D[kk] = '0'; });
       });
@@ -256,7 +350,7 @@
       Object.keys(campos).forEach(function (k) {
         var d = campos[k];
         if (d.calc !== 'soma' && d.calc !== 'soma_linha') return;
-        if (areaId && !LV.naArea(d, areaId)) return;
+        if (areaId && !LV.naArea(d, areaId, l)) return;
         var s = 0, algum = false;
         d.somaFrom.forEach(function (kk) { var n = num(S[kk]); if (n !== null) { s += n; algum = true; } });
         poeEm(S, k, algum ? s : null);
@@ -267,6 +361,14 @@
       var d = model.fields[k];
       if (d.calc === 'foto_feita') D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita';
       else if (d.calc === 'conta_fotos') D[k] = String(fotos.filter(function (f) { return f.codigo.indexOf(d.code + '-') === 0; }).length);
+      else if (d.calc === 'just_fotos') {
+        var j = l.foto_just || {}, partes = [];
+        (model.calcs.foto_feita || []).forEach(function (kf) {
+          var df = model.fields[kf], t = String(j[df.code] || '').trim();
+          if (D[kf] !== 'Feita' && t) partes.push(df.label + ': ' + t);
+        });
+        poeEm(D, k, partes.join('; '));
+      }
     });
     Object.keys(l.areas || {}).forEach(function (id) { somas(l.areas[id].dados, model.afields, id); });
     LV.limpaEscondidos(l, model);
@@ -286,9 +388,10 @@
     if (kind === 'date') return validDate(v);
     if (kind === 'time') return /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
     if (kind === 'num') return /^\d+$/.test(v);
+    if (kind === 'mesano') return /^(0[1-9]|1[0-2])\/\d{4}$/.test(v);
     return true; /* multi, foto e fotos nao tem formato a validar */
   };
-  LV.fmtMsg = { date: 'use dd/mm/aaaa', time: 'use hh:mm (00:00 a 23:59)', num: 'use só algarismos' };
+  LV.fmtMsg = { date: 'use dd/mm/aaaa', time: 'use hh:mm (00:00 a 23:59)', num: 'use só algarismos', mesano: 'escolha o mês e o ano' };
   LV.brToIso = function (v) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
   LV.isoToBr = function (v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
   LV.hojeBr = function () { var d = new Date(); var p = function (n) { return ('0' + n).slice(-2); }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -312,6 +415,7 @@
 
   /* Mapeia o tipo do cadastro do site para as opcoes do item 1.03 */
   LV.mapTipo = function (t, nome, opts) {
+    opts = opts || (LV.model && LV.model.tipos) || [];
     var m = { 'CIRETRAN': 'CIRETRAN', 'SAT': 'SAT', 'Sede': 'Sede', 'USV': 'Posto de vistoria ou USV', 'Posto de Vistoria': 'Posto de vistoria ou USV', 'Posto de Habilitação': 'Posto de habilitação', 'Rio Poupa Tempo': 'Rio Poupa Tempo' };
     var r = m[t] || '';
     if (t === 'Posto de Atendimento') r = /shopping/i.test(nome || '') ? 'Posto em shopping' : '';

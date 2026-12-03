@@ -139,8 +139,33 @@
     ['touchstart', 'touchmove', 'touchend'].forEach(function (t) { cv.addEventListener(t, function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false }); });
   }
 
-  /* Pergunta de confirmacao (window.confirm) */
-  function confirma(txt) { try { return window.confirm(txt); } catch (e) { return true; } }
+  /* Folha de confirmacao propria (no lugar de window.confirm): titulo, uma frase, botao principal e Cancelar.
+     o: {titulo, texto, ok, cancelar, perigo}. Devolve uma promessa com true (confirmou) ou false. */
+  LV.confirma = function (o) {
+    o = o || {};
+    return new Promise(function (resolve) {
+      var ant = document.getElementById('folha-confirma'); if (ant) ant.remove();
+      var back = document.createElement('div'); back.className = 'sheet-back alto'; back.id = 'folha-confirma';
+      var sh = document.createElement('div'); sh.className = 'sheet folha'; sh.setAttribute('role', 'alertdialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'folha-tit');
+      var corpo = document.createElement('div'); corpo.className = 'folha-corpo';
+      var h2 = document.createElement('h2'); h2.id = 'folha-tit'; h2.textContent = o.titulo || 'Confirmar';
+      var p = document.createElement('p'); p.id = 'folha-txt'; p.textContent = o.texto || '';
+      var ok = document.createElement('button'); ok.type = 'button'; ok.id = 'cf-ok'; ok.className = 'btn' + (o.perigo ? ' perigo' : ''); ok.textContent = o.ok || 'Confirmar';
+      var no = document.createElement('button'); no.type = 'button'; no.id = 'cf-cancel'; no.className = 'btn sec'; no.textContent = o.cancelar || 'Cancelar';
+      corpo.appendChild(h2); corpo.appendChild(p); corpo.appendChild(ok); corpo.appendChild(no); sh.appendChild(corpo); back.appendChild(sh);
+      function solta() { document.removeEventListener('keydown', esc, true); window.removeEventListener('hashchange', mudouTela); back.remove(); }
+      function fim(v) { solta(); resolve(v); }
+      /* voltar do aparelho ou do navegador com a folha aberta: a tela mudou, entao a folha fecha sem fazer nada */
+      function mudouTela() { solta(); }
+      function esc(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(o.fundo !== undefined ? o.fundo : false); } }
+      ok.addEventListener('click', function () { fim(true); }); no.addEventListener('click', function () { fim(false); });
+      back.addEventListener('click', function (e) { if (e.target === back) fim(o.fundo !== undefined ? o.fundo : false); });
+      document.addEventListener('keydown', esc, true);
+      window.addEventListener('hashchange', mudouTela);
+      document.body.appendChild(back);
+      try { (o.perigo ? no : ok).focus(); } catch (e) {}
+    });
+  };
 
   /* ---------- tela de foto: cobrir rostos e placas ----------
      Abre a tela. Resolve {blob,w,h,cobertas,revisada:true} em "Salvar foto" ou null em Descartar/Cancelar/Voltar.
@@ -213,7 +238,11 @@
           } else if (a === 'ok') {
             toBlob(cv, QUAL).then(function (b) { fecha({ blob: b, w: w, h: h, cobertas: cobertas, revisada: true }); });
           } else if (a === 'cancel') {
-            if (cobertas > 0 && !confirma(op.edicao ? 'Cancelar? As áreas cobertas agora serão perdidas e a foto fica como estava.' : 'Descartar a foto? As áreas já cobertas serão perdidas.')) return;
+            if (cobertas > 0) {
+              LV.confirma({ titulo: op.edicao ? 'Cancelar a edição?' : 'Descartar a foto?', texto: op.edicao ? 'As áreas cobertas agora serão perdidas e a foto fica como estava.' : 'As áreas já cobertas serão perdidas.',
+                ok: op.edicao ? 'Cancelar edição' : 'Descartar', cancelar: 'Voltar à foto', perigo: true }).then(function (sim) { if (sim) fecha(null); });
+              return;
+            }
             fecha(null);
           }
         });
