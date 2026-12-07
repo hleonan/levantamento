@@ -105,17 +105,21 @@
      Abre a tela (ov) por cima de tudo. Voltar do celular, ou mudar a rota, fecha a tela sem mudar a rota de baixo.
      Devolve {fechar}: fechar() tira a tela e desfaz o passo do historico; devolve Promise que resolve quando o historico assentou
      (assim a proxima tela so abre depois, sem a tecla Voltar desfeita no meio). aoFechar roda so quando a tela foi fechada por fora (Voltar, rota). */
-  LV.abreTela = function (ov, aoFechar) {
-    var fechada = false, empurrou = false, f = LV.model && LV.model.spec && LV.model.spec.teste;
-    Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); }); /* nenhum aviso antigo por cima da foto */
-    if (f && f.ativo) {
-      var fx = document.createElement('div'); fx.className = 'faixa-teste'; fx.textContent = f.texto;
-      var topo = ov.firstChild; ov.insertBefore(fx, topo);
+  var pilhaTelas = [], voltaPropria = false;   /* pilha das telas abertas: Voltar do aparelho fecha só a de cima; o Voltar que a própria tela dá ao fechar não conta */
+  LV.abreTela = function (ov, aoFechar, leve) {
+    var fechada = false, empurrou = false, f = LV.model && LV.model.spec && LV.model.spec.teste, eu = {};
+    if (!leve) {
+      Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); }); /* nenhum aviso antigo por cima da foto */
+      if (f && f.ativo) {
+        var fx = document.createElement('div'); fx.className = 'faixa-teste'; fx.textContent = f.texto;
+        var topo = ov.firstChild; ov.insertBefore(fx, topo);
+      }
     }
     document.body.appendChild(ov);
+    pilhaTelas.push(eu);
     try { history.pushState({ lvTela: true }, '', location.href); empurrou = true; } catch (e) {}
-    function limpa() { window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); ov.remove(); }
-    function onPop() { if (fechada) return; fechada = true; empurrou = false; limpa(); if (aoFechar) aoFechar(); }
+    function limpa() { window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onHash); ov.remove(); var i = pilhaTelas.indexOf(eu); if (i >= 0) pilhaTelas.splice(i, 1); }
+    function onPop() { if (fechada || voltaPropria || pilhaTelas[pilhaTelas.length - 1] !== eu) return; fechada = true; empurrou = false; limpa(); if (aoFechar) aoFechar(); }
     function onHash() { if (fechada) return; fechada = true; empurrou = false; limpa(); if (aoFechar) aoFechar(); }
     window.addEventListener('popstate', onPop); window.addEventListener('hashchange', onHash);
     return {
@@ -123,8 +127,9 @@
         if (fechada) return Promise.resolve();
         fechada = true; limpa();
         if (!empurrou) return Promise.resolve();
+        voltaPropria = true;
         return new Promise(function (res) {
-          var feito = false, fim = function () { if (feito) return; feito = true; window.removeEventListener('popstate', fim); res(); };
+          var feito = false, fim = function () { if (feito) return; feito = true; voltaPropria = false; window.removeEventListener('popstate', fim); res(); };
           window.addEventListener('popstate', fim); setTimeout(fim, 600);
           try { history.back(); } catch (e) { fim(); }
         });
@@ -153,16 +158,19 @@
       var ok = document.createElement('button'); ok.type = 'button'; ok.id = 'cf-ok'; ok.className = 'btn' + (o.perigo ? ' perigo' : ''); ok.textContent = o.ok || 'Confirmar';
       var no = document.createElement('button'); no.type = 'button'; no.id = 'cf-cancel'; no.className = 'btn sec'; no.textContent = o.cancelar || 'Cancelar';
       corpo.appendChild(h2); corpo.appendChild(p); corpo.appendChild(ok); corpo.appendChild(no); sh.appendChild(corpo); back.appendChild(sh);
-      function solta() { document.removeEventListener('keydown', esc, true); window.removeEventListener('hashchange', mudouTela); back.remove(); }
-      function fim(v) { solta(); resolve(v); }
-      /* voltar do aparelho ou do navegador com a folha aberta: a tela mudou, entao a folha fecha sem fazer nada */
-      function mudouTela() { solta(); }
-      function esc(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(o.fundo !== undefined ? o.fundo : false); } }
+      var fundoV = o.fundo !== undefined ? o.fundo : false, voltarV = o.voltar !== undefined ? o.voltar : fundoV, feito = false, tela = null;
+      function fim(v) {
+        if (feito) return; feito = true;
+        document.removeEventListener('keydown', esc, true);
+        if (tela) tela.fechar().then(function () { resolve(v); }); else resolve(v);
+      }
+      /* Voltar do aparelho (ou do navegador) com a folha aberta: fecha só a folha e fica na tela em que a pessoa estava */
+      function voltou() { if (feito) return; feito = true; document.removeEventListener('keydown', esc, true); resolve(voltarV); }
+      function esc(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(fundoV); } }
       ok.addEventListener('click', function () { fim(true); }); no.addEventListener('click', function () { fim(false); });
-      back.addEventListener('click', function (e) { if (e.target === back) fim(o.fundo !== undefined ? o.fundo : false); });
+      back.addEventListener('click', function (e) { if (e.target === back) fim(fundoV); });
       document.addEventListener('keydown', esc, true);
-      window.addEventListener('hashchange', mudouTela);
-      document.body.appendChild(back);
+      tela = LV.abreTela(back, voltou, true);
       try { (o.perigo ? no : ok).focus(); } catch (e) {}
     });
   };

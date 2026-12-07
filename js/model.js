@@ -74,7 +74,7 @@
           items.push({ type: 'static', subtitle: g.subtitle, cols: g.cols, rows: g.rows, note: g.note || [] });
         }
       });
-      return { id: b.id, title: b.title, lead: b.lead, tail: b.tail, vazio: b.vazio || '', cartao: b.cartao || null, items: items };
+      return { id: b.id, title: b.title, lead: b.lead, tail: b.tail, vazio: b.vazio || '', cartao: b.cartao || null, quando: b.quando || null, items: items };
     }
     var blocks = spec.blocks.map(function (b) { return itens(b, false); });
     var parts = (spec.area_parts || []).map(function (p) { return itens(p, true); });
@@ -206,35 +206,33 @@
   LV.areaNome = function (model, id) { var r = model.areas.filter(function (a) { return a.id === id; })[0]; return r ? r.nome : id; };
   LV.areaOrdem = function (model, id) { for (var i = 0; i < model.areas.length; i++) if (model.areas[i].id === id) return i + 1; return 0; };
   LV.areaConcluida = function (l, id) { return !!(l.areas && l.areas[id] && l.areas[id].concluida_em); };
-  /* a area abre se ja esta concluida ou se todas as marcadas antes dela estao concluidas */
+  /* as diretorias marcadas abrem em qualquer ordem (a Conferencia so deixa enviar com todas concluidas) */
   LV.areaLiberada = function (l, id, model) {
-    if (LV.areaConcluida(l, id)) return true;
-    var m = LV.areasMarcadas(l, model), i = m.indexOf(id);
-    if (i < 0) return false;
-    for (var k = 0; k < i; k++) if (!LV.areaConcluida(l, m[k])) return false;
-    return true;
+    return LV.areaConcluida(l, id) || LV.areasMarcadas(l, model).indexOf(id) >= 0;
   };
   /* ---------- trilha da visita ----------
      Lista as etapas na ordem: Chegada, uma etapa para cada item marcado em 1.30 (na ordem da lista), as demais etapas da unidade e a conferencia.
      {id, tipo: 'unid' | 'dir' | 'conf', title, areaId?, telas (n de telas)} */
   LV.etapasDe = function (l, model) {
     var out = [], un = model.etapas.filter(function (e, i) { return i === 0 || LV.etapaAtiva(l, e); });
-    out.push({ id: un[0].id, tipo: 'unid', title: un[0].title, curto: un[0].curto, telas: un[0].telas.length });
-    un.slice(1).filter(function (e) { return e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
+    out.push({ id: un[0].id, tipo: 'unid', title: un[0].title, curto: un[0].curto, telas: LV.telasAtivas(l, un[0]).length });
+    un.slice(1).filter(function (e) { return e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: LV.telasAtivas(l, e).length }); });
     LV.areasMarcadas(l, model).forEach(function (id) {
       var a = model.areas.filter(function (x) { return x.id === id; })[0];
       out.push({ id: 'a-' + id, tipo: 'dir', title: a.curto, curto: a.curto, nome: a.nome, areaId: id, telas: model.parts.length });
     });
-    un.slice(1).filter(function (e) { return !e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
+    un.slice(1).filter(function (e) { return !e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: LV.telasAtivas(l, e).length }); });
     out.push({ id: 'confira', tipo: 'conf', title: 'Confira antes de enviar', curto: 'Conferência', telas: 1 });
     return out;
   };
   /* etapa da unidade condicionada a uma resposta (ex.: fila da unidade some quando a unidade esta sem funcionamento) */
   LV.etapaAtiva = function (l, e) { return !e.quando || cond(e.quando, l.dados || {}); };
+  /* telas de uma etapa da unidade: a tela com "quando" falso (ex.: "O que funciona nesta unidade?" sem funcionamento) nao existe */
+  LV.telasAtivas = function (l, e) { return e.telas.filter(function (b) { return !b.quando || cond(b.quando, l.dados || {}); }); };
   /* blocos (telas) das etapas ativas */
   LV.blocosAtivos = function (l, model) {
     var out = [];
-    model.etapas.forEach(function (e) { if (LV.etapaAtiva(l, e)) e.telas.forEach(function (b) { out.push(b); }); });
+    model.etapas.forEach(function (e) { if (LV.etapaAtiva(l, e)) LV.telasAtivas(l, e).forEach(function (b) { out.push(b); }); });
     return out;
   };
   LV.etapaConcluida = function (l, et) {
@@ -281,7 +279,7 @@
       Object.keys(model.fields).forEach(function (k) {
         var d = model.fields[k], te = model.telaDe[d.block], et = te && model.etapas.filter(function (e) { return e.id === te.etapa; })[0];
         if (et && !LV.etapaAtiva(l, et) && l.dados[k] !== undefined && !d.auto && !d.calc) { delete l.dados[k]; mudou = true; return; }
-        if (d.when && l.dados[k] !== undefined && !LV.visivel(d, l.dados)) { delete l.dados[k]; mudou = true; }
+        if (d.when && d.calc !== 'foto_feita' && l.dados[k] !== undefined && !LV.visivel(d, l.dados)) { delete l.dados[k]; mudou = true; }
       });
       Object.keys(l.areas || {}).forEach(function (id) {
         var D = l.areas[id].dados;
@@ -385,7 +383,8 @@
         var d = campos[k];
         if (d.calc !== 'dif' || (areaId && !LV.naArea(d, areaId, l))) return;
         var t = num(S[d.difTotal]), x = num(S[d.difMenos]);
-        poeEm(S, k, t !== null && x !== null && x <= t ? t - x : null);
+        /* Com defeito em branco vale 0 (a dica diz "se nao houver, digite 0"): Funcionando = Total ja na hora */
+        poeEm(S, k, t !== null && (x === null || x <= t) ? t - (x || 0) : null);
       });
     }
     somas(D, model.fields, null); difs(D, model.fields, null);
@@ -397,7 +396,7 @@
         var j = l.foto_just || {}, partes = [];
         (model.calcs.foto_feita || []).forEach(function (kf) {
           var df = model.fields[kf], t = String(j[df.code] || '').trim();
-          if (D[kf] !== 'Feita' && t) partes.push(df.label + ': ' + t);
+          if (D[kf] !== 'Feita' && t && LV.visivel(df, D)) partes.push(df.label + ': ' + t);
         });
         poeEm(D, k, partes.join('; '));
       }

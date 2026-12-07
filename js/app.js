@@ -26,10 +26,11 @@
     else el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
   }
   function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
-  function toast(msg, ms) {
+  /* efemero: o aviso só vale para a tela em que apareceu e some quando a pessoa troca de tela */
+  function toast(msg, ms, efemero) {
     Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); });
     if (!msg) return;
-    var t = h('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(t);
+    var t = h('div', { class: 'toast' + (efemero ? ' toast-tela' : ''), role: 'status', text: msg }); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, ms || 3500);
   }
   /* aviso com botão Desfazer, por alguns segundos */
@@ -111,10 +112,10 @@
   window.addEventListener('online', atualizaRede); window.addEventListener('offline', atualizaRede);
 
   function render(nodes, comRodape) {
-    fechaMapa();
-    Array.prototype.forEach.call(document.querySelectorAll('.toast-desfaz'), function (x) { x.remove(); });
+    fechaMapa(); S.criando = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.toast-desfaz, .toast-tela'), function (x) { x.remove(); });
     $app.innerHTML = ''; add($app, nodes); window.scrollTo(0, 0); $app.setAttribute('data-hash', location.hash);
-    document.body.classList.toggle('tem-rodape', !!comRodape);
+    document.body.classList.toggle('tem-rodape', !!comRodape); document.body.classList.toggle('rodape-2', comRodape === 2);
     var b = document.getElementById('upd'); if (b && S.updPronto) b.hidden = false;
     medeCabecalho();
   }
@@ -125,8 +126,10 @@
     document.documentElement.style.setProperty('--head-h', (fixo ? t.offsetHeight : 0) + 'px');
   }
   window.addEventListener('resize', function () { medeCabecalho(); });
-  function rodape(voltar, avancar, msg) {
-    return h('nav', { class: 'foot-nav', 'aria-label': 'Navegação' }, msg ? h('div', { class: 'foot-msg', id: 'foot-msg', role: 'alert', text: msg }) : null,
+  /* conf: botão "Voltar à conferência" (depois de Alterar), numa linha própria acima de Voltar e Continuar */
+  function rodape(voltar, avancar, msg, conf) {
+    return h('nav', { class: 'foot-nav' + (conf ? ' com-conf' : ''), 'aria-label': 'Navegação' }, msg ? h('div', { class: 'foot-msg', id: 'foot-msg', role: 'alert', text: msg }) : null,
+      conf ? h('div', { class: 'foot-conf' }, conf) : null,
       h('div', { class: 'foot-in' }, voltar, avancar));
   }
   function btnLink(id, href, texto, cls, icone, depois) {
@@ -191,9 +194,10 @@
   function hrefEtapa(l, id, n, f) { return '#/lev/' + l.id + '/e/' + id + '/' + (n || 1) + (f ? '?f=' + encodeURIComponent(f) : ''); }
 
   /* ---------- telas (blocos) de uma etapa e contagem de respostas (nada aqui depende de S.cur: a tela inicial também usa) ---------- */
-  function telasDe(et) {
+  function telasDe(et, l) {
     if (et.tipo === 'dir') return S.model.parts;
-    return S.model.etapas.filter(function (e) { return e.id === et.id; })[0].telas;
+    var e = S.model.etapas.filter(function (x) { return x.id === et.id; })[0];
+    return LV.telasAtivas(l || S.cur, e);
   }
   function storeDe(et, criar) { return et.tipo === 'dir' ? LV.areaDados(S.cur, et.areaId, criar) : S.cur.dados; }
   function preenchido(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
@@ -215,14 +219,17 @@
         var ent = r.cells.filter(function (d) { return !d.calc && LV.visivel(d, store); });
         if (!ent.length) return;
         t++;
-        if (it.sel || r.todas ? ent.every(function (d) { return preenchido(store[d.key]); }) : ent.some(function (d) { return preenchido(store[d.key]); })) f++;
+        /* linha Total / Com defeito: vale como respondida quando o Total está preenchido (Com defeito em branco conta como 0) */
+        var dcl = r.cells.filter(function (d) { return d.calc === 'dif'; })[0];
+        if (dcl) { if (preenchido(store[dcl.difTotal])) f++; }
+        else if (it.sel || r.todas ? ent.every(function (d) { return preenchido(store[d.key]); }) : ent.some(function (d) { return preenchido(store[d.key]); })) f++;
       });
     });
     return { f: f, t: t };
   }
   function etapaProg(l, et) {
     var f = 0, t = 0, st = et.tipo === 'dir' ? ((l.areas && l.areas[et.areaId] && l.areas[et.areaId].dados) || {}) : l.dados;
-    telasDe(et).forEach(function (b) { var r = contaTela(b, st, et.tipo === 'dir' ? et.areaId : null, l); f += r.f; t += r.t; });
+    telasDe(et, l).forEach(function (b) { var r = contaTela(b, st, et.tipo === 'dir' ? et.areaId : null, l); f += r.f; t += r.t; });
     return { f: f, t: t };
   }
   function progTotal(l) {
@@ -258,6 +265,7 @@
     return el;
   }
   var MSG_RECUSADO = 'Código de acesso não reconhecido. Confira as letras e os números com a CGIS.';
+  var MSG_SEM_VALIDAR = 'Não foi possível validar o código agora. Conecte à internet e tente de novo.';
   function msgTamanho(cod) {
     var n = LV.normCodigo(cod).length;
     return n > 12 ? 'O código de acesso tem 12 letras e números, no formato XXXX-XXXX-XXXX. O que foi digitado tem ' + n + '. Apague o que estiver a mais (o nome, por exemplo).' : '';
@@ -303,6 +311,7 @@
       function fimVerif() { clearTimeout(lentoTm); ind.hidden = true; btn.disabled = false; btn.classList.remove('carregando'); }
       LV.getConfig().then(function (c) { if (!cod.value) cod.value = LV.fmtCodigo(c.token || ''); if (url && !url.value) url.value = c.url || ''; });
       function entrar() {
+        if (btn.disabled) return;
         if (!nome.value.trim()) { msg.textContent = 'Informe seu nome completo.'; return; }
         if (!LV.normCodigo(cod.value)) { msg.textContent = 'Informe o código de acesso fornecido pela CGIS.'; return; }
         var mt = msgTamanho(cod.value); if (mt) { msg.textContent = mt; return; }
@@ -311,7 +320,7 @@
         var teste = { url: cfg.url || def.backend_url || '', token: cfg.token };
         msg.textContent = ''; btn.disabled = true; btn.classList.add('carregando');
         ind.hidden = false; document.getElementById('ident-prog-tx').textContent = 'Verificando o código de acesso...';
-        lentoTm = setTimeout(function () { document.getElementById('ident-prog-tx').textContent = 'A conexão está lenta. Aguarde ou tente de novo.'; }, 5000);
+        lentoTm = setTimeout(function () { document.getElementById('ident-prog-tx').textContent = 'A conexão está lenta. Aguarde.'; }, 5000);
         var fim = function (estado, aviso) {
           clearTimeout(lentoTm);
           cfg.estado_codigo = estado;
@@ -319,13 +328,19 @@
             S.perfil = perf; if (aviso) toast(aviso, 5000); listasSilencioso(); go('/');
           });
         };
-        if (!navigator.onLine) return fim('pendente');
-        if (!teste.url) return fim('pendente', 'Endereço do servidor não informado: o envio ficará pendente.');
-        LV.ping(teste).then(function (j) {
-          if (j.token_valido === false) { fimVerif(); msg.textContent = MSG_RECUSADO; return; }
-          if (j.token_limpo) cfg.token = LV.fmtCodigo(j.token_limpo);
-          return fim(j.token_valido === true ? 'ok' : 'pendente');
-        }, function () { return fim('pendente'); });
+        /* primeiro acesso (nenhum código validado antes neste aparelho): só entra com a resposta do servidor token_valido === true */
+        LV.db.getMeta('config').then(function (c0) {
+          var jaValidou = !!(c0 && c0.estado_codigo === 'ok' && LV.normCodigo(c0.token) === LV.normCodigo(cfg.token));
+          function semValidar() { fimVerif(); msg.textContent = MSG_SEM_VALIDAR; }
+          if (!navigator.onLine) return jaValidou ? fim('ok') : semValidar();
+          if (!teste.url) return jaValidou ? fim('ok', 'Endereço do servidor não informado: o envio ficará pendente.') : semValidar();
+          return LV.ping(teste).then(function (j) {
+            if (j.token_valido === false) { fimVerif(); msg.textContent = MSG_RECUSADO; return; }
+            if (j.token_limpo) cfg.token = LV.fmtCodigo(j.token_limpo);
+            if (j.token_valido === true) return fim('ok');
+            return jaValidou ? fim('ok') : semValidar();
+          }, function () { return jaValidou ? fim('ok') : semValidar(); });
+        });
       }
       btn.addEventListener('click', entrar);
       render([topbar({ titulo: 'Primeiro acesso' }), h('main', { class: 'wrap' },
@@ -403,7 +418,7 @@
     render([topbar({ titulo: 'Ajuda', voltar: '/' }), h('main', { class: 'wrap' },
       bloco(sp.howto.title, sp.howto.items), bloco('Regras de conduta', sp.intro.rules),
       h('section', { class: 'info-card' }, h('h2', { text: 'Neste aplicativo' }),
-        h('p', { text: 'Tudo é salvo no aparelho a cada resposta. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, a localização do celular e as somas: não precisa preencher. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria; cubra os rostos e as placas de veículos em cada foto antes de salvar. Depois de enviar, o botão Corrigir reabre o levantamento. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
+        h('p', { text: 'Tudo é salvo no aparelho a cada resposta. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, a localização do celular e as somas: não precisa preencher. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria; cubra os rostos e as placas de veículos em cada foto antes de salvar. Um levantamento em andamento pode ser apagado, com as fotos dele, em Levantamentos realizados (Apagar rascunho). Depois de enviar, o botão Corrigir reabre o levantamento. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
   }
 
   /* ---------- Início ---------- */
@@ -419,7 +434,8 @@
     var m = /^e\/([^/]+)\/(\d+)/.exec(l.passo || ''); if (!m) return 'Em andamento';
     var et = LV.etapasDe(l, S.model).filter(function (e) { return e.id === m[1]; })[0];
     if (!et) return 'Em andamento';
-    return 'Parou em ' + et.curto + (et.telas > 1 ? ', tela ' + m[2] + ' de ' + et.telas : '');
+    /* rascunho de outra versão pode ter parado numa tela que a trilha atual não tem: mostra a última */
+    return 'Parou em ' + et.curto + (et.telas > 1 ? ', tela ' + Math.min(+m[2], et.telas) + ' de ' + et.telas : '');
   }
   function situacaoTxt(l, atual) {
     if (!atual) return 'Feito em versão anterior do aplicativo';
@@ -491,7 +507,8 @@
           st === 'enviado' && atual && l.pdf && l.pdf.estado !== 'enviado' ? h('div', { class: 'hint', text: 'PDF aguardando envio' }) : null,
           h('div', { class: 'acoes' },
             h('a', { class: 'btn' + (rasc ? '' : ' sec'), href: '#/lev/' + l.id, 'data-abrir': l.id }, rasc ? 'Continuar' : 'Abrir'),
-            pode ? h('button', { type: 'button', class: 'btn sec corrigir', 'data-corrigir': l.id, onclick: function () { corrigir(l.id); } }, ico('edit'), 'Corrigir') : null));
+            pode ? h('button', { type: 'button', class: 'btn sec corrigir', 'data-corrigir': l.id, onclick: function () { corrigir(l.id); } }, ico('edit'), 'Corrigir') : null,
+            st === 'rascunho' ? h('button', { type: 'button', class: 'btn sec danger apagar-rasc', 'data-apagar-rascunho': l.id, onclick: function () { apagaRascunho(l); } }, 'Apagar rascunho') : null));
       }) : h('div', { class: 'vazio' }, ico('file', 'lg'), h('p', { text: 'Nenhum levantamento neste aparelho ainda. Volte ao início e toque em Iniciar levantamento.' }));
       render([topbar({ titulo: 'Levantamentos realizados', voltar: '/' }), h('main', { class: 'wrap' },
         avisoAtualiza(),
@@ -500,6 +517,19 @@
         h('p', { class: 'lead', text: 'Os que estão em andamento aparecem primeiro.' }),
         envio, h('div', { class: 'list', id: 'lista' }, cards))]);
     }).catch(erroTela);
+  }
+  /* Apagar rascunho: tira do aparelho o levantamento em andamento e as fotos locais dele (nada foi enviado) */
+  function apagaRascunho(l) {
+    var fotos = LV.db.fotosDe(l.id).then(function (f) { return f.length; }, function () { return 0; });
+    return fotos.then(function (nf) {
+      return LV.confirma({ titulo: 'Apagar este rascunho?', texto: 'O levantamento em andamento de ' + (l.unidade.nome || 'esta unidade') + ' será apagado deste aparelho' + (nf ? ', com ' + LV.pl(nf, 'foto', 'fotos') + ' dele' : '') + '. Nada foi enviado ainda, e isso não pode ser desfeito.', ok: 'Apagar rascunho', perigo: true });
+    }).then(function (sim) {
+      if (!sim) return;
+      return LV.db.delFotosDe(l.id).then(function () { return LV.db.delAnexosDe(l.id); }).then(function () { return LV.db.delLev(l.id); }).then(function () {
+        if (S.cur && S.cur.id === l.id) S.cur = null;
+        toast('Rascunho apagado.', 3000); if (naLista()) vLista(); else go('/lista');
+      });
+    });
   }
   /* Corrigir: reabre o mesmo levantamento (mesmo id); ao enviar de novo grava na mesma linha da planilha */
   function corrigir(id) {
@@ -585,13 +615,43 @@
   function vNovoUnidade(mun, tipo) {
     var us = S.unidades.filter(function (u) { return u.municipio === mun && (u.tipo || 'Outro') === tipo; });
     if (!us.length) return go(hNovoMun(mun));
+    us = us.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base', numeric: true }); });
+    var busca = us.length > 8 ? h('input', { id: 'busca', type: 'search', placeholder: 'Buscar unidade', autocomplete: 'off', 'aria-label': 'Buscar unidade' }) : null;
+    var lista = h('div', { class: 'list', id: 'ulista' });
+    function pinta() {
+      var q = busca ? LV.semAcento(busca.value.trim()) : '';
+      var r = us.filter(function (u) { return !q || LV.semAcento(u.nome + ' ' + (u.endereco || '')).indexOf(q) >= 0; });
+      lista.innerHTML = '';
+      r.forEach(function (u) {
+        lista.appendChild(h('button', { class: 'uni', type: 'button', 'data-uid': u.id, onclick: function () { escolheUnidade(u); } },
+          h('b', { text: u.nome }), h('span', { class: 'hint', text: u.endereco || 'Sem endereço no cadastro' })));
+      });
+      if (!r.length) lista.appendChild(h('p', { class: 'hint', text: 'Nenhuma unidade encontrada. Se a unidade não está na relação, use o botão abaixo.' }));
+    }
+    if (busca) busca.addEventListener('input', pinta);
     render([topbar({ titulo: tipo, sub: mun + ' · ' + passoTxt(3), voltar: hNovoMun(mun) }), h('main', { class: 'wrap' },
-      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar.' }),
-      h('div', { class: 'list', id: 'ulista' }, us.map(function (u) {
-        return h('button', { class: 'uni', type: 'button', 'data-uid': u.id, onclick: function () { cria(u); } },
-          h('b', { text: u.nome }), h('span', { class: 'hint', text: u.endereco || 'Sem endereço no cadastro' }));
-      })),
+      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: busca ? 'Toque na unidade para começar. Se não achar, busque pelo nome.' : 'Toque na unidade para começar.' }),
+      busca, lista,
       btnNaoRel(mun, tipo))]);
+    pinta();
+  }
+  /* toque na unidade: trava o toque (duplo toque não cria dois) e, se já há rascunho dela no aparelho, pergunta se continua o existente */
+  function escolheUnidade(u) {
+    if (S.criando) return;
+    S.criando = true;
+    Array.prototype.forEach.call(document.querySelectorAll('#ulista .uni'), function (b) { b.disabled = true; });
+    function destrava() { S.criando = false; Array.prototype.forEach.call(document.querySelectorAll('#ulista .uni'), function (b) { b.disabled = false; }); }
+    LV.db.allLev().then(function (ls) {
+      var ex = ls.filter(function (l) { return l.situacao === 'rascunho' && l.unidade && l.unidade.id === u.id; })
+        .sort(function (a, b) { return (b.atualizado_em || b.criado_em || '') < (a.atualizado_em || a.criado_em || '') ? -1 : 1; })[0];
+      if (!ex) return cria(u);
+      return LV.confirma({ titulo: 'Levantamento em andamento', texto: 'Já existe um levantamento em andamento desta unidade. Continuar o existente ou começar outro?',
+        ok: 'Continuar o existente', cancelar: 'Começar outro', fundo: true, voltar: null }).then(function (cont) {
+        if (cont === null) return destrava();   /* Voltar do aparelho: fica na lista, sem criar nada */
+        if (cont) return go('/lev/' + ex.id);
+        return cria(u);
+      });
+    }).catch(function (e) { destrava(); erroTela(e); });
   }
   /* tipo da lista de passos -> tipo da lista do formulário (spec); vazio quando não há equivalente claro */
   function tipoDoForm(t) { return t ? (LV.mapTipo(t, '', S.model.tipos) || (S.model.tipos.indexOf(t) >= 0 ? t : '')) : ''; }
@@ -606,7 +666,9 @@
       h('p', { class: 'errmsg', id: 'nl-msg', role: 'alert' }),
       h('button', { class: 'btn', id: 'nl-ok', text: 'Criar levantamento', onclick: function () {
         var v = function (id) { return document.getElementById(id).value.trim(); };
+        if (S.criando) return;
         if (!v('nl-nome') || !v('nl-tipo') || !v('nl-mun')) { document.getElementById('nl-msg').textContent = 'Informe nome, tipo e município.'; return; }
+        S.criando = true;
         cria({ id: 'NL-' + LV.uuid().slice(0, 6).toUpperCase(), tipo: v('nl-tipo'), municipio: v('nl-mun'), nome: v('nl-nome'), endereco: v('nl-end'), horario: '', zona: '', conf: '', listada: false, servicos_site: [], postos: [] });
       } }));
     render([topbar({ titulo: 'Não estava na relação', sub: mun ? mun + (tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
@@ -622,7 +684,7 @@
     var l = { id: LV.uuid(), versao_instrumento: M.spec.version, versao_app: LV.APP_VERSION, unidade: u, tipo_unidade: tipoU, levantado_por: S.perfil.nome, perfil: S.perfil.perfil,
       situacao: 'rascunho', criado_em: new Date().toISOString(), dados: d, areas: {}, etapas: {}, geo: null, reaberturas: [], passo: 'e/chegada/1' };
     LV.deriva(l, [], M);
-    LV.db.putLev(l).then(function () { S.cur = l; S.fotos = []; go('/lev/' + l.id + '/e/chegada/1'); registraLocal(l.id); });
+    return LV.db.putLev(l).then(function () { S.cur = l; S.fotos = []; go('/lev/' + l.id + '/e/chegada/1'); registraLocal(l.id); });
   }
 
   function geoBox(l) {
@@ -726,7 +788,10 @@
     var lab = h(rot ? 'div' : 'label', { class: 'q-label' + (unico ? ' sr' : ''), for: rot || campo.classList.contains('stepper') || campo.classList.contains('mesano') ? null : campo.id }, d.label, opcionalD(d) && !unico ? tagOpc() : null);
     if (campo.classList.contains('stepper')) lab.setAttribute('for', 'f-' + d.key);
     var dica = d.hint;
-    if (d.code === '1.10' && S.cur && S.cur.unidade) dica = 'Cadastro: ' + (S.cur.unidade.endereco || 'sem endereço') + '. Se a unidade ficou noutro lugar, responda Não.';
+    if (d.code === '1.10' && S.cur && S.cur.unidade) {
+      dica = S.cur.unidade.listada === false ? 'Esta unidade não estava na relação, então não há endereço de cadastro. Confira o endereço que você informou ao criar o levantamento.'
+        : 'Cadastro: ' + (S.cur.unidade.endereco || 'sem endereço') + '. Se a unidade ficou noutro lugar, responda Não.';
+    }
     add(q, [lab, dica ? h('div', { class: 'q-hint', text: LV.clean(dica) }) : null]);
     if (d.kind === 'time' && !d.sem_agora) q.appendChild(h('div', { class: 'timebox' }, campo, h('button', { type: 'button', class: 'now', 'data-now': d.key, text: 'Agora' })));
     else q.appendChild(campo);
@@ -964,41 +1029,73 @@
     return h('details', { class: 'disc', id: 'cadastro' }, h('summary', { text: 'Ver o cadastro da unidade' }), h('div', { class: 'corpo' }, lista(pares)));
   }
   function temDadosLinha(r, store) { return r.cells.some(function (c) { var v = store[c.key]; return v !== undefined && v !== ''; }); }
-  /* "Copiar da área anterior": copia as respostas da diretoria concluída logo antes (empresas prestadoras, equipamentos de apoio) */
+  /* "Copiar da área anterior": copia as respostas da diretoria concluída por último (elas abrem em qualquer ordem).
+     Só o que se repete de verdade (empresas prestadoras e horários). Nunca copia contagem física (pessoas, supervisores, equipamentos). */
   function areaAnterior(areaId) {
-    var ord = LV.areasMarcadas(S.cur, S.model), i = ord.indexOf(areaId);
-    for (var k = i - 1; k >= 0; k--) if (LV.areaConcluida(S.cur, ord[k])) return ord[k];
-    return null;
+    var l = S.cur, ord = LV.areasMarcadas(l, S.model).filter(function (id) { return id !== areaId && LV.areaConcluida(l, id); });
+    ord.sort(function (a, b) { return l.areas[a].concluida_em < l.areas[b].concluida_em ? -1 : 1; });
+    return ord.length ? ord[ord.length - 1] : null;
   }
   function chavesCopia(it) {
     var ks = [];
-    if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis && !d.calc && d.kind !== 'foto' && d.kind !== 'fotos') ks.push(d.key); });
-    else it.rows.forEach(function (r) { r.cells.forEach(function (d) { if (!d.calc) ks.push(d.key); }); });
+    if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis && !d.calc && d.kind !== 'foto' && d.kind !== 'fotos' && d.kind !== 'num') ks.push(d.key); });
     return ks;
   }
+  function recarregaTela() { var y = window.scrollY; return save().then(function () { vEtapa(S.vista.id, S.vista.n); window.scrollTo(0, y); }); }
   function botaoCopiar(it, areaId) {
     var ant = areaAnterior(areaId); if (!ant) return null;
     var src = (S.cur.areas[ant] && S.cur.areas[ant].dados) || {};
+    if (it.type === 'grid') return botaoCompartilhado(it, areaId, ant);
     var ks = chavesCopia(it).filter(function (k) { var d = S.model.afields[k]; return d && LV.naArea(d, areaId, S.cur) && LV.naArea(d, ant, S.cur) && preenchido(src[k]); });
     if (!ks.length) return null;
     var nome = LV.areaCurto(S.model, ant);
     return h('div', { class: 'copiar-box' },
       h('button', { type: 'button', class: 'btn sec', id: 'btn-copiar-' + it.rows[0].code.replace('.', '_'), 'data-copiar': ant, onclick: function () {
-        LV.confirma({ titulo: 'Copiar da área anterior?', texto: 'As respostas desta parte serão trocadas pelas de ' + nome + '. Depois você pode alterar o que for diferente.', ok: 'Copiar' }).then(function (ok) {
+        var dst0 = LV.areaDados(S.cur, areaId, true), digitado = ks.some(function (k) { return preenchido(dst0[k]); });
+        LV.confirma({ titulo: 'Copiar da área anterior?', texto: (digitado ? 'Esta parte já tem respostas digitadas. Copiar troca todas pelas de ' + nome + '. ' : 'As respostas desta parte serão copiadas de ' + nome + '. ') + 'Depois você pode alterar o que for diferente.', ok: 'Copiar' }).then(function (ok) {
           if (!ok) return;
           var dst = LV.areaDados(S.cur, areaId, true);
           ks.forEach(function (k) { dst[k] = src[k]; });
           LV.deriva(S.cur, S.fotos, S.model);
-          save().then(function () { var y = window.scrollY; vEtapa(S.vista.id, S.vista.n); window.scrollTo(0, y); toast('Respostas copiadas de ' + nome + '. Confira e altere o que for diferente.', 4500); });
+          recarregaTela().then(function () { toast('Respostas copiadas de ' + nome + '. Confira e altere o que for diferente.', 4500, true); });
         });
       } }, ico('file'), 'Copiar da área anterior'),
-      h('p', { class: 'hint', text: 'Copia as respostas desta parte de ' + nome + '. Você pode alterar depois.' }));
+      h('p', { class: 'hint', text: 'Copia as empresas e os horários de ' + nome + '. Os números (pessoas, supervisores) não são copiados. Você pode alterar depois.' }));
+  }
+  /* Equipamento compartilhado: o equipamento é o mesmo da diretoria anterior, então aqui fica 0 em todas as linhas (não conta de novo) */
+  function botaoCompartilhado(it, areaId, ant) {
+    var nome = LV.areaCurto(S.model, ant), l = S.cur, marcado = !!(l.compart && l.compart[areaId] === ant);
+    var ks = [];
+    it.rows.forEach(function (r) { if (!LV.naArea(r, areaId, l)) return; r.cells.forEach(function (d) { if (!d.calc) ks.push(d.key); }); });
+    if (!ks.length) return null;
+    function aplica() {
+      var dst = LV.areaDados(l, areaId, true), antes = {}, antesFlag = l.compart ? l.compart[areaId] : undefined;
+      ks.forEach(function (k) { antes[k] = dst[k]; dst[k] = '0'; });
+      (l.compart = l.compart || {})[areaId] = ant;
+      LV.deriva(l, S.fotos, S.model);
+      recarregaTela().then(function () {
+        toastDesfazer('Marcado como compartilhado com ' + nome + ': 0 em todas as linhas.', function () {
+          var d2 = LV.areaDados(l, areaId, true);
+          ks.forEach(function (k) { if (antes[k] === undefined) delete d2[k]; else d2[k] = antes[k]; });
+          if (antesFlag === undefined) delete l.compart[areaId]; else l.compart[areaId] = antesFlag;
+          LV.deriva(l, S.fotos, S.model);
+          recarregaTela().then(function () { toast('Desfeito.', 2500, true); });
+        }, 9000);
+      });
+    }
+    return h('div', { class: 'copiar-box' },
+      h('button', { type: 'button', class: 'btn sec', id: 'btn-compartilhado-' + it.rows[0].code.replace('.', '_'), 'data-compartilhado': ant, onclick: function () {
+        var dst = LV.areaDados(l, areaId, true), digitado = ks.some(function (k) { return preenchido(dst[k]) && String(dst[k]).trim() !== '0'; });
+        if (!digitado) return aplica();
+        LV.confirma({ titulo: 'Marcar como compartilhado?', texto: 'Esta parte já tem números digitados. Marcar como compartilhado com ' + nome + ' troca todos por 0. Dá para desfazer logo em seguida.', ok: 'Trocar por 0' }).then(function (ok) { if (ok) aplica(); });
+      } }, ico('file'), 'Equipamento compartilhado com ' + nome + ' (não contar de novo)'),
+      h('p', { class: 'hint', text: marcado ? 'Marcado: estes equipamentos foram contados em ' + nome + ', e aqui ficam com 0.' : 'Use quando estes equipamentos são os mesmos de ' + nome + ' (mesmo balcão ou sala). Marca 0 em todas as linhas desta parte, para não contar duas vezes.' }));
   }
   function corpoItens(items, store, areaId, body, regua) {
     var l = S.cur;
     items.forEach(function (it) {
       if (it.type === 'static' || it.type === 'paras') return;
-      var visiveis = it.type === 'fields' ? it.rows.filter(function (d) { return !d.cgis && d.calc !== 'just_fotos' && (!areaId || LV.naArea(d, areaId, l)); }) : it.rows.filter(function (r) { return !r.cgis && (!areaId || LV.naArea(r, areaId, l)); });
+      var visiveis = it.type === 'fields' ? it.rows.filter(function (d) { return !d.cgis && d.calc !== 'just_fotos' && (!areaId || LV.naArea(d, areaId, l)) && (d.kind !== 'foto' || LV.visivel(d, store)); }) : it.rows.filter(function (r) { return !r.cgis && (!areaId || LV.naArea(r, areaId, l)); });
       if (!visiveis.length) return;
       var alvo = body;
       if (it.recolhido) { alvo = h('div', { class: 'corpo' }); body.appendChild(h('details', { class: 'disc', id: 'disc-' + visiveis[0].key }, h('summary', { text: it.subtitle || 'Dados do aplicativo' }), it.nota ? h('p', { class: 'sec-nota', text: LV.clean(it.nota) }) : null, alvo)); }
@@ -1083,7 +1180,7 @@
     return { i: i, total: tr.length, et: tr[i], pct: Math.round(100 * (i + (v.n - 1) / (v.telas || 1)) / tr.length) };
   }
   /* antes de marcar o que funciona na unidade a trilha ainda não tem tamanho: mostra só "Etapa 1" */
-  function subTxt(p) { return S.cur && S.cur.dados.c1_30 ? 'Etapa ' + (p.i + 1) + ' de ' + p.total : 'Etapa ' + (p.i + 1); }
+  function subTxt(p) { return S.cur && (S.cur.dados.c1_30 || S.cur.dados.c1_14 === 'Sem funcionamento') ? 'Etapa ' + (p.i + 1) + ' de ' + p.total : 'Etapa ' + (p.i + 1); }
   /* itens pendentes da tela que está aberta (sem a conclusão da etapa) */
   function pendsDaTela() {
     var v = S.vista; if (!v) return [];
@@ -1211,28 +1308,30 @@
     return el;
   }
 
-  /* ---------- mapa das etapas ---------- */
-  function fechaMapa() { var m = document.getElementById('mapa-etapas'); if (m) m.remove(); document.removeEventListener('keydown', escMapa); }
+  /* ---------- mapa das etapas ----------
+     Abre como tela por cima (LV.abreTela): Voltar do aparelho fecha só o mapa e a pessoa continua na tela em que estava. */
+  function fechaMapa() {
+    var m = document.getElementById('mapa-etapas'), t = S.mapaTela;
+    S.mapaTela = null; document.removeEventListener('keydown', escMapa);
+    if (t) t.fechar(); else if (m) m.remove();
+  }
   function escMapa(e) { if (e.key === 'Escape') fechaMapa(); }
+  /* tocar numa etapa: fecha o mapa (desfaz o passo do histórico) e só então vai para a etapa */
+  function irDoMapa(href) {
+    var t = S.mapaTela; S.mapaTela = null; document.removeEventListener('keydown', escMapa);
+    (t ? t.fechar() : Promise.resolve()).then(function () { go(href.slice(1)); });
+  }
   function abreMapa() {
     var l = S.cur; if (!l) return;
     fechaMapa();
     var atual = S.vista ? S.vista.id : '', tr = trilha(), M = S.model;
-    var aviso = h('div', { class: 'alert warn', id: 'mapa-aviso', role: 'status', hidden: true }, ico('lock'), h('div', { class: 'corpo' }));
-    var corpo = h('div', { class: 'sheet-body' }, aviso);
+    var corpo = h('div', { class: 'sheet-body' });
     function item(n, et) {
-      var est = et.tipo === 'conf' ? 'fazer' : LV.etapaEstado(l, et, M), bloq = est === 'bloqueada';
+      var est = et.tipo === 'conf' ? 'fazer' : LV.etapaEstado(l, et, M);
       var conteudo = [h('span', { class: 'n', text: n }), h('span', { class: 'nm' }, et.title, et.tipo === 'dir' ? h('small', { text: 'Diretoria marcada' }) : null),
         et.tipo === 'conf' ? null : tag(est)];
       var href = et.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, et.id, 1);
-      var cls = 'et' + (et.id === atual ? ' atual' : '') + (bloq ? ' bloq' : '');
-      if (bloq) {
-        var prim = tr.filter(function (e) { return e.tipo === 'dir' && !LV.etapaConcluida(l, e); })[0];
-        return h('div', { class: cls, role: 'button', tabindex: '0', 'data-etapa': et.id, 'data-estado': est, 'aria-disabled': 'true', onclick: function () {
-          aviso.hidden = false; aviso.querySelector('.corpo').textContent = 'Conclua ' + (prim ? prim.title : 'a etapa anterior') + ' para abrir ' + et.title + '.'; aviso.scrollIntoView({ block: 'nearest' });
-        } }, conteudo);
-      }
-      return h('a', { class: cls, href: href, 'data-etapa': et.id, 'data-estado': est, onclick: function () { setTimeout(fechaMapa, 0); } }, conteudo);
+      return h('a', { class: 'et' + (et.id === atual ? ' atual' : ''), href: href, 'data-etapa': et.id, 'data-estado': est, onclick: function (e) { e.preventDefault(); irDoMapa(href); } }, conteudo);
     }
     var un0 = tr.filter(function (e) { return e.tipo === 'unid' && e.id === 'chegada'; }), dirs = tr.filter(function (e) { return e.tipo === 'dir'; }),
       antes = tr.filter(function (e) { return e.tipo === 'unid' && e.id !== 'chegada' && M.etapas.filter(function (x) { return x.id === e.id; })[0].antes; }),
@@ -1240,13 +1339,13 @@
     var n = 0;
     corpo.appendChild(item(++n, un0[0]));
     antes.forEach(function (e) { corpo.appendChild(item(++n, e)); });
-    if (dirs.length) { corpo.appendChild(h('div', { class: 'sheet-sec', text: 'Diretorias da unidade' })); dirs.forEach(function (e) { corpo.appendChild(item(++n, e)); }); }
+    if (dirs.length) { corpo.appendChild(h('div', { class: 'sheet-sec', text: 'Diretorias da unidade (em qualquer ordem)' })); dirs.forEach(function (e) { corpo.appendChild(item(++n, e)); }); }
     corpo.appendChild(h('div', { class: 'sheet-sec', text: 'A unidade como um todo' })); un.forEach(function (e) { corpo.appendChild(item(++n, e)); });
     corpo.appendChild(h('div', { class: 'sheet-sec', text: 'Envio' })); corpo.appendChild(item(++n, conf[0]));
     var back = h('div', { class: 'sheet-back', id: 'mapa-etapas', onclick: function (e) { if (e.target === back) fechaMapa(); } },
       h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Etapas do levantamento' },
         h('div', { class: 'sheet-head' }, h('h2', { text: 'Etapas' }), h('button', { type: 'button', class: 'sheet-x', id: 'mapa-fechar', 'aria-label': 'Fechar', onclick: fechaMapa }, ico('x'))), corpo));
-    document.body.appendChild(back);
+    S.mapaTela = LV.abreTela(back, function () { S.mapaTela = null; document.removeEventListener('keydown', escMapa); }, true);
     document.addEventListener('keydown', escMapa);
     var fx = document.getElementById('mapa-fechar'); if (fx) fx.focus();
   }
@@ -1260,11 +1359,6 @@
     if (idx < 0) return go('/lev/' + l.id + '/e/chegada/1');
     var et = tr[idx];
     if (et.tipo === 'conf') return go('/lev/' + l.id + '/confira');
-    if (et.tipo === 'dir' && !LV.areaLiberada(l, et.areaId, M)) {
-      var prim = tr.filter(function (e) { return e.tipo === 'dir' && !LV.etapaConcluida(l, e); })[0];
-      S.faixaAviso = 'Conclua ' + (prim ? prim.title : 'a etapa anterior') + ' para abrir ' + et.title + '.';
-      return go('/lev/' + l.id + '/e/' + (prim ? prim.id : 'chegada') + '/1');
-    }
     var telas = telasDe(et); n = Math.max(1, Math.min(telas.length, n));
     var b = telas[n - 1], store = storeDe(et, true), areaId = et.tipo === 'dir' ? et.areaId : null;
     if (et.tipo === 'unid') { l.etapas = l.etapas || {}; if (!l.etapas[et.id]) l.etapas[et.id] = { aberta_em: new Date().toISOString(), concluida_em: '' }; }
@@ -1292,8 +1386,8 @@
     if (n > 1) ant = btnLink('btn-ant', hrefEtapa(l, id, n - 1), 'Voltar', 'sec', 'back');
     else if (prevEt && prevEt.tipo !== 'conf') ant = btnLink('btn-ant', hrefEtapa(l, prevEt.id, telasDe(prevEt).length), 'Voltar', 'sec', 'back');
     else ant = btnLink('btn-ant', '#/', 'Início', 'sec', 'back');
-    if (S.volta && S.volta.etapa === id) ant = btnLink('btn-volta-confira', '#/lev/' + l.id + '/confira', 'Conferir', 'sec', 'back');
-    var prox, concl = LV.etapaConcluida(l, et), proxEt = tr[idx + 1];
+    var voltaConf = S.volta && S.volta.etapa === id ? btnLink('btn-volta-confira', '#/lev/' + l.id + '/confira', 'Voltar à conferência', 'sec', 'back') : null;
+    var prox, concl = LV.etapaConcluida(l, et), proxEt = proximaSugerida(tr, idx);
     if (n < telas.length) prox = btnLink('btn-prox', hrefEtapa(l, id, n + 1), 'Continuar', 'principal', 'fwd', true);
     else if (concl) prox = btnLink('btn-prox', proxEt.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, proxEt.id, 1), 'Continuar', 'principal', 'fwd', true);
     else prox = h('button', { type: 'button', class: 'btn principal ok', id: 'btn-concluir', onclick: function () { concluiEtapa(et); } }, 'Concluir etapa', ico('check'));
@@ -1305,7 +1399,7 @@
     var faixa = n === 1 && S.faixaOk ? faixaOkEl(S.faixaOk) : null; S.faixaOk = '';
     var p = posicao();
     render([topbar({ titulo: et.curto || et.title, sub: subTxt(p), voltar: '/', mapa: true, pct: p.pct }),
-      h('main', { class: 'wrap' }, faixa, h('div', { id: 'pend-etapa' }), body, salvo), rodape(ant, prox)], true);
+      h('main', { class: 'wrap' }, faixa, h('div', { id: 'pend-etapa' }), body, salvo), rodape(ant, prox, null, voltaConf)], voltaConf ? 2 : true);
     pintaFalta();
     if (foco) setTimeout(function () { foca(foco); }, 50);
   }
@@ -1315,6 +1409,15 @@
     el.scrollIntoView({ block: 'center' });
     var f = el.matches('input,select,textarea') ? el : (el.querySelector('input,button,textarea') || el); try { f.focus({ preventScroll: true }); } catch (e) {}
     var bx = el.closest('.q, .gr, .foto-row, .cel'); if (bx) { bx.classList.add('hl'); setTimeout(function () { bx.classList.remove('hl'); }, 3500); }
+  }
+  /* depois de concluir uma diretoria (elas abrem em qualquer ordem), a próxima sugerida é a próxima diretoria que ainda não foi concluída;
+     sem nenhuma pendente, segue a ordem da trilha */
+  function proximaSugerida(tr, k) {
+    if (tr[k].tipo === 'dir') {
+      var f = tr.slice(k + 1).concat(tr.slice(0, k)).filter(function (e) { return e.tipo === 'dir' && !LV.etapaConcluida(S.cur, e); })[0];
+      if (f) return f;
+    }
+    return tr[k + 1];
   }
   function concluiEtapa(et) {
     var l = S.cur, M = S.model;
@@ -1329,7 +1432,7 @@
     var agora = new Date().toISOString();
     if (et.tipo === 'dir') l.areas[et.areaId].concluida_em = agora; else { l.etapas = l.etapas || {}; (l.etapas[et.id] = l.etapas[et.id] || { aberta_em: agora }).concluida_em = agora; }
     var tr = trilha(), k = -1; tr.forEach(function (e, i) { if (e.id === et.id) k = i; });
-    var prox = tr[k + 1];
+    var prox = proximaSugerida(tr, k);
     if (S.volta && S.volta.etapa === et.id) { S.faixaOk = 'Etapa ' + (et.curto || et.title) + ' concluída.'; return save().then(function () { go('/lev/' + l.id + '/confira'); }); }
     S.faixaOk = 'Etapa ' + (et.curto || et.title) + ' concluída. Agora: ' + (prox.tipo === 'conf' ? 'Conferência' : (prox.curto || prox.title)) + '.';
     save().then(function () { go(prox.tipo === 'conf' ? '/lev/' + l.id + '/confira' : '/lev/' + l.id + '/e/' + prox.id + '/1'); });
@@ -1531,6 +1634,7 @@
     var J = l.foto_just || {};
     (model.calcs.foto_feita || []).forEach(function (k) {
       var d = model.fields[k];
+      if (!LV.visivel(d, D)) return;   /* foto que não se aplica (ex.: Guichês e Espera sem funcionamento) */
       if (D[k] !== 'Feita' && !String(J[d.code] || '').trim()) poe(d, null, 'Foto "' + d.label + '": faça a foto ou escreva o motivo no cartão dela.', { falta: true });
     });
     return p;
@@ -1549,7 +1653,7 @@
       }
     });
     var J = l.foto_just || {}, sem = [];
-    (model.calcs.foto_feita || []).forEach(function (k) { var d = model.fields[k]; if (D[k] !== 'Feita' && String(J[d.code] || '').trim()) sem.push(d.label); });
+    (model.calcs.foto_feita || []).forEach(function (k) { var d = model.fields[k]; if (LV.visivel(d, D) && D[k] !== 'Feita' && String(J[d.code] || '').trim()) sem.push(d.label); });
     if (sem.length) a.push({ etapa: 'fotos', n: 1, key: null, msg: 'Fotos padrão não feitas (com motivo): ' + sem.join(', ') + '.' });
     var forad = fotos.filter(function (f) { var i = LV.fotoInfo(f, D.c1_18 || ''); return i.fora || i.sem; }).map(function (f) { return fotoRotulo(f.codigo); });
     if (forad.length) a.push({ etapa: 'fotos', n: 1, key: null, msg: 'Fotos que não são do dia da visita ou sem data: ' + forad.join(', ') + '.' });
@@ -1564,7 +1668,7 @@
   }
   function resumoEtapa(l, et) {
     var st = et.tipo === 'dir' ? ((l.areas && l.areas[et.areaId] && l.areas[et.areaId].dados) || {}) : l.dados, areaId = et.tipo === 'dir' ? et.areaId : null, out = [];
-    telasDe(et).forEach(function (b) {
+    telasDe(et, l).forEach(function (b) {
       b.items.forEach(function (it) {
         if (it.type === 'fields') it.rows.forEach(function (d) {
           if (!d.res || d.cgis || (areaId && !LV.naArea(d, areaId, l)) || !LV.visivel(d, st) || d.kind === 'foto') return;
@@ -1572,7 +1676,9 @@
         });
         else if (it.type === 'grid') it.rows.forEach(function (r) {
           if (!r.res || r.cgis || (areaId && !LV.naArea(r, areaId, l))) return;
-          out.push({ r: r.curto || r.label, v: valorGrade(r, st), key: r.cells[0] ? r.cells[0].key : null, tela: r.cells[0] ? S.model.telaDe[r.cells[0].block] : null });
+          /* linha calculada (ex.: Total de prestadores): o Alterar leva ao primeiro campo de onde a soma vem */
+          var c0 = r.cells[0], kAlt = c0 ? (c0.calc && c0.somaFrom && c0.somaFrom.length ? (c0.somaFrom.filter(function (k2) { var d2 = S.model.afields[k2] || S.model.fields[k2]; return d2 && (!areaId || LV.naArea(d2, areaId, l)); })[0] || null) : (c0.calc ? null : c0.key)) : null;
+          out.push({ r: r.curto || r.label, v: valorGrade(r, st), key: kAlt, tela: c0 ? S.model.telaDe[c0.block] : null });
         });
       });
     });
@@ -1650,8 +1756,9 @@
       });
       var contTxt = pr.f + ' de ' + LV.pl(pr.t, 'pergunta respondida', 'perguntas respondidas');
       if (et.id === 'fotos') {
-        var tot = (M.calcs.foto_feita || []).length, feitas = (M.calcs.foto_feita || []).filter(function (k) { return l.dados[k] === 'Feita'; }).length, falta = tot - feitas;
-        var J = l.foto_just || {}, semMotivo = (M.calcs.foto_feita || []).filter(function (k) { return l.dados[k] !== 'Feita' && !String(J[M.fields[k].code] || '').trim(); }).length;
+        var fpad = (M.calcs.foto_feita || []).filter(function (k) { return LV.visivel(M.fields[k], l.dados); });
+        var tot = fpad.length, feitas = fpad.filter(function (k) { return l.dados[k] === 'Feita'; }).length, falta = tot - feitas;
+        var J = l.foto_just || {}, semMotivo = fpad.filter(function (k) { return l.dados[k] !== 'Feita' && !String(J[M.fields[k].code] || '').trim(); }).length;
         contTxt = feitas + ' de ' + tot + ' fotos padrão';
         if (falta) { dl.appendChild(h('dt', { text: 'Fotos que faltam' })); dl.appendChild(h('dd', null, h('span', { class: 'val', text: String(falta) }), tagAlerta(semMotivo ? (falta === 1 ? 'Falta 1 foto' : 'Faltam ' + falta + ' fotos') : 'Justificado'))); }
         dl.appendChild(h('dt', { text: 'Total de fotos' })); dl.appendChild(h('dd', { text: String(S.fotos.length) }));
@@ -1661,8 +1768,8 @@
       /* recolhido; abre sozinho só quando a etapa tem achado ou pendência (ou se a pessoa o tinha aberto antes de tocar em Alterar) */
       var abre = !!comAchado[et.id] || !!comPend[et.id] || (restaura && !!(S.confAbertos || {})[et.id]);
       var det = h('details', { class: 'res-et', 'data-etapa': et.id, open: abre ? true : null },
-        h('summary', { class: 'cab' }, h('span', { class: 'cab-tx' }, h('h2', { text: et.title }), h('span', { class: 'cont', text: contTxt })),
-          comAchado[et.id] ? tagAlerta('Achado') : null, comPend[et.id] ? h('span', { class: 'tag pend-tag' }, ico('alert', 'sm'), 'Pendência') : tag(est)),
+        h('summary', { class: 'cab' }, h('span', { class: 'cab-tx' }, h('h2', { text: et.title }), h('span', { class: 'cont', text: contTxt }),
+          h('span', { class: 'cab-tags' }, comAchado[et.id] ? tagAlerta('Achado') : null, comPend[et.id] ? h('span', { class: 'tag pend-tag' }, ico('alert', 'sm'), 'Pendência') : tag(est)))),
         h('div', { class: 'res-corpo' }, semNada ? h('p', { class: 'hint sem-resp', text: 'Etapa sem respostas' }) : (res.length || et.id === 'fotos' ? dl : null),
           h('a', { class: 'alt', 'data-alterar': et.id, href: hrefEtapa(l, et.id, telaAlt) + '?r=1', 'aria-label': 'Alterar ' + et.title, onclick: salvaPos }, ico('edit', 'sm'), 'Alterar a etapa')));
       return det;
@@ -1688,6 +1795,7 @@
       if (doApp && noDia) { l.dados.c1_20 = agora; l.auto_fim = agora; }
       var agoraIso = new Date().toISOString();
       if (!l.primeira_finalizacao_em) l.primeira_finalizacao_em = agoraIso;
+      l.versao_app = LV.APP_VERSION;
       l.situacao = 'finalizado'; l.finalizado_em = agoraIso; l.tentativas = 0; l.proxima_tentativa = null; l.ultimo_erro = '';
       l.pdf = LV.novoEstadoPdf(l);
       LV.deriva(l, S.fotos, S.model);

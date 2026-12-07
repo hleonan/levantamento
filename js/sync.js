@@ -158,7 +158,7 @@
     var u = l.unidade || {}, g = l.geo || null;
     if (LV.model && l.versao_instrumento === LV.model.spec.version) LV.deriva(l, fotos, LV.model);
     var p = {
-      id: l.id, versao_instrumento: l.versao_instrumento, versao_app: l.versao_app,
+      id: l.id, versao_instrumento: l.versao_instrumento, versao_app: LV.APP_VERSION,
       unidade_id: u.id, unidade_nome: u.nome, tipo: (l.tipo_unidade || u.tipo || ''), municipio: (l.dados.c1_06 || u.municipio || ''), zona: u.zona || '',
       levantado_por: l.levantado_por, perfil: l.perfil, situacao: 'finalizado',
       teste: !!(LV.model && LV.model.spec.teste && LV.model.spec.teste.ativo),

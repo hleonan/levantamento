@@ -121,6 +121,44 @@
       return v === undefined || v === null ? '' : v;
     }
 
+    /* ---------- texto que sempre cabe na caixa ----------
+       fitLines: quebra em linhas da largura w e, se passar de max linhas, corta no fim de uma palavra e põe reticências na última.
+       fitPara: tenta cada corpo da lista antes de cortar. fitValor: encolhe o corpo de um valor curto até caber (ou corta). */
+    /* palavra mais larga que a caixa (ex.: texto sem espaços): parte em pedaços que cabem */
+    function partePalavras(txt, w) {
+      return txt.replace(/\S+/g, function (p) {
+        if (doc.getTextWidth(p) <= w) return p;
+        var out = '', cur = '';
+        p.split('').forEach(function (c) { if (doc.getTextWidth(cur + c) > w) { out += cur + ' '; cur = c; } else cur += c; });
+        return out + cur;
+      });
+    }
+    function fitLines(txt, w, max, size, bold) {
+      doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size);
+      var ls = doc.splitTextToSize(partePalavras(t(txt), w), w);
+      if (ls.length <= max) return ls;
+      var out = ls.slice(0, max), ws = out[max - 1].split(' ');
+      while (ws.length > 1 && doc.getTextWidth(ws.join(' ') + '...') > w) ws.pop();
+      var tx = ws.join(' ').replace(/[ ,;:.\-]+$/, '');
+      while (tx.length > 1 && doc.getTextWidth(tx + '...') > w) tx = tx.slice(0, -1);
+      out[max - 1] = tx + '...';
+      return out;
+    }
+    function fitPara(txt, w, max, sizes) {
+      for (var i = 0; i < sizes.length; i++) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(sizes[i]);
+        var ls = doc.splitTextToSize(partePalavras(t(txt), w), w);
+        if (ls.length <= max) return { lines: ls, size: sizes[i] };
+      }
+      var sz = sizes[sizes.length - 1]; return { lines: fitLines(txt, w, max, sz, false), size: sz };
+    }
+    function fitValor(txt, w, maxSize, minSize) {
+      var sz = maxSize; txt = t(txt);
+      doc.setFont('helvetica', 'bold');
+      for (; sz >= minSize; sz -= 0.5) { doc.setFontSize(sz); if (doc.getTextWidth(txt) <= w) return { txt: txt, size: sz }; }
+      return { txt: fitLines(txt, w, 1, minSize, true)[0], size: minSize };
+    }
+
     /* capa: marca, nome do aplicativo, órgão, unidade, data e dupla */
     doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]); doc.roundedRect(M, y, 15, 15, 3, 3, 'F');
     doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.5);
@@ -133,9 +171,9 @@
     y += 19;
     doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.line(M, y, PW - M, y); y += 7;
     doc.setTextColor.apply(doc, TXT); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-    doc.splitTextToSize(t(lev.unidade.nome || ''), CW).forEach(function (l) { doc.text(l, M, y); y += 5.6; });
+    fitLines(lev.unidade.nome || '', CW, 3, 13, true).forEach(function (l) { doc.text(l, M, y); y += 5.6; });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(80, 92, 104);
-    doc.text(t('Visita em ' + (D.c1_18 || '') + ' · ' + (D.c1_31 ? 'dupla: ' + D.c1_31 : 'sem dupla') + ' · versão ' + LV.APP_VERSION), M, y); y += 8;
+    doc.text(fitLines('Visita em ' + (D.c1_18 || '') + ' · ' + (D.c1_31 ? 'dupla: ' + D.c1_31 : 'sem dupla') + ' · versão ' + LV.APP_VERSION, CW, 1, 9.5, false), M, y); y += 8;
     var u = lev.unidade, g = lev.geo || null;
     var marcadas = LV.areasMarcadas(lev, model), AR = lev.areas || {};
     var locTxt = g && typeof g.lat === 'number' && typeof g.lon === 'number'
@@ -150,6 +188,8 @@
       return algum ? tot : null;
     }
     function txtN(v) { return v === null ? 'sem dados' : String(v); }
+    var semFunc = D.c1_14 === 'Sem funcionamento', situacao = D.c1_14 || 'sem resposta';
+    var nAchados = LV.achados(lev, model).length;
     var pres = somaAreas(['c4_01_c2', 'c4_02_c2', 'c4_03_c2']), atend = somaAreas(['c4_01_c3', 'c4_02_c3', 'c4_03_c3']);
     var guiT = somaAreas(['c3_01_c1']), guiUso = somaAreas(['c6_06']);
     var filaDentro = somaAreas(['c6_02']), filaFora = nn(D.c6_03);
@@ -167,54 +207,79 @@
     sec('Identificação');
     var idl = [['Unidade', (u.nome || '') + (u.id ? ' (' + u.id + ')' : '')], ['Tipo e município', [lev.tipo_unidade || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
       ['Data e horário', (D.c1_18 || '') + ' · ' + (D.c1_19 || '') + (D.c1_19 || D.c1_20 ? ' a ' : '') + (D.c1_20 || '')], ['Levantado por', (lev.levantado_por || '') + (lev.perfil ? ' (' + lev.perfil + ')' : '')],
-      ['Dupla', D.c1_31 || 'Sem dupla'], ['Diretorias avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma (unidade sem funcionamento ou sem diretorias)']];
+      ['Dupla', D.c1_31 || 'Sem dupla'], ['Situação hoje', situacao], ['Achados', nAchados ? LV.pl(nAchados, 'achado registrado', 'achados registrados') : 'Nenhum achado registrado'],
+      ['Diretorias avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma (unidade sem funcionamento ou sem diretorias)']];
     idl.forEach(function (r) {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(80, 92, 104); doc.text(t(r[0]), M, y + 3);
       doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, TXT);
-      var ls = doc.splitTextToSize(t(r[1]), CW - 40).slice(0, 2); ls.forEach(function (l, j) { doc.text(l, M + 38, y + 3 + j * 4); }); y += 4.6 + (ls.length - 1) * 4;
+      var ls = fitLines(r[1], CW - 40, 2, 8.5, false); ls.forEach(function (l, j) { doc.text(l, M + 38, y + 3 + j * 4); }); y += 4.6 + (ls.length - 1) * 4;
     });
     y += 3;
-    sec('Números-chave');
-    var bw = (CW - 8) / 3, bh = 22, caixas = [
-      ['Servidores presentes x atendendo', txtN(pres) + ' x ' + txtN(atend), 'efetivos, cedidos e comissionados'],
-      ['Guichês existentes x em uso', txtN(guiT) + ' x ' + txtN(guiUso), 'total de guichês x atendendo agora'],
-      ['Pessoas na fila', filaDentro === null && filaFora === null ? 'sem dados' : String((filaDentro || 0) + (filaFora || 0)), (filaDentro === null ? 'dentro: sem dados' : 'dentro: ' + filaDentro) + (filaFora === null ? '' : '; fora: ' + filaFora)],
-      ['Espera', esperas.length ? '' : 'sem dados', esperas.length ? '' : 'informada pela chefia'],
-      ['Itens com defeito', algumDef ? String(defeitos) : 'sem dados', 'soma dos itens contados']];
-    caixas.forEach(function (c, i) {
-      var bx = M + (i % 3) * (bw + 4), by = y + Math.floor(i / 3) * (bh + 4);
-      doc.setFillColor(CINZA[0], CINZA[1], CINZA[2]); doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.roundedRect(bx, by, bw, bh, 2, 2, 'FD');
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(80, 92, 104); doc.text(doc.splitTextToSize(t(c[0]), bw - 4).slice(0, 2), bx + 2.5, by + 4.5);
-      if (c[1]) { doc.setFontSize(15); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.text(t(c[1]), bx + 2.5, by + 13.5); }
-      if (c[2]) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(100, 112, 124); doc.text(doc.splitTextToSize(t(c[2]), bw - 4).slice(0, 2), bx + 2.5, by + 18.2); }
-      if (i === 3 && esperas.length) {
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT);
-        doc.splitTextToSize(t(esperas.join('; ')), bw - 4).slice(0, 4).forEach(function (l, j) { doc.text(l, bx + 2.5, by + 9 + j * 3.2); });
-      }
-    });
-    y += 2 * bh + 4 + 5;
-    sec('Principais problemas e providências');
-    var prob = [];
-    ['c10_06a', 'c10_06b', 'c10_06c'].forEach(function (k) { if (D[k]) prob.push('Providência urgente: ' + D[k]); });
-    ['c8_01', 'c8_02', 'c8_03'].forEach(function (k) {
-      marcadas.forEach(function (id) { var S = (AR[id] || {}).dados || {}; if (S[k]) prob.push('Problema (' + LV.areaCurto(model, id) + '): ' + S[k]); });
-    });
-    if (!prob.length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(100, 112, 124); doc.text('Nenhum problema ou providência registrado.', M, y + 3); y += 7; }
-    prob.slice(0, 3).forEach(function (txt, i) {
+    var bw = (CW - 8) / 3, bh = 22;
+    if (semFunc) {
+      /* sem funcionamento: a situação em destaque, no lugar das caixas de números (não há pessoas, guichês nem fila para contar) */
+      sec('Situação da unidade');
+      var hb = 24;
+      doc.setFillColor(255, 243, 214); doc.setDrawColor(225, 182, 83); doc.setLineWidth(0.4); doc.roundedRect(M, y, CW, hb, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(AMBAR[0], AMBAR[1], AMBAR[2]); doc.text(t('Situação: Sem funcionamento'), M + 4, y + 10.5);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, TXT);
-      var ls = doc.splitTextToSize(t((i + 1) + '. ' + txt), CW - 2).slice(0, 3); ls.forEach(function (l, j) { doc.text(l, M + 1, y + 3 + j * 4); }); y += ls.length * 4 + 1.5;
+      fitLines('A unidade não atende ao público. Por isso não há diretorias avaliadas, nem contagem de pessoas, guichês e fila.', CW - 8, 2, 8.5, false).forEach(function (l, j) { doc.text(l, M + 4, y + 16.5 + j * 4); });
+      y += hb + 6;
+    } else {
+      sec('Números-chave');
+      var caixas = [
+        ['Servidores presentes x atendendo', txtN(pres) + ' x ' + txtN(atend), 'efetivos, cedidos e comissionados'],
+        ['Guichês existentes x em uso', txtN(guiT) + ' x ' + txtN(guiUso), 'total de guichês x atendendo agora'],
+        ['Pessoas na fila', filaDentro === null && filaFora === null ? 'sem dados' : String((filaDentro || 0) + (filaFora || 0)), (filaDentro === null ? 'dentro: sem dados' : 'dentro: ' + filaDentro) + (filaFora === null ? '' : '; fora: ' + filaFora)],
+        ['Espera', esperas.length ? '' : 'sem dados', esperas.length ? '' : 'informada pela chefia'],
+        ['Itens com defeito', algumDef ? String(defeitos) : 'sem dados', 'soma dos itens contados']];
+      caixas.forEach(function (c, i) {
+        var bx = M + (i % 3) * (bw + 4), by = y + Math.floor(i / 3) * (bh + 4), iw = bw - 5;
+        doc.setFillColor(CINZA[0], CINZA[1], CINZA[2]); doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.roundedRect(bx, by, bw, bh, 2, 2, 'FD');
+        doc.setTextColor(80, 92, 104); doc.text(fitLines(c[0], iw, 2, 7.5, true), bx + 2.5, by + 4.5);
+        if (c[1]) { var fv = fitValor(c[1], iw, 15, 8); doc.setFont('helvetica', 'bold'); doc.setFontSize(fv.size); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.text(fv.txt, bx + 2.5, by + 13.5); }
+        if (c[2]) { doc.setTextColor(100, 112, 124); doc.text(fitLines(c[2], iw, 2, 6.8, false), bx + 2.5, by + 18.2); }
+        if (i === 3 && esperas.length) {
+          doc.setTextColor.apply(doc, TXT);
+          fitLines(esperas.join('; '), iw, 4, 7.5, false).forEach(function (l, j) { doc.text(l, bx + 2.5, by + 9 + j * 3.2); });
+        }
+      });
+      y += 2 * bh + 4 + 5;
+    }
+    sec('Principais problemas e providências');
+    var semProb = /^n[aã]o havia\.?$/i;
+    var provs = [], probs = [];
+    ['c10_06a', 'c10_06b', 'c10_06c'].forEach(function (k) { if (D[k] && !semProb.test(String(D[k]).trim())) provs.push(String(D[k]).trim()); });
+    ['c8_01', 'c8_02', 'c8_03'].forEach(function (k) {
+      marcadas.forEach(function (id) { var S2 = (AR[id] || {}).dados || {}; if (S2[k] && !semProb.test(String(S2[k]).trim())) probs.push('(' + LV.areaCurto(model, id) + ') ' + String(S2[k]).trim()); });
     });
-    y += 3;
+    function listaCapa(titulo, itens, vazio) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(80, 92, 104); doc.text(t(titulo), M, y + 3); y += 5.2;
+      if (!itens.length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(100, 112, 124); doc.text(t(vazio), M + 1, y + 3); y += 6; return; }
+      itens.slice(0, 3).forEach(function (txt, i) {
+        /* corpo 8,5; se passar de 3 linhas, 7,5; se ainda passar, corta no fim de uma palavra com reticências (nunca no meio da palavra) */
+        var f = fitPara((i + 1) + ". " + txt, CW - 2, 2, [8.5, 7.5]);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(f.size); doc.setTextColor.apply(doc, TXT);
+        var lh = f.size * 0.3528 * 1.3;
+        f.lines.forEach(function (l, j) { doc.text(l, M + 1, y + 3 + j * lh); }); y += f.lines.length * lh + 1.5;
+      });
+      y += 1.5;
+    }
+    listaCapa('Providências propostas', provs, 'Nenhuma providência registrada.');
+    listaCapa('Problemas apontados nas diretorias', probs, semFunc ? 'Não se aplica: unidade sem funcionamento.' : 'Nenhum problema registrado.');
+    y += 1;
     var capaFotos = (fotos || []).filter(function (f) { return f.thumb; }).slice(0, 3);
     sec('Fotos');
-    if (capaFotos.length) {
-      var fw = (CW - 8) / 3, fh = 44;
+    /* altura que sobra na capa: com texto muito longo as miniaturas encolhem; sem espaço mínimo, só a contagem */
+    var fhMax = Math.min(40, PH - 16 - y - 9);
+    if (capaFotos.length && fhMax >= 22) {
+      var fw = (CW - 8) / 3, fh = fhMax;
       capaFotos.forEach(function (f, i) {
         var x = M + i * (fw + 4), asp = f.w && f.h ? f.w / f.h : fw / fh, iw2 = fw, ih = fh;
         if (asp > fw / fh) ih = fw / asp; else iw2 = fh * asp;
         try { doc.addImage(f.thumb, 'JPEG', x + (fw - iw2) / 2, y + (fh - ih) / 2, iw2, ih, undefined, 'FAST'); } catch (e) {}
         doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, fw, fh);
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT); doc.text(doc.splitTextToSize(t(fotoLegenda(f.codigo)), fw).slice(0, 1), x, y + fh + 3.5);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT); doc.text(fitLines(fotoLegenda(f.codigo), fw, 1, 7.5, false), x, y + fh + 3.5);
       });
       y += fh + 8;
     } else {

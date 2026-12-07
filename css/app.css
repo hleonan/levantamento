@@ -453,3 +453,31 @@ button,.btn,a,select,summary,label,.opt,.step-btn,.gr,input,textarea{touch-actio
 .toast-desfaz{pointer-events:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
 .toast-desfaz .tx{flex:1;min-width:0}
 .toast-desfaz .desfazer{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:2px solid #fff;border-radius:var(--r-sm);background:transparent;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+
+/* ---------- versão 4.2.1: correções da auditoria ---------- */
+.res-et .cab-tx .cont{display:block;line-height:1.3}
+.cab-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.foot-conf{max-width:640px;margin:0 auto 8px}
+.foot-conf .btn{margin:0;min-height:48px}
+body.rodape-2{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
+.uni:disabled{opacity:.6;cursor:default}
+.lev .acoes .btn.danger{flex:1 1 100%}
+.toast.toast-tela{pointer-events:none}
+@media (max-width:340px){
+  .stepper input{font-size:1.05rem}
+}
+@media (max-height:480px){body.rodape-2{padding-bottom:calc(116px + env(safe-area-inset-bottom))}}
+/* celular pequeno (320 x 568): perguntas mais compactas, sem nova tela */
+@media (max-width:340px) and (max-height:620px){
+  .q{margin:0 0 .85rem}
+  .q-label{font-size:1rem;line-height:1.3}
+  .opt{min-height:46px;padding-top:8px;padding-bottom:8px}
+  .opts{gap:6px}
+  .stepper input,.step-btn{min-height:46px}
+  .gr{margin-bottom:.55rem}
+  .sec-title{margin-top:.9rem;padding-top:.6rem}
+}
+/* grade: 4 dígitos (9999) cabem sem cortar em 320 e 360 px */
+@media (max-width:380px){
+  .stepper input{font-size:1.05rem;padding-left:0;padding-right:0;letter-spacing:-.02em}
+}

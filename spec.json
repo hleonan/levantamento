@@ -68,7 +68,7 @@
   "items": [
    [
     "Lista de unidades do território",
-    "a CGIS indica a cada supervisor as unidades do seu território. A lista do aplicativo reúne as unidades divulgadas no site do DETRAN-RJ e as que constam nos contratos de atendimento. A unidade encontrada no território e ausente da lista é registrada pelo botão \"Unidade não listada\"."
+    "a CGIS indica a cada supervisor as unidades do seu território. A lista do aplicativo reúne as unidades divulgadas no site do DETRAN-RJ e as que constam nos contratos de atendimento. A unidade encontrada no território e ausente da lista é registrada pelo botão \"Não estava na relação\"."
    ],
    [
     "Município do Rio de Janeiro",
@@ -149,7 +149,7 @@
    ],
    [
     "Uma etapa para cada item marcado",
-    "cada item marcado abre a sua etapa, na ordem da lista: pessoas, serviços, equipamentos, fila e informações da chefia. A etapa seguinte só abre quando você concluir a anterior. Uma etapa concluída pode ser reaberta para corrigir."
+    "cada item marcado abre a sua etapa: pessoas, serviços, equipamentos, fila e informações da chefia. As etapas das diretorias podem ser feitas em qualquer ordem; ao concluir uma, o aplicativo sugere a próxima que ainda falta. Uma etapa concluída pode ser reaberta para corrigir. Na tela de equipamentos, se o equipamento é o mesmo de outra diretoria, use \"Equipamento compartilhado\" para não contar de novo."
    ],
    [
     "A unidade como um todo",
@@ -157,11 +157,11 @@
    ],
    [
     "Confira antes de enviar",
-    "a última tela resume tudo, mostra o que falta (com um atalho para o campo) e tem o botão Alterar em cada etapa. O PDF segue sozinho para a CGIS."
+    "a última tela resume tudo e mostra o que falta (com um atalho para o campo). Cada resposta tem o seu botão Alterar, que leva à pergunta e depois volta para a conferência. O envio só é liberado com todas as etapas concluídas. O PDF segue sozinho para a CGIS."
    ],
    [
     "Campo sem resposta",
-    "deixe em branco. Nenhum número é registrado sem base: o que for estimativa ou informado pela chefia vai nas observações."
+    "todas as perguntas são obrigatórias, salvo as marcadas \"(opcional)\". Quando não houver, digite 0 nos números e escreva \"Não havia\" nos textos. Nenhum número é registrado sem base: o que for estimativa ou informado pela chefia vai nas observações."
    ],
    [
     "Perguntas que aparecem e somem",
@@ -401,6 +401,12 @@
   },
   {
    "id": "ch4",
+   "quando": {
+    "key": "c1_14",
+    "not_in": [
+     "Sem funcionamento"
+    ]
+   },
    "title": "O que funciona nesta unidade?",
    "lead": "Marque tudo o que atende aqui.",
    "groups": [
@@ -1275,6 +1281,12 @@
        "code": "3.22",
        "label": "O sistema ficou fora do ar ou lento durante a visita?",
        "kind": "sel",
+       "when": {
+        "key": "c1_14",
+        "not_in": [
+         "Sem funcionamento"
+        ]
+       },
        "opts": [
         "Sim",
         "Não"
@@ -1490,6 +1502,12 @@
        "label": "Espera",
        "kind": "foto",
        "calc": "foto_feita",
+       "when": {
+        "key": "c1_14",
+        "not_in": [
+         "Sem funcionamento"
+        ]
+       },
        "hint": "Do fundo para a entrada, mostrando assentos e fila."
       }
      ]
@@ -1508,6 +1526,12 @@
        "label": "Guichês",
        "kind": "foto",
        "calc": "foto_feita",
+       "when": {
+        "key": "c1_14",
+        "not_in": [
+         "Sem funcionamento"
+        ]
+       },
        "hint": "Em linha, mostrando quantos estão ocupados."
       },
       {
@@ -1902,12 +1926,14 @@
       {
        "code": "4.02",
        "label": "Servidores cedidos de outros órgãos",
-       "kind": "txt"
+       "kind": "txt",
+       "obrig": "todas"
       },
       {
        "code": "4.03",
        "label": "Comissionados sem vínculo efetivo",
-       "kind": "txt"
+       "kind": "txt",
+       "obrig": "todas"
       },
       {
        "code": "4.21",
@@ -2042,6 +2068,7 @@
         "Não sabe"
        ],
        "hint": "Marque uma ou mais. Só aparece quando há prestador presente.",
+       "obrig": true,
        "when": {
         "any": [
          {
@@ -2245,6 +2272,7 @@
        "res": true,
        "curto": "Guichês parados",
        "hint": "Se nenhum, digite 0.",
+       "obrig": true,
        "alerta": {
         "gt": 0
        }
@@ -2304,6 +2332,7 @@
        "code": "5.18",
        "label": "Algum serviço foi recusado hoje por limite de senhas ou de vagas?",
        "kind": "sel",
+       "obrig": true,
        "opts": [
         "Sim",
         "Não"
@@ -2486,7 +2515,9 @@
        "label": "Guichês atendendo agora",
        "kind": "num",
        "res": true,
-       "curto": "Guichês atendendo"
+       "curto": "Guichês atendendo",
+       "hint": "Se nenhum, digite 0.",
+       "obrig": true
       },
       {
        "code": "6.01",
@@ -2506,6 +2537,7 @@
        "code": "6.09",
        "label": "Como a fila é controlada?",
        "kind": "sel",
+       "obrig": true,
        "opts": [
         "Eletrônico",
         "Senha em papel",
@@ -2604,7 +2636,9 @@
       {
        "code": "8.01",
        "label": "Maior problema hoje",
-       "kind": "long"
+       "kind": "long",
+       "obrig": true,
+       "hint": "Descreva em uma frase. Se não houve problema, escreva: Não havia."
       },
       {
        "code": "8.09",
