@@ -3781,7 +3781,7 @@
  },
  {
   "id": "U172",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Aperibé",
   "nome": "Aperibé",
   "endereco": "Rua Juvenal Leal, 264 - Centro",
@@ -3798,7 +3798,7 @@
  },
  {
   "id": "U173",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Bom Jardim",
   "nome": "Bom Jardim",
   "endereco": "Praça Cel. Monnerat, 228 - lj. 17 - Shopping Santa Rita- Centro",
@@ -3815,7 +3815,7 @@
  },
  {
   "id": "U174",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Cabo Frio",
   "nome": "UnaPark",
   "endereco": "Av. Independência L16 / Q15 loteamento Unamar - Cabo Frio - RJ - CEP 28972-972",
@@ -3832,7 +3832,7 @@
  },
  {
   "id": "U175",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Cabo Frio",
   "nome": "Cabo Frio",
   "endereco": "Rua Jorge Lócio, S/N - Centro",
@@ -3849,7 +3849,7 @@
  },
  {
   "id": "U176",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Casimiro de Abreu",
   "nome": "Casimiro de Abreu",
   "endereco": "Rua Mário Costa, 238 - Centro",
@@ -3866,7 +3866,7 @@
  },
  {
   "id": "U177",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Duque de Caxias",
   "nome": "Duque de Caxias - Saracuruna",
   "endereco": "Rua Nascimento Silva, S/N - Quadra 4 - Lote 15 - Parque Uruguaiana - Duque de Caxias",
@@ -3883,7 +3883,7 @@
  },
  {
   "id": "U178",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Engenheiro Paulo de Frontin",
   "nome": "Eng. Paulo de Frontin",
   "endereco": "Praça Nelson Salles, nº. 27 (Centro) Prédio da Rodoviária",
@@ -3900,7 +3900,7 @@
  },
  {
   "id": "U179",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Itaperuna",
   "nome": "Itaperuna",
   "endereco": "Rua Coronel Luiz Ferraz , nº. 307 - Centro - Itaperuna",
@@ -3917,7 +3917,7 @@
  },
  {
   "id": "U180",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Maricá",
   "nome": "Maricá",
   "endereco": "Av. Roberto Silveira, 46 - Shopping Costa Azul - Lj 201 - Centro",
@@ -3936,7 +3936,7 @@
  },
  {
   "id": "U181",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Mesquita",
   "nome": "Hospital da Mãe - Mesquita",
   "endereco": "Av. Dr. Carvalhães, S/N - Rocha Sobrinho - Mesquita",
@@ -3953,7 +3953,7 @@
  },
  {
   "id": "U182",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Niterói",
   "nome": "Niterói Shopping",
   "endereco": "Rua da Conceição, 188, G3",
@@ -3972,7 +3972,7 @@
  },
  {
   "id": "U183",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Niterói",
   "nome": "Hospital Azevedo Lima - Niterói",
   "endereco": "Rua Teixeira de Freitas, 30 - Fonseca - Niterói",
@@ -3989,7 +3989,7 @@
  },
  {
   "id": "U184",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Nova Iguaçu",
   "nome": "Maternidade Mariana Bulhões",
   "endereco": "Av. Gov. Roberto Silveira, 2012 - Nova Iguaçu",
@@ -4006,7 +4006,7 @@
  },
  {
   "id": "U185",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Petrópolis",
   "nome": "Petrópolis",
   "endereco": "Rua Dr. Porciúncula, 75 - Centro (Antiga Rodoviária)",
@@ -4023,7 +4023,7 @@
  },
  {
   "id": "U186",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio das Ostras",
   "nome": "Rio das Ostras",
   "endereco": "Av das Casuarinas, nº 595 - Âncora.",
@@ -4040,7 +4040,7 @@
  },
  {
   "id": "U187",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio de Janeiro",
   "nome": "Campo Grande",
   "endereco": "Rua Artur Rios, Nº 126 - Campo Grande",
@@ -4058,7 +4058,7 @@
  },
  {
   "id": "U188",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "OAB",
   "endereco": "Rua da Assembleia, 10, 11 Andar",
@@ -4076,7 +4076,7 @@
  },
  {
   "id": "U189",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio de Janeiro",
   "nome": "Cesarão - Sta. Cruz",
   "endereco": "Av. Canal, S/N - Conj. Cesarão - Sta Cruz - RJ",
@@ -4093,7 +4093,7 @@
  },
  {
   "id": "U190",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio de Janeiro",
   "nome": "Hosp. Rocha Faria",
   "endereco": "Av. Cesário de Melo, 3215 - Campo Grande",
@@ -4110,7 +4110,7 @@
  },
  {
   "id": "U191",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio de Janeiro",
   "nome": "Desembargador Isidro",
   "endereco": "Rua Desembargador Isidro, nº. 41 - Sub-Prefeitura - Tijuca VIII R.A",
@@ -4127,7 +4127,7 @@
  },
  {
   "id": "U192",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "Tribunal de Justiça - TJ",
   "endereco": "Avenida Erasmo Braga, 115 - 4º Andar",
@@ -4145,7 +4145,7 @@
  },
  {
   "id": "U193",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "Atendimento Preferencial",
   "endereco": "Avenida Francisco Bicalho, 234",
@@ -4163,7 +4163,7 @@
  },
  {
   "id": "U194",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto de Habilitação",
   "municipio": "Rio de Janeiro",
   "nome": "Ministério Público",
   "endereco": "Avenida Marechal Câmara, 350 - Centro",
@@ -4181,7 +4181,7 @@
  },
  {
   "id": "U195",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Rio de Janeiro",
   "nome": "Hosp. Albert Schwartz",
   "endereco": "Rua Nilópolis, 329 - Realengo",
@@ -4198,7 +4198,7 @@
  },
  {
   "id": "U196",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Santa Maria Madalena",
   "nome": "Santa Mª Madalena",
   "endereco": "Rua Dr. ª Aurea Emery Trindade, nº. 03 - Centro",
@@ -4215,7 +4215,7 @@
  },
  {
   "id": "U197",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Santo Antônio de Pádua",
   "nome": "Santo Antonio de Pádua",
   "endereco": "Rua Arthur Silva, nº. 58 - Galeria João Jazbiek - Loja 3 - Centro",
@@ -4232,7 +4232,7 @@
  },
  {
   "id": "U198",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Saquarema",
   "nome": "Hospital dos Lagos - Bacaxá",
   "endereco": "Rua Manoel Domingos dos Santos, nº. 725/ Bacaxá - Saquarema",
@@ -4249,7 +4249,7 @@
  },
  {
   "id": "U199",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Saquarema",
   "nome": "Saquarema",
   "endereco": "Av. Saquarema, 5123 - Bacaxá",
@@ -4266,7 +4266,7 @@
  },
  {
   "id": "U200",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Silva Jardim",
   "nome": "Silva Jardim",
   "endereco": "Rua Augusto Antônio de Amorim, nº. 180 - Centro - Silva Jardim",
@@ -4283,7 +4283,7 @@
  },
  {
   "id": "U201",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Sumidouro",
   "nome": "Sumidouro",
   "endereco": "Rua 10 de Junho, nº. 110 - Centro",
@@ -4300,7 +4300,7 @@
  },
  {
   "id": "U202",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto de Habilitação",
   "municipio": "São Francisco de Itabapoana",
   "nome": "São Francisco Itabapoana",
   "endereco": "Rua Valdir Gonçalves Delmiro S/n",
@@ -4317,7 +4317,7 @@
  },
  {
   "id": "U203",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "São Gonçalo",
   "nome": "São Gonçalo - Rocha",
   "endereco": "Rua José Lourenço de Azevedo, 44/lj 10 - Rocha",
@@ -4334,7 +4334,7 @@
  },
  {
   "id": "U204",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "São João de Meriti",
   "nome": "Maternidade Heloneida Studart (S. J.Meriti)",
   "endereco": "Av. Automóvel Clube, S/N Jardim Bonifácio - São João de Meriti",
@@ -4351,7 +4351,7 @@
  },
  {
   "id": "U205",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "São João de Meriti",
   "nome": "São João de Meriti",
   "endereco": "Rua Cesar Lemos, 22 - Vilar dos Teles",
@@ -4368,7 +4368,7 @@
  },
  {
   "id": "U206",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "São Sebastião do Alto",
   "nome": "São Sebastião do Alto",
   "endereco": "Rua Dr. Júlio Vieiras, 135 - Centro",
@@ -4385,7 +4385,7 @@
  },
  {
   "id": "U207",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Teresópolis",
   "nome": "Teresópolis",
   "endereco": "Rua Edmundo Bittencourt, nº. 101 - Lj 303 - 3º Piso - Shopping Teresópolis",
@@ -4404,7 +4404,7 @@
  },
  {
   "id": "U208",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Três Rios",
   "nome": "Três Rios I",
   "endereco": "Rua Manuel Duarte, nº 36 - Centro de Três Rios -RJ",
@@ -4421,7 +4421,7 @@
  },
  {
   "id": "U209",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Valença",
   "nome": "Valença",
   "endereco": "Praça Paulo de Frontin, nº. 22 - A - Centro",
@@ -4440,7 +4440,7 @@
  },
  {
   "id": "U210",
-  "tipo": "Consta só em contrato",
+  "tipo": "Posto da DIC",
   "municipio": "Volta Redonda",
   "nome": "Volta Redonda",
   "endereco": "Av. Pres. Getúlio Vargas, nº. 759 - Centro",

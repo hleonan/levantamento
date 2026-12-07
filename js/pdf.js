@@ -31,7 +31,7 @@
       quebras.push(Math.round(y));
       doc.addPage();
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]);
-      doc.text(t('DETRAN-RJ · Coordenação-Geral de Integração de Serviços'), M, 13);
+      doc.text(t('DETRAN-RJ · Coordenadoria-Geral de Integração de Serviços'), M, 13);
       doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 112, 124);
       doc.text(t('Unidade: ' + (lev.unidade.nome || '')), PW - M, 13, { align: 'right' });
       doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.line(M, 15, PW - M, 15);

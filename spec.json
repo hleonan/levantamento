@@ -8,7 +8,7 @@
  "intro": {
   "title": "Apresentação",
   "paras": [
-   "Este relatório oferece à Coordenação-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços e fila de cada área que funciona no local. O mesmo formulário vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
+   "Este relatório oferece à Coordenadoria-Geral de Integração de Serviços - CGIS o retrato padronizado e comparável de cada unidade de atendimento do Departamento de Trânsito do Estado do Rio de Janeiro - DETRAN-RJ: imóvel, equipamentos, pessoas, serviços e fila de cada área que funciona no local. O mesmo formulário vale para todas as unidades, de modo que a comparação entre elas se faça pelos números, e não pela impressão de quem visitou."
   ],
   "items": [
    [
@@ -3322,7 +3322,7 @@
  "header": [
   "Secretaria da Casa Civil",
   "Departamento de Trânsito do Estado do Rio de Janeiro",
-  "Coordenação-Geral de Integração de Serviços"
+  "Coordenadoria-Geral de Integração de Serviços"
  ],
  "subtitle_html": "Para teste de campo com os Supervisores Regionais",
  "subtitle_pdf": "Levantamento de campo",

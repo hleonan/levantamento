@@ -416,7 +416,8 @@
   /* Mapeia o tipo do cadastro do site para as opcoes do item 1.03 */
   LV.mapTipo = function (t, nome, opts) {
     opts = opts || (LV.model && LV.model.tipos) || [];
-    var m = { 'CIRETRAN': 'CIRETRAN', 'SAT': 'SAT', 'Sede': 'Sede', 'USV': 'Posto de vistoria ou USV', 'Posto de Vistoria': 'Posto de vistoria ou USV', 'Posto de Habilitação': 'Posto de habilitação', 'Rio Poupa Tempo': 'Rio Poupa Tempo' };
+    var m = { 'CIRETRAN': 'CIRETRAN', 'SAT': 'SAT', 'Sede': 'Sede', 'USV': 'Posto de vistoria ou USV', 'Posto de Vistoria': 'Posto de vistoria ou USV', 'Posto de Habilitação': 'Posto de habilitação', 'Rio Poupa Tempo': 'Rio Poupa Tempo',
+      'Posto da DIC': 'Posto de identificação civil', 'Posto da DRV': 'Posto de vistoria ou USV', 'Posto conveniado': 'Outro', 'Outro': 'Outro' };
     var r = m[t] || '';
     if (t === 'Posto de Atendimento') r = /shopping/i.test(nome || '') ? 'Posto em shopping' : '';
     return opts.indexOf(r) >= 0 ? r : '';

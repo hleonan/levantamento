@@ -14,6 +14,20 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-in"><img src="icons/logo-governo.png" width="240" height="62" alt=""><b>Levantamento da Unidade</b><span>DETRAN-RJ</span></div>
+</div>
+<script>
+/* abertura: só na primeira abertura da sessão; some quando o app fica pronto (mínimo 1 s) e, de qualquer modo, em até 1,5 s */
+(function () {
+  var s = document.getElementById('splash'); if (!s) return;
+  try { if (sessionStorage.getItem('lv-splash')) { s.parentNode.removeChild(s); return; } sessionStorage.setItem('lv-splash', '1'); } catch (e) {}
+  var t0 = Date.now(), feito = false;
+  function fim() { if (feito) return; feito = true; s.className = 'splash some'; setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 220); }
+  window.LVSplashPronto = function () { setTimeout(fim, Math.max(0, 1000 - (Date.now() - t0))); };
+  setTimeout(fim, 1250);
+})();
+</script>
 <div id="app" aria-live="polite">Carregando...</div>
 <noscript>Este aplicativo precisa de JavaScript.</noscript>
 <script src="lib/jspdf.umd.min.js"></script>

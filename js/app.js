@@ -1,4 +1,4 @@
-/* Interface do aplicativo, versão 4.1: trilha de etapas, uma tela curta de cada vez. Sem frameworks, sem CDN. */
+/* Interface do aplicativo, versão 4.2: trilha de etapas, uma tela curta de cada vez. Sem frameworks, sem CDN. */
 (function () {
   var LV = window.LV;
   var S = { model: null, unidades: [], perfil: null, cur: null, fotos: [], saveTimer: null, urls: [], swReg: null, faixaOk: null, vista: null };
@@ -31,6 +31,15 @@
     if (!msg) return;
     var t = h('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, ms || 3500);
+  }
+  /* aviso com botão Desfazer, por alguns segundos */
+  function toastDesfazer(msg, desfaz, ms) {
+    toast('');
+    Array.prototype.forEach.call(document.querySelectorAll('.toast-desfaz'), function (x) { x.remove(); });
+    var t = h('div', { class: 'toast toast-desfaz', role: 'status' }, h('span', { class: 'tx', text: msg }),
+      h('button', { type: 'button', class: 'desfazer', id: 'btn-desfazer', text: 'Desfazer', onclick: function () { t.remove(); desfaz(); } }));
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, ms || 8000);
   }
   function fmtDataHora(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function p2(n) { return ('0' + n).slice(-2); }
@@ -103,6 +112,7 @@
 
   function render(nodes, comRodape) {
     fechaMapa();
+    Array.prototype.forEach.call(document.querySelectorAll('.toast-desfaz'), function (x) { x.remove(); });
     $app.innerHTML = ''; add($app, nodes); window.scrollTo(0, 0); $app.setAttribute('data-hash', location.hash);
     document.body.classList.toggle('tem-rodape', !!comRodape);
     var b = document.getElementById('upd'); if (b && S.updPronto) b.hidden = false;
@@ -125,7 +135,8 @@
 
   /* ---------- roteador ----------
      #/lev/ID/e/<etapa>/<n>   etapa: chegada | fila | a-HAB | mobiliario | infra | tec | apoio | fotos | avisos
-     #/lev/ID/confira         #/lev/ID/resumo (enviado) */
+     #/lev/ID/confira         #/lev/ID/resumo (enviado)
+     #/novo (município)   #/novo/m/<município> (tipo)   #/novo/m/<município>/t/<tipo> (unidade)   #/novo/nl?m=&t= (não estava na relação)   #/lista (realizados) */
   function revogaUrls() { S.urls.forEach(function (u) { URL.revokeObjectURL(u); }); S.urls = []; }
   /* tela de erro com botão Recarregar (nunca deixa o aplicativo preso em "Carregando...") */
   function erroTela(e) {
@@ -145,13 +156,18 @@
     flush().then(function () {
       var raw = location.hash.slice(1) || '/', q = {}, i = raw.indexOf('?');
       if (i >= 0) { raw.slice(i + 1).split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); }); raw = raw.slice(0, i); }
-      var p = raw.split('/').filter(Boolean);
+      var p = raw.split('/').filter(Boolean).map(decodeURIComponent);
       if (!S.perfil && p[0] !== 'ident') return go('/ident');
       if (!p.length) return vHome();
       if (p[0] === 'ident') return vIdent();
       if (p[0] === 'config') return vConfig();
       if (p[0] === 'ajuda') return vAjuda();
-      if (p[0] === 'novo') return vNovo();
+      if (p[0] === 'novo') {
+        if (p[1] === 'm' && p[2]) return p[3] === 't' && p[4] ? vNovoUnidade(p[2], p[4]) : vNovoTipo(p[2]);
+        if (p[1] === 'nl') return vNaoRelacao(q.m || '', q.t || '');
+        return vNovo();
+      }
+      if (p[0] === 'lista') return vLista();
       if (p[0] === 'lev' && p[1]) return abre(p[1]).then(function (l) {
         if (!l) return go('/');
         if (l.versao_instrumento !== S.model.spec.version) return vAnterior();
@@ -406,20 +422,56 @@
     if (l.situacao === 'aguardando') return 'Finalizado em ' + fmtDiaHora(l.finalizado_em) + ', aguardando envio';
     return 'Finalizado em ' + fmtDiaHora(l.finalizado_em) + ', pronto para enviar';
   }
-  function vHome() {
-    Promise.all([LV.db.allLev(), LV.getConfig()]).then(function (a) {
+  /* dados da tela inicial e da lista: levantamentos (do mais novo ao mais antigo), configuração e fotos pendentes dos enviados */
+  function dadosLevs() {
+    return Promise.all([LV.db.allLev(), LV.getConfig()]).then(function (a) {
       return Promise.all(a[0].map(function (l) { return l.situacao === 'enviado' ? LV.fotosResumo(l.id) : null; })).then(function (fr) {
         var fm = {}; a[0].forEach(function (l, i) { if (fr[i]) fm[l.id] = fr[i]; }); a.push(fm); return a;
       });
-    }).then(function (a) {
+    });
+  }
+  function bloEnvio(ls, fm) {
+    var pend = ls.filter(function (l) { return l.situacao === 'finalizado' || l.situacao === 'aguardando' || (fm[l.id] && fm[l.id].enviadas < fm[l.id].total); }).length;
+    var pendDados = ls.filter(function (l) { return l.situacao === 'finalizado' || l.situacao === 'aguardando'; }).length;
+    var pendFotos = ls.reduce(function (n, l) { return n + (fm[l.id] ? Math.max(0, fm[l.id].total - fm[l.id].enviadas) : 0); }, 0);
+    var soFotosHome = pendDados === 0 && pendFotos > 0;
+    var info = h('p', { class: 'errmsg', id: 'home-msg', role: 'status' });
+    return [pend ? h('button', { class: 'btn sec', id: 'btn-enviar', text: soFotosHome ? 'Enviar fotos agora (' + pendFotos + ')' : 'Enviar agora (' + pend + ')', onclick: function () { enviarAgora(info, soFotosHome); } }) : null, info];
+  }
+  function avisoAtualiza() { return h('div', { id: 'upd', class: 'upd', hidden: true }, h('span', { text: 'Nova versão do aplicativo pronta.' }), h('button', { class: 'btn sm', id: 'btn-upd', text: 'Atualizar', onclick: atualizaApp })); }
+  function rodapeLinks() { return h('nav', { class: 'foot' }, h('a', { href: '#/config', text: 'Configurações' }), h('a', { href: '#/ajuda', text: 'Ajuda' }), h('span', { class: 'hint', text: 'Versão ' + LV.APP_VERSION })); }
+  function vHome() {
+    dadosLevs().then(function (a) {
       if (!naInicial()) return;
       var ls = a[0], cfg = a[1], fm = a[2];
-      ls.sort(function (a, b) { return (b.criado_em || '') < (a.criado_em || '') ? -1 : 1; });
-      var pend = ls.filter(function (l) { return l.situacao === 'finalizado' || l.situacao === 'aguardando' || (fm[l.id] && fm[l.id].enviadas < fm[l.id].total); }).length;
-      var pendDados = ls.filter(function (l) { return l.situacao === 'finalizado' || l.situacao === 'aguardando'; }).length;
-      var pendFotos = ls.reduce(function (n, l) { return n + (fm[l.id] ? Math.max(0, fm[l.id].total - fm[l.id].enviadas) : 0); }, 0);
-      var soFotosHome = pendDados === 0 && pendFotos > 0;
-      var info = h('p', { class: 'errmsg', id: 'home-msg', role: 'status' });
+      var andam = ls.filter(function (l) { return l.situacao === 'rascunho'; }).length;
+      var envio = bloEnvio(ls, fm);
+      render([topbar({ titulo: 'Levantamento da Unidade' }), h('main', { class: 'wrap' },
+        avisoAtualiza(),
+        marca(),
+        faixaCodigo(cfg),
+        h('h1', { text: 'Início' }),
+        h('p', { class: 'lead', text: S.perfil.nome + ' · ' + S.perfil.perfil }),
+        h('div', { class: 'menu-home' },
+          h('a', { class: 'btn menu-btn', id: 'btn-novo', href: '#/novo' }, ico('plus', 'lg'), 'Iniciar levantamento'),
+          h('a', { class: 'btn sec menu-btn', id: 'btn-lista', href: '#/lista' }, ico('list', 'lg'), 'Levantamentos realizados')),
+        andam ? h('a', { class: 'andamento', id: 'card-andamento', href: '#/lista' }, ico('edit'), h('span', { class: 'tx', text: 'Você tem ' + LV.pl(andam, 'levantamento', 'levantamentos') + ' em andamento' }), ico('fwd', 'sm')) : null,
+        envio,
+        rodapeLinks())]);
+    }).catch(erroTela);
+  }
+  function naLista() { return location.hash.slice(1).split('?')[0].split('/').filter(Boolean)[0] === 'lista' && location.hash.slice(1).split('?')[0].split('/').filter(Boolean).length === 1; }
+  function vLista() {
+    dadosLevs().then(function (a) {
+      if (!naLista()) return;
+      var ls = a[0], cfg = a[1], fm = a[2];
+      /* rascunhos primeiro (são os que a pessoa precisa retomar), depois o resto; em cada grupo, o mais novo antes */
+      ls.sort(function (x, y) {
+        var rx = x.situacao === 'rascunho' ? 0 : 1, ry = y.situacao === 'rascunho' ? 0 : 1;
+        if (rx !== ry) return rx - ry;
+        return (y.criado_em || '') < (x.criado_em || '') ? -1 : 1;
+      });
+      var envio = bloEnvio(ls, fm);
       var cards = ls.length ? ls.map(function (l) {
         var st = l.situacao, atual = l.versao_instrumento === S.model.spec.version;
         var pode = atual && st !== 'rascunho', rasc = st === 'rascunho' && atual, pct = rasc ? progTotal(l) : 0;
@@ -434,17 +486,13 @@
           h('div', { class: 'acoes' },
             h('a', { class: 'btn' + (rasc ? '' : ' sec'), href: '#/lev/' + l.id, 'data-abrir': l.id }, rasc ? 'Continuar' : 'Abrir'),
             pode ? h('button', { type: 'button', class: 'btn sec corrigir', 'data-corrigir': l.id, onclick: function () { corrigir(l.id); } }, ico('edit'), 'Corrigir') : null));
-      }) : h('div', { class: 'vazio' }, ico('file', 'lg'), h('p', { text: 'Nenhum levantamento neste aparelho ainda. Toque em Novo levantamento para começar.' }));
-      render([topbar({ titulo: 'Levantamentos' }), h('main', { class: 'wrap' },
-        h('div', { id: 'upd', class: 'upd', hidden: true }, h('span', { text: 'Nova versão do aplicativo pronta.' }), h('button', { class: 'btn sm', id: 'btn-upd', text: 'Atualizar', onclick: atualizaApp })),
-        marca(),
+      }) : h('div', { class: 'vazio' }, ico('file', 'lg'), h('p', { text: 'Nenhum levantamento neste aparelho ainda. Volte ao início e toque em Iniciar levantamento.' }));
+      render([topbar({ titulo: 'Levantamentos realizados', voltar: '/' }), h('main', { class: 'wrap' },
+        avisoAtualiza(),
         faixaCodigo(cfg),
-        h('h1', { text: 'Levantamentos' }),
-        h('p', { class: 'lead', text: S.perfil.nome + ' · ' + S.perfil.perfil }),
-        h('a', { class: 'btn grande', id: 'btn-novo', href: '#/novo' }, ico('plus'), 'Novo levantamento'),
-        pend ? h('button', { class: 'btn sec', id: 'btn-enviar', text: soFotosHome ? 'Enviar fotos agora (' + pendFotos + ')' : 'Enviar agora (' + pend + ')', onclick: function () { enviarAgora(info, soFotosHome); } }) : null,
-        info, h('div', { class: 'list', id: 'lista' }, cards),
-        h('nav', { class: 'foot' }, h('a', { href: '#/config', text: 'Configurações' }), h('a', { href: '#/ajuda', text: 'Ajuda' }), h('span', { class: 'hint', text: 'Versão ' + LV.APP_VERSION })))]);
+        h('h1', { text: 'Levantamentos realizados' }),
+        h('p', { class: 'lead', text: 'Os que estão em andamento aparecem primeiro.' }),
+        envio, h('div', { class: 'list', id: 'lista' }, cards))]);
     }).catch(erroTela);
   }
   /* Corrigir: reabre o mesmo levantamento (mesmo id); ao enviar de novo grava na mesma linha da planilha */
@@ -465,11 +513,11 @@
       var e = LV.msgErro(r.erro);
       if (info) info.textContent = r.enviados ? LV.pl(r.enviados, 'enviado', 'enviados') + '.' + (r.falhas ? ' ' + LV.pl(r.falhas, 'com falha', 'com falha') + ': ' + e : '') : (r.erro ? pre + e : 'Nada a enviar.');
       toast(r.enviados ? 'Enviado com sucesso.' : (r.erro ? pre + e : 'Nada a enviar.'), 5000);
-      if ((location.hash || '#/') === '#/') vHomeSoft();
+      if (naInicial() || naLista()) vHomeSoft();
     });
   }
-  LV.onSync(function () { if (!S.cur || location.hash.indexOf('resumo') < 0) { if ((location.hash || '#/') === '#/') { var m = document.getElementById('home-msg'); if (m && /Enviando/.test(m.textContent)) return; vHomeSoft(); } } else vResumoSoft(); });
-  function vHomeSoft() { var m = document.getElementById('home-msg'), t = m ? m.textContent : ''; vHome(); setTimeout(function () { var n = document.getElementById('home-msg'); if (n && t) n.textContent = t; }, 60); }
+  LV.onSync(function () { if (!S.cur || location.hash.indexOf('resumo') < 0) { if (naInicial() || naLista()) { var m = document.getElementById('home-msg'); if (m && /Enviando/.test(m.textContent)) return; vHomeSoft(); } } else vResumoSoft(); });
+  function vHomeSoft() { var m = document.getElementById('home-msg'), t = m ? m.textContent : ''; if (naLista()) vLista(); else vHome(); setTimeout(function () { var n = document.getElementById('home-msg'); if (n && t) n.textContent = t; }, 60); }
   /* atualiza a tela "Enviado" quando o envio anda: recarrega também as fotos (a contagem de fotos enviadas não pode ficar velha) */
   function vResumoSoft() {
     if (!S.cur) return;
@@ -481,30 +529,73 @@
   }
   function atualizaApp() { if (S.swReg && S.swReg.waiting) S.swReg.waiting.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); }
 
-  /* ---------- Novo levantamento ---------- */
+  /* ---------- Iniciar levantamento: município, tipo, unidade (ou "Não estava na relação") ---------- */
+  var TIPOS_ORDEM = ['CIRETRAN', 'SAT', 'Posto de Atendimento', 'Posto de Habilitação', 'Posto da DIC', 'Posto da DRV', 'Posto de Vistoria', 'Posto conveniado', 'Rio Poupa Tempo', 'USV', 'Sede', 'Outro'];
+  function ordemTipo(t) { var i = TIPOS_ORDEM.indexOf(t); return t === 'Outro' ? 999 : (i < 0 ? 500 : i); }
+  function municipiosDe() {
+    var m = {};
+    S.unidades.forEach(function (u) { if (u.municipio) m[u.municipio] = (m[u.municipio] || 0) + 1; });
+    return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).map(function (n) { return { nome: n, qtd: m[n] }; });
+  }
+  function tiposDe(mun) {
+    var m = {};
+    S.unidades.forEach(function (u) { if (u.municipio === mun) m[u.tipo || 'Outro'] = (m[u.tipo || 'Outro'] || 0) + 1; });
+    return Object.keys(m).sort(function (a, b) { return ordemTipo(a) - ordemTipo(b) || a.localeCompare(b, 'pt-BR'); }).map(function (n) { return { nome: n, qtd: m[n] }; });
+  }
+  function hNovoMun(m) { return '/novo/m/' + encodeURIComponent(m); }
+  function hNovoTipo(m, t) { return hNovoMun(m) + '/t/' + encodeURIComponent(t); }
+  function hNaoRel(m, t) { return '/novo/nl' + (m ? '?m=' + encodeURIComponent(m) + (t ? '&t=' + encodeURIComponent(t) : '') : ''); }
+  function btnNaoRel(m, t) { return h('a', { class: 'btn sec', id: 'btn-nl', href: '#' + hNaoRel(m, t) }, ico('plus'), 'Não estava na relação'); }
+  function passoTxt(n) { return 'Passo ' + n + ' de 3'; }
   function vNovo() {
-    var tipos = Array.from(new Set(S.unidades.map(function (u) { return u.tipo; }))).sort();
-    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Buscar por nome ou município', autocomplete: 'off', 'aria-label': 'Buscar unidade' });
-    var filtro = h('select', { id: 'ftipo', 'aria-label': 'Tipo de unidade' }, h('option', { value: '', text: 'Todos os tipos' }), tipos.map(function (t) { return h('option', { value: t, text: t }); }));
-    var lista = h('div', { class: 'list', id: 'ulista' });
-    var LIM = 50;
-    function lista_() {
-      var q = LV.semAcento(busca.value.trim()), ft = filtro.value;
-      var r = S.unidades.filter(function (u) { return (!ft || u.tipo === ft) && (!q || LV.semAcento(u.nome + ' ' + u.municipio).indexOf(q) >= 0); });
+    var muns = municipiosDe();
+    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Buscar município', autocomplete: 'off', 'aria-label': 'Buscar município' });
+    var lista = h('div', { class: 'list', id: 'mlista' });
+    function pinta() {
+      var q = LV.semAcento(busca.value.trim());
+      var r = muns.filter(function (m) { return !q || LV.semAcento(m.nome).indexOf(q) >= 0; });
       lista.innerHTML = '';
-      r.slice(0, LIM).forEach(function (u) {
-        lista.appendChild(h('button', { class: 'uni', type: 'button', 'data-uid': u.id, onclick: function () { cria(u); } },
-          h('b', { text: u.nome }), h('span', { class: 'hint', text: u.tipo + ' · ' + u.municipio })));
+      r.forEach(function (m) {
+        lista.appendChild(h('a', { class: 'uni linha', href: '#' + hNovoMun(m.nome), 'data-mun': m.nome }, h('b', { text: m.nome }), h('span', { class: 'qtd', text: LV.pl(m.qtd, 'unidade', 'unidades') })));
       });
-      if (r.length > LIM) lista.appendChild(h('p', { class: 'hint', text: 'Mostrando ' + LIM + ' de ' + r.length + '. Refine a busca.' }));
-      if (!r.length) lista.appendChild(h('p', { class: 'hint', text: 'Nenhuma unidade encontrada. Se a unidade existe e não está na lista, use Unidade não listada.' }));
+      if (!r.length) lista.appendChild(h('p', { class: 'hint', text: 'Nenhum município encontrado. Se o município não está na relação, use o botão abaixo.' }));
     }
-    busca.addEventListener('input', lista_); filtro.addEventListener('change', lista_);
-    var nl = h('div', { class: 'info-card', id: 'nl', hidden: true },
-      h('h2', { text: 'Unidade não listada' }),
+    busca.addEventListener('input', pinta);
+    render([topbar({ titulo: 'Iniciar levantamento', sub: passoTxt(1), voltar: '/' }), h('main', { class: 'wrap' },
+      h('h1', { text: 'Em qual município fica a unidade?' }), h('p', { class: 'lead', text: 'Escolha o município. Se não achar, busque pelo nome.' }),
+      busca, lista, btnNaoRel('', ''))]);
+    pinta();
+  }
+  function vNovoTipo(mun) {
+    var tipos = tiposDe(mun);
+    if (!tipos.length) return go('/novo');
+    render([topbar({ titulo: mun, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
+      h('h1', { text: 'Que tipo de unidade?' }), h('p', { class: 'lead', text: 'Só aparecem os tipos que existem em ' + mun + '.' }),
+      h('div', { class: 'list', id: 'tlista' }, tipos.map(function (t) {
+        return h('a', { class: 'btn sec grande tipo-btn', href: '#' + hNovoTipo(mun, t.nome), 'data-tipo': t.nome }, h('span', { class: 'tx', text: t.nome }), h('span', { class: 'qtd', text: String(t.qtd) }));
+      })),
+      btnNaoRel(mun, ''))]);
+  }
+  function vNovoUnidade(mun, tipo) {
+    var us = S.unidades.filter(function (u) { return u.municipio === mun && (u.tipo || 'Outro') === tipo; });
+    if (!us.length) return go(hNovoMun(mun));
+    render([topbar({ titulo: tipo, sub: mun + ' · ' + passoTxt(3), voltar: hNovoMun(mun) }), h('main', { class: 'wrap' },
+      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar.' }),
+      h('div', { class: 'list', id: 'ulista' }, us.map(function (u) {
+        return h('button', { class: 'uni', type: 'button', 'data-uid': u.id, onclick: function () { cria(u); } },
+          h('b', { text: u.nome }), h('span', { class: 'hint', text: u.endereco || 'Sem endereço no cadastro' }));
+      })),
+      btnNaoRel(mun, tipo))]);
+  }
+  /* tipo da lista de passos -> tipo da lista do formulário (spec); vazio quando não há equivalente claro */
+  function tipoDoForm(t) { return t ? (LV.mapTipo(t, '', S.model.tipos) || (S.model.tipos.indexOf(t) >= 0 ? t : '')) : ''; }
+  function vNaoRelacao(mun, tipo) {
+    var voltar = mun ? (tipo ? hNovoTipo(mun, tipo) : hNovoMun(mun)) : '/novo';
+    var nl = h('div', { class: 'info-card', id: 'nl' },
+      h('h2', { text: 'Não estava na relação' }),
       h('label', { class: 'lbl', for: 'nl-nome', text: 'Nome da unidade' }), h('input', { id: 'nl-nome', type: 'text' }),
       h('label', { class: 'lbl', for: 'nl-tipo', text: 'Tipo' }), h('select', { id: 'nl-tipo' }, h('option', { value: '', text: 'Selecione' }), S.model.tipos.map(function (o) { return h('option', { value: o, text: o }); })),
-      h('label', { class: 'lbl', for: 'nl-mun', text: 'Município' }), h('input', { id: 'nl-mun', type: 'text' }),
+      h('label', { class: 'lbl', for: 'nl-mun', text: 'Município' }), h('input', { id: 'nl-mun', type: 'text', value: mun || '' }),
       h('label', { class: 'lbl', for: 'nl-end', text: 'Endereço' }), h('input', { id: 'nl-end', type: 'text' }),
       h('p', { class: 'errmsg', id: 'nl-msg', role: 'alert' }),
       h('button', { class: 'btn', id: 'nl-ok', text: 'Criar levantamento', onclick: function () {
@@ -512,11 +603,9 @@
         if (!v('nl-nome') || !v('nl-tipo') || !v('nl-mun')) { document.getElementById('nl-msg').textContent = 'Informe nome, tipo e município.'; return; }
         cria({ id: 'NL-' + LV.uuid().slice(0, 6).toUpperCase(), tipo: v('nl-tipo'), municipio: v('nl-mun'), nome: v('nl-nome'), endereco: v('nl-end'), horario: '', zona: '', conf: '', listada: false, servicos_site: [], postos: [] });
       } }));
-    render([topbar({ titulo: 'Nova visita', voltar: '/' }), h('main', { class: 'wrap' },
-      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Busque pelo nome ou pelo município e toque na unidade.' }),
-      busca, h('div', { style: 'height:10px' }), filtro, lista,
-      h('button', { class: 'btn sec', id: 'btn-nl', type: 'button', text: 'Unidade não listada', onclick: function () { nl.hidden = !nl.hidden; } }), nl)]);
-    lista_();
+    render([topbar({ titulo: 'Não estava na relação', sub: mun ? mun + (tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
+      h('p', { class: 'lead', text: 'Informe os dados da unidade para criar o levantamento.' }), nl)]);
+    var st = document.getElementById('nl-tipo'), pre = tipoDoForm(tipo); if (pre) st.value = pre;
   }
   function cria(u) {
     var M = S.model, d = {};
@@ -1050,8 +1139,13 @@
   function botaoZerar(cont) {
     if (cont.querySelectorAll('input[data-key][inputmode="numeric"]').length < 2) return null;
     var b = h('button', { type: 'button', class: 'btn sec zerar', id: 'btn-zerar', onclick: function () {
-      contadoresVazios(cont).forEach(function (i) { i.value = '0'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+      var zerados = contadoresVazios(cont);
+      zerados.forEach(function (i) { i.value = '0'; i.dispatchEvent(new Event('input', { bubbles: true })); });
       atualizaZerar();
+      toastDesfazer(LV.pl(zerados.length, 'campo marcado', 'campos marcados') + ' com 0.', function () {
+        zerados.forEach(function (i) { if (i.isConnected && i.value === '0') { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } });
+        atualizaZerar();
+      });
     } }, 'Não há os demais (marcar 0)');
     b.hidden = !contadoresVazios(cont).length;
     return b;
@@ -1356,7 +1450,7 @@
             if (!r.obrig || r.cgis || r.soma_de || (areaId && !LV.naArea(r, areaId, l))) return;
             var ent = r.cells.filter(function (d) { return !d.calc && LV.visivel(d, S); });
             var vz = ent.filter(function (d) { return vazio(S[d.key]); });
-            if (ent.length && (r.todas ? vz.length : vz.length === ent.length)) poe(vz[0], areaId, pref + r.label + ' (resposta obrigatória; se não houver, digite 0)', { falta: true });
+            if (ent.length && (r.todas ? vz.length : vz.length === ent.length)) poe(vz[0], areaId, pref + r.label + (vz[0].kind === 'sel' ? ' (resposta obrigatória; responda Sim ou Não)' : ' (resposta obrigatória; se não houver, digite 0)'), { falta: true });
           });
         });
       });
@@ -1662,7 +1756,8 @@
       window.addEventListener('hashchange', route);
       try { route(); LV.iniciaFila(); LV.reconfereCodigo(true); listasSilencioso(); } catch (e) { erroTela(e); }
       document.documentElement.setAttribute('data-pronto', '1');
-    }).catch(function (e) { erroTela(e); });
+      if (window.LVSplashPronto) window.LVSplashPronto();
+    }).catch(function (e) { erroTela(e); if (window.LVSplashPronto) window.LVSplashPronto(); });
   }
   window.addEventListener('error', function (ev) { if (!document.documentElement.getAttribute('data-pronto') && $app && /Carregando/.test($app.textContent || '')) erroTela(ev && ev.error || ev && ev.message); });
   document.addEventListener('DOMContentLoaded', boot);

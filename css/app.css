@@ -405,3 +405,29 @@ button,.btn,a,select,summary,label,.opt,.step-btn,.gr,input,textarea{touch-actio
 .mais-bloco{display:block}
 .zerar{margin-top:14px}
 .hint.sem-resp{margin:.35rem 0 0}
+
+/* ---------- versão 4.2: abertura, menu inicial e escolha da unidade em passos ---------- */
+.splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#fff;padding:24px;transition:opacity .2s ease}
+.splash.some{opacity:0;pointer-events:none}
+.splash-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;max-width:100%;animation:splash-entra .6s ease-out both}
+.splash-in img{width:min(240px,70vw);height:auto;margin-bottom:18px}
+.splash-in b{color:var(--navy);font-size:1.3rem;line-height:1.25}
+.splash-in span{color:var(--mut);font-weight:650;letter-spacing:.08em;font-size:.95rem}
+@keyframes splash-entra{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.splash,.splash-in{animation:none;transition:none}}
+.menu-home{display:grid;gap:12px;margin:14px 0 16px}
+.menu-btn{min-height:84px;margin:0;padding:12px 12px;font-size:1.08rem;gap:10px;border-radius:var(--r)}
+.menu-btn .ico{width:26px;height:26px}
+.andamento{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 14px;background:var(--am-bg);border:1px solid var(--am-line);border-radius:var(--r-sm);color:var(--am);font-weight:650;text-decoration:none;min-height:52px}
+.andamento .tx{flex:1;min-width:0;line-height:1.3}
+.uni.linha{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none}
+.uni.linha b{display:block;min-width:0;overflow-wrap:anywhere}
+.uni .qtd,.tipo-btn .qtd{flex:none;color:var(--mut);font-size:.875rem;font-weight:650;white-space:nowrap}
+.tipo-btn{justify-content:space-between;text-align:left;margin:0}
+.tipo-btn .tx{min-width:0;overflow-wrap:anywhere}
+.tipo-btn .qtd{min-width:32px;text-align:center;padding:3px 10px;border-radius:99px;background:var(--navy-tint);color:var(--navy);font-size:.95rem}
+#busca{margin-bottom:12px}
+#btn-nl{margin-top:18px}
+.toast-desfaz{pointer-events:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.toast-desfaz .tx{flex:1;min-width:0}
+.toast-desfaz .desfazer{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:2px solid #fff;border-radius:var(--r-sm);background:transparent;color:#fff;font:inherit;font-weight:750;cursor:pointer}
