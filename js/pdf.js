@@ -109,6 +109,10 @@
       y += 3;
     }
 
+    function fotoLegenda(codigo) {
+      var base = String(codigo).split('-')[0], d = model.fields['c' + base.replace('.', '_')], n = String(codigo).split('-')[1];
+      return 'Foto ' + codigo + ' - ' + (d ? d.label : 'Foto') + (n ? ' ' + n : '');
+    }
     function resp(d, v) {
       if (d.cgis) return { txt: LV.CGIS_TXT, it: true };
       if (d.kind === 'fotos') return LV.pl(v === undefined || v === null || v === '' ? 0 : v, 'foto', 'fotos');
@@ -133,10 +137,99 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(80, 92, 104);
     doc.text(t('Visita em ' + (D.c1_18 || '') + ' · ' + (D.c1_31 ? 'dupla: ' + D.c1_31 : 'sem dupla') + ' · versão ' + LV.APP_VERSION), M, y); y += 8;
     var u = lev.unidade, g = lev.geo || null;
-    var marcadas = LV.areasMarcadas(lev, model);
+    var marcadas = LV.areasMarcadas(lev, model), AR = lev.areas || {};
     var locTxt = g && typeof g.lat === 'number' && typeof g.lon === 'number'
       ? 'Registrada em ' + LV.isoParaBr(g.em) + ' (precisão de ' + g.precisao_m + ' m). Mapa: https://www.google.com/maps?q=' + g.lat + ',' + g.lon
       : 'Não registrada';
+
+    /* ---------- página 1: capa de síntese (sem cor de semáforo: quem atribui cor é a CGIS) ---------- */
+    function nn(v) { return /^\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? +String(v).trim() : null; }
+    function somaAreas(chaves) {
+      var tot = 0, algum = false;
+      marcadas.forEach(function (id) { var S = (AR[id] || {}).dados || {}; chaves.forEach(function (k) { var x = nn(S[k]); if (x !== null) { tot += x; algum = true; } }); });
+      return algum ? tot : null;
+    }
+    function txtN(v) { return v === null ? 'sem dados' : String(v); }
+    var pres = somaAreas(['c4_01_c2', 'c4_02_c2', 'c4_03_c2']), atend = somaAreas(['c4_01_c3', 'c4_02_c3', 'c4_03_c3']);
+    var guiT = somaAreas(['c3_01_c1']), guiUso = somaAreas(['c6_06']);
+    var filaDentro = somaAreas(['c6_02']), filaFora = nn(D.c6_03);
+    var defeitos = 0, algumDef = false;
+    Object.keys(model.fields).forEach(function (k) { var d = model.fields[k]; if (d.calc === 'dif' && LV.visivel(d, D)) { var x = nn(D[d.difMenos]); if (x !== null) { defeitos += x; algumDef = true; } } });
+    marcadas.forEach(function (id) {
+      var S = (AR[id] || {}).dados || {};
+      Object.keys(model.afields).forEach(function (k) { var d = model.afields[k]; if (d.calc === 'dif' && LV.naArea(d, id, lev)) { var x = nn(S[d.difMenos]); if (x !== null) { defeitos += x; algumDef = true; } } });
+    });
+    var esperas = marcadas.map(function (id) { var v = ((AR[id] || {}).dados || {}).c11_04; return v ? LV.areaCurto(model, id) + ': ' + v : ''; }).filter(Boolean);
+    function sec(titulo) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.text(t(titulo), M, y + 3);
+      doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.line(M, y + 5, PW - M, y + 5); y += 8.5;
+    }
+    sec('Identificação');
+    var idl = [['Unidade', (u.nome || '') + (u.id ? ' (' + u.id + ')' : '')], ['Tipo e município', [lev.tipo_unidade || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
+      ['Data e horário', (D.c1_18 || '') + ' · ' + (D.c1_19 || '') + (D.c1_19 || D.c1_20 ? ' a ' : '') + (D.c1_20 || '')], ['Levantado por', (lev.levantado_por || '') + (lev.perfil ? ' (' + lev.perfil + ')' : '')],
+      ['Dupla', D.c1_31 || 'Sem dupla'], ['Diretorias avaliadas', marcadas.map(function (id) { return LV.areaNome(model, id); }).join('; ') || 'Nenhuma (unidade sem funcionamento ou sem diretorias)']];
+    idl.forEach(function (r) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(80, 92, 104); doc.text(t(r[0]), M, y + 3);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, TXT);
+      var ls = doc.splitTextToSize(t(r[1]), CW - 40).slice(0, 2); ls.forEach(function (l, j) { doc.text(l, M + 38, y + 3 + j * 4); }); y += 4.6 + (ls.length - 1) * 4;
+    });
+    y += 3;
+    sec('Números-chave');
+    var bw = (CW - 8) / 3, bh = 22, caixas = [
+      ['Servidores presentes x atendendo', txtN(pres) + ' x ' + txtN(atend), 'efetivos, cedidos e comissionados'],
+      ['Guichês existentes x em uso', txtN(guiT) + ' x ' + txtN(guiUso), 'total de guichês x atendendo agora'],
+      ['Pessoas na fila', filaDentro === null && filaFora === null ? 'sem dados' : String((filaDentro || 0) + (filaFora || 0)), (filaDentro === null ? 'dentro: sem dados' : 'dentro: ' + filaDentro) + (filaFora === null ? '' : '; fora: ' + filaFora)],
+      ['Espera', esperas.length ? '' : 'sem dados', esperas.length ? '' : 'informada pela chefia'],
+      ['Itens com defeito', algumDef ? String(defeitos) : 'sem dados', 'soma dos itens contados']];
+    caixas.forEach(function (c, i) {
+      var bx = M + (i % 3) * (bw + 4), by = y + Math.floor(i / 3) * (bh + 4);
+      doc.setFillColor(CINZA[0], CINZA[1], CINZA[2]); doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.setLineWidth(0.2); doc.roundedRect(bx, by, bw, bh, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(80, 92, 104); doc.text(doc.splitTextToSize(t(c[0]), bw - 4).slice(0, 2), bx + 2.5, by + 4.5);
+      if (c[1]) { doc.setFontSize(15); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.text(t(c[1]), bx + 2.5, by + 13.5); }
+      if (c[2]) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(100, 112, 124); doc.text(doc.splitTextToSize(t(c[2]), bw - 4).slice(0, 2), bx + 2.5, by + 18.2); }
+      if (i === 3 && esperas.length) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT);
+        doc.splitTextToSize(t(esperas.join('; ')), bw - 4).slice(0, 4).forEach(function (l, j) { doc.text(l, bx + 2.5, by + 9 + j * 3.2); });
+      }
+    });
+    y += 2 * bh + 4 + 5;
+    sec('Principais problemas e providências');
+    var prob = [];
+    ['c10_06a', 'c10_06b', 'c10_06c'].forEach(function (k) { if (D[k]) prob.push('Providência urgente: ' + D[k]); });
+    ['c8_01', 'c8_02', 'c8_03'].forEach(function (k) {
+      marcadas.forEach(function (id) { var S = (AR[id] || {}).dados || {}; if (S[k]) prob.push('Problema (' + LV.areaCurto(model, id) + '): ' + S[k]); });
+    });
+    if (!prob.length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(100, 112, 124); doc.text('Nenhum problema ou providência registrado.', M, y + 3); y += 7; }
+    prob.slice(0, 3).forEach(function (txt, i) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc, TXT);
+      var ls = doc.splitTextToSize(t((i + 1) + '. ' + txt), CW - 2).slice(0, 3); ls.forEach(function (l, j) { doc.text(l, M + 1, y + 3 + j * 4); }); y += ls.length * 4 + 1.5;
+    });
+    y += 3;
+    var capaFotos = (fotos || []).filter(function (f) { return f.thumb; }).slice(0, 3);
+    sec('Fotos');
+    if (capaFotos.length) {
+      var fw = (CW - 8) / 3, fh = 44;
+      capaFotos.forEach(function (f, i) {
+        var x = M + i * (fw + 4), asp = f.w && f.h ? f.w / f.h : fw / fh, iw2 = fw, ih = fh;
+        if (asp > fw / fh) ih = fw / asp; else iw2 = fh * asp;
+        try { doc.addImage(f.thumb, 'JPEG', x + (fw - iw2) / 2, y + (fh - ih) / 2, iw2, ih, undefined, 'FAST'); } catch (e) {}
+        doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, fw, fh);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT); doc.text(doc.splitTextToSize(t(fotoLegenda(f.codigo)), fw).slice(0, 1), x, y + fh + 3.5);
+      });
+      y += fh + 8;
+    } else {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(100, 112, 124);
+      doc.text(t(fotos && fotos.length ? LV.pl(fotos.length, 'foto registrada', 'fotos registradas') + ' (miniaturas não incluídas).' : 'Nenhuma foto registrada.'), M, y + 3); y += 7;
+    }
+    quebras.push(Math.round(y));
+
+    /* ---------- anexo: as tabelas do levantamento ---------- */
+    doc.addPage(); y = 20;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]);
+    doc.text(t('DETRAN-RJ · Coordenadoria-Geral de Integração de Serviços'), M, 13);
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(100, 112, 124); doc.text(t('Unidade: ' + (lev.unidade.nome || '')), PW - M, 13, { align: 'right' });
+    doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.line(M, 15, PW - M, 15);
+    barra('Anexo: dados do levantamento');
     tabela([34, CW - 34], ['Dado', 'Informação'], [
       ['Unidade', (u.nome || '') + (u.id ? ' (' + u.id + ')' : '')],
       ['Tipo e município', [lev.tipo_unidade || u.tipo || '', D.c1_06 || u.municipio || ''].filter(Boolean).join(' - ')],
@@ -195,9 +288,9 @@
       if (!fotos.length) para('Nenhuma foto registrada.', 8.5, false, [100, 112, 124]);
       else if (!opts.fotos) para(LV.pl(fotos.length, 'foto registrada', 'fotos registradas') + ': ' + fotos.map(function (f) { return f.codigo; }).join(', ') + '.', 8.5);
       else {
-        var tw = 40, th = 30, gap = 4, per = Math.floor((CW + gap) / (tw + gap)), idx = 0;
+        var gap = 2, tw = (CW - gap) / 2, th = 68, per = 2, idx = 0;
         while (idx < fotos.length) {
-          precisa(th + 12);
+          precisa(th + 14);
           for (var c = 0; c < per && idx < fotos.length; c++, idx++) {
             var f = fotos[idx], x = M + c * (tw + gap);
             /* a foto mantem a proporcao dentro da caixa (foto em pe nao sai achatada) */
@@ -206,13 +299,13 @@
             var ix = x + (tw - iw2) / 2, iy = y + (th - ih) / 2;
             try { doc.addImage(f.thumb, 'JPEG', ix, iy, iw2, ih, undefined, 'FAST'); } catch (e) {}
             doc.setDrawColor(LINHA[0], LINHA[1], LINHA[2]); doc.rect(x, y, tw, th);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor.apply(doc, TXT);
-            doc.text(t('Foto ' + f.codigo), x, y + th + 3);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc, TXT);
+            doc.text(doc.splitTextToSize(t(fotoLegenda(f.codigo)), tw).slice(0, 1), x, y + th + 3.5);
             var fi = LV.fotoInfo(f, D.c1_18 || '');
-            if (fi.sem) doc.text('(sem data)', x, y + th + 6.2);
-            else if (fi.fora) doc.text(t('(foto de ' + fi.dia + ')'), x, y + th + 6.2);
+            if (fi.sem) doc.text('(sem data)', x, y + th + 7);
+            else if (fi.fora) doc.text(t('(foto de ' + fi.dia + ')'), x, y + th + 7);
           }
-          y += th + 9;
+          y += th + 11;
         }
       }
     }
@@ -242,7 +335,7 @@
 
   LV.prepararMiniaturas = function (fotos) {
     return Promise.all(fotos.map(function (f) {
-      return LV.comprimir(f.blob, 320, 0.6).then(function (r) { return blobDataUrl(r.blob).then(function (u) { return { codigo: f.codigo, thumb: u, w: f.w || r.w, h: f.h || r.h }; }); });
+      return LV.comprimir(f.blob, 720, 0.62).then(function (r) { return blobDataUrl(r.blob).then(function (u) { return { codigo: f.codigo, thumb: u, w: f.w || r.w, h: f.h || r.h }; }); });
     }));
   };
 

@@ -298,6 +298,9 @@
       var url = def.backend_url ? null : h('input', { id: 'in-url', type: 'url', placeholder: 'https://script.google.com/macros/s/.../exec', autocapitalize: 'off' });
       var msg = h('p', { class: 'errmsg', id: 'ident-msg', role: 'alert' });
       var btn = h('button', { class: 'btn', id: 'btn-entrar', text: 'Entrar' });
+      var ind = h('div', { class: 'ind-prog', id: 'ident-prog', role: 'status', hidden: true }, h('span', { class: 'ind-barra', 'aria-hidden': 'true' }, h('i')), h('span', { class: 'tx', id: 'ident-prog-tx', text: 'Verificando o código de acesso...' }));
+      var lentoTm = null;
+      function fimVerif() { clearTimeout(lentoTm); ind.hidden = true; btn.disabled = false; btn.classList.remove('carregando'); }
       LV.getConfig().then(function (c) { if (!cod.value) cod.value = LV.fmtCodigo(c.token || ''); if (url && !url.value) url.value = c.url || ''; });
       function entrar() {
         if (!nome.value.trim()) { msg.textContent = 'Informe seu nome completo.'; return; }
@@ -306,8 +309,11 @@
         var perf = { nome: nome.value.trim(), idf: idf.value.trim(), perfil: perfil.value };
         var cfg = { url: url ? url.value.trim() : '', token: LV.fmtCodigo(cod.value) };
         var teste = { url: cfg.url || def.backend_url || '', token: cfg.token };
-        msg.textContent = 'Verificando...'; btn.disabled = true; btn.classList.add('carregando');
+        msg.textContent = ''; btn.disabled = true; btn.classList.add('carregando');
+        ind.hidden = false; document.getElementById('ident-prog-tx').textContent = 'Verificando o código de acesso...';
+        lentoTm = setTimeout(function () { document.getElementById('ident-prog-tx').textContent = 'A conexão está lenta. Aguarde ou tente de novo.'; }, 5000);
         var fim = function (estado, aviso) {
+          clearTimeout(lentoTm);
           cfg.estado_codigo = estado;
           return LV.db.setMeta('perfil', perf).then(function () { return LV.db.setMeta('config', cfg); }).then(function () {
             S.perfil = perf; if (aviso) toast(aviso, 5000); listasSilencioso(); go('/');
@@ -316,7 +322,7 @@
         if (!navigator.onLine) return fim('pendente');
         if (!teste.url) return fim('pendente', 'Endereço do servidor não informado: o envio ficará pendente.');
         LV.ping(teste).then(function (j) {
-          if (j.token_valido === false) { msg.textContent = MSG_RECUSADO; btn.disabled = false; btn.classList.remove('carregando'); return; }
+          if (j.token_valido === false) { fimVerif(); msg.textContent = MSG_RECUSADO; return; }
           if (j.token_limpo) cfg.token = LV.fmtCodigo(j.token_limpo);
           return fim(j.token_valido === true ? 'ok' : 'pendente');
         }, function () { return fim('pendente'); });
@@ -331,7 +337,7 @@
         h('label', { class: 'lbl', for: 'in-perfil', text: 'Perfil' }), perfil,
         h('label', { class: 'lbl', for: 'in-codigo', text: 'Código de acesso (fornecido pela CGIS)' }), cod, cod._aviso,
         url ? [h('label', { class: 'lbl', for: 'in-url', text: 'Endereço do servidor' }), url] : null,
-        msg, btn)]);
+        msg, ind, btn)]);
     });
   }
 
@@ -698,7 +704,7 @@
     if (d.kind === 'multi') return opcoesEl(d, val, true);
     if (d.kind === 'num') return numEl(d, val);
     if (d.kind === 'mesano') return mesanoEl(d, val);
-    if (d.kind === 'long') { el = h('textarea', a); el.value = val; el.rows = 3; return el; }
+    if (d.kind === 'long') { el = h('textarea', a); el.value = val; el.rows = 2; return el; }
     if (d.kind === 'date') { el = h('input', Object.assign({ type: 'date' }, a)); el.value = LV.brToIso(val); return el; }
     if (d.kind === 'time') { el = h('input', Object.assign({ type: 'time' }, a)); el.value = val; return el; }
     el = h('input', Object.assign({ type: 'text', autocomplete: 'off' }, a)); el.value = val; return el;
@@ -708,54 +714,31 @@
     var v = store && store[d.key];
     return v === undefined || v === '' ? 'sem resposta' : v;
   }
+  /* sinalização: toda pergunta é obrigatória, salvo as marcadas "(opcional)". Vale a mesma regra da validação (obrig no spec, mais os campos fixos da chegada) */
+  var FIXAS = ['c1_02', 'c1_18', 'c1_19', 'c1_20', 'c1_23'];
+  function opcionalD(d) { return !d.obrig && !d.cgis && !d.calc && !d.auto && FIXAS.indexOf(d.key) < 0 && d.kind !== 'foto'; }
+  function tagOpc() { return h('span', { class: 'opc-tag', text: '(opcional)' }); }
   /* uma pergunta completa: título, dica sempre visível, campo (a régua Bom/Regular/Ruim fica uma vez no alto da tela) */
   function pergunta(d, store, areaId) {
     var val = store[d.key], q = h('div', { class: 'q', 'data-fk': d.key });
     var campo = inputFor(d, val), rot = campo.tagName === 'DIV' && !campo.classList.contains('stepper') && !campo.classList.contains('mesano');
     var unico = d.code === '1.30';
-    var lab = h(rot ? 'div' : 'label', { class: 'q-label' + (unico ? ' sr' : ''), for: rot || campo.classList.contains('stepper') || campo.classList.contains('mesano') ? null : campo.id }, d.label, d.obrig && !unico ? h('span', { class: 'obrig', text: 'obrigatória' }) : null);
+    var lab = h(rot ? 'div' : 'label', { class: 'q-label' + (unico ? ' sr' : ''), for: rot || campo.classList.contains('stepper') || campo.classList.contains('mesano') ? null : campo.id }, d.label, opcionalD(d) && !unico ? tagOpc() : null);
     if (campo.classList.contains('stepper')) lab.setAttribute('for', 'f-' + d.key);
     var dica = d.hint;
     if (d.code === '1.10' && S.cur && S.cur.unidade) dica = 'Cadastro: ' + (S.cur.unidade.endereco || 'sem endereço') + '. Se a unidade ficou noutro lugar, responda Não.';
     add(q, [lab, dica ? h('div', { class: 'q-hint', text: LV.clean(dica) }) : null]);
     if (d.kind === 'time' && !d.sem_agora) q.appendChild(h('div', { class: 'timebox' }, campo, h('button', { type: 'button', class: 'now', 'data-now': d.key, text: 'Agora' })));
-    else if (d.igual_anterior && areaId) q.appendChild(igualAnterior(d, campo, store, areaId));
     else q.appendChild(campo);
     if (d.foto_em) q.appendChild(atalhoFoto(d, store));
     if (d.when) { q.setAttribute('data-when', d.key); if (!LV.visivel(d, store)) q.hidden = true; }
     return q;
   }
-  /* empresa dos prestadores: quando uma etapa anterior já respondeu, "Mesma empresa da etapa anterior" vem marcada */
-  function empresaAnterior(areaId) {
-    var l = S.cur, ordem = LV.areasMarcadas(l, S.model), i = ordem.indexOf(areaId);
-    for (var k = i - 1; k >= 0; k--) {
-      var A = l.areas && l.areas[ordem[k]], v = A && A.dados && A.dados.c4_09;
-      if (v) return { id: ordem[k], valor: v, outra: A.dados.c4_31 || '' };
-    }
-    return null;
-  }
-  function igualAnterior(d, campo, store, areaId) {
-    var ant = empresaAnterior(areaId), A = S.cur.areas && S.cur.areas[areaId];
-    if (!ant) return campo;
-    if (A && A.igual_emp === undefined && store[d.key] === undefined && LV.visivel(d, store)) { A.igual_emp = true; store[d.key] = ant.valor; if (ant.outra) store.c4_31 = ant.outra; campo = inputFor(d, ant.valor); }
-    var on = !!(A && A.igual_emp);
-    var cb = h('input', { type: 'checkbox', id: 'igual-emp', checked: on });
-    var lab = h('label', { class: 'opt mult igual' + (on ? ' on' : ''), 'data-val': 'igual' }, cb, h('span', { class: 'box', html: svgChk() }),
-      h('span', { class: 'tx' }, 'Mesma empresa da etapa anterior', h('span', { class: 'desc', text: LV.areaCurto(S.model, ant.id) + ': ' + String(ant.valor).split('; ').join(', ') })));
-    campo.hidden = on;
-    cb.addEventListener('change', function () {
-      var A2 = LV.areaDados(S.cur, areaId, true) && S.cur.areas[areaId]; A2.igual_emp = cb.checked;
-      lab.classList.toggle('on', cb.checked);
-      if (cb.checked) { A2.dados.c4_09 = ant.valor; if (ant.outra) A2.dados.c4_31 = ant.outra; }
-      LV.deriva(S.cur, S.fotos, S.model); mark();
-      var y = window.scrollY; vEtapa(S.vista.id, S.vista.n); window.scrollTo(0, y);
-    });
-    return h('div', { class: 'igual-wrap' }, lab, campo);
-  }
   /* uma linha de contagem (grade): equipamentos, pessoas, serviços, pedidos */
   function linhaGrade(r, store, it) {
-    var box = h('div', { class: 'gr', 'data-row': r.code });
-    add(box, [h('div', { class: 'gr-ttl' }, r.label, r.obrig && !it.sel ? h('span', { class: 'obrig', text: 'obrigatória' }) : null), r.hint ? h('div', { class: 'gr-hint', text: LV.clean(r.hint) }) : null]);
+    var box = h('div', { class: 'gr', 'data-row': r.code }), dc = r.cells.filter(function (d) { return d.calc === 'dif'; })[0];
+    if (dc) box.setAttribute('data-dif', dc.key);
+    add(box, [h('div', { class: 'gr-ttl' }, r.label, !r.obrig && !r.soma_de && !r.cgis && !it.sel ? tagOpc() : null), r.hint ? h('div', { class: 'gr-hint', text: LV.clean(r.hint) }) : null]);
     var ent = r.cells.filter(function (d) { return !d.calc; }), calc = r.cells.filter(function (d) { return d.calc; });
     var cel = h('div', { class: 'gcells' + (ent.length === 1 ? ' um' : '') });
     ent.forEach(function (d) {
@@ -770,6 +753,7 @@
     if (calc.length) box.appendChild(h('div', { class: 'gtotal' }, calc.map(function (d) {
       return h('span', null, (d.colLabel || 'Total') + ': ', h('b', { class: 'num', 'data-calc': d.key, id: 'f-' + d.key, text: txtCalc(d, store) }));
     })));
+    if (dc) pintaDefeitoLinha(box, store, dc);
     return box;
   }
 
@@ -816,6 +800,21 @@
     LV.areasMarcadas(l, model).forEach(function (id) { ver((l.areas && l.areas[id] && l.areas[id].dados) || {}, model.afields, id + ':', id); });
     return out;
   };
+  /* Total e Com defeito: "com defeito" maior que o total (ou sem total) mostra o erro na hora, na própria linha */
+  function pintaDefeitoLinha(box, store, dc) {
+    var msg = LV.erroDefeito(store, dc), cel = box.querySelector('[data-fk="' + dc.difMenos + '"]'), ant = box.querySelector('.dif-err');
+    if (!cel) return;
+    var stp = cel.querySelector('.stepper');
+    if (!msg) { if (ant) ant.remove(); if (stp) stp.classList.remove('err'); return; }
+    if (stp) stp.classList.add('err');
+    if (ant) { if (ant.textContent !== msg) ant.textContent = msg; return; }
+    box.appendChild(h('div', { class: 'errmsg dif-err', role: 'alert', text: msg }));
+  }
+  function pintaDefeito(cont, store, defDe) {
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-dif]'), function (box) {
+      var dc = defDe(box.getAttribute('data-dif')); if (dc) pintaDefeitoLinha(box, store, dc);
+    });
+  }
   function pintaRelacoes(cont) {
     Array.prototype.forEach.call(cont.querySelectorAll('.avis-auto'), function (x) { x.remove(); });
     if (!S.vista || !S.vista.areaId) return;
@@ -877,7 +876,7 @@
       if (onchange) onchange(key, v);
       LV.deriva(S.cur, S.fotos, S.model);
       sincroniza(cont, getStore(false) || {}, defDe);
-      pintaRelacoes(cont); pintaConf500(cont);
+      pintaDefeito(cont, getStore(false) || {}, defDe); pintaRelacoes(cont); pintaConf500(cont);
       atualizaTopo(); mark();
     }
     cont.addEventListener('input', function (e) { if (e.target.matches('input,textarea') && e.target.type !== 'checkbox' && e.target.type !== 'radio') aplica(e.target); });
@@ -933,6 +932,12 @@
   /* desmarcar uma diretoria pede confirmação e apaga os dados dela */
   /* desmarcar uma diretoria pede confirmação (folha própria) e apaga os dados dela */
   function guardaAreas(key, v) {
+    if (key === 'c1_14') {
+      /* unidade sem funcionamento não tem diretorias: o que já foi preenchido nelas seria perdido */
+      var L = S.cur, tem = L.areas && Object.keys(L.areas).some(function (id) { return Object.keys(L.areas[id].dados || {}).length; });
+      if (v !== 'Sem funcionamento' || !tem) return true;
+      return LV.confirma({ titulo: 'Apagar os dados das diretorias?', texto: 'Unidade sem funcionamento não tem diretorias. Os dados já preenchidos nelas serão apagados. Deseja continuar?', ok: 'Apagar', perigo: true }).then(function (ok) { if (ok) L.areas = {}; return ok; });
+    }
     if (key !== 'c1_30') return true;
     var M = S.model, l = S.cur, antes = LV.areasMarcadas(l, M);
     var marc = v.split('; ').filter(Boolean);
@@ -959,6 +964,36 @@
     return h('details', { class: 'disc', id: 'cadastro' }, h('summary', { text: 'Ver o cadastro da unidade' }), h('div', { class: 'corpo' }, lista(pares)));
   }
   function temDadosLinha(r, store) { return r.cells.some(function (c) { var v = store[c.key]; return v !== undefined && v !== ''; }); }
+  /* "Copiar da área anterior": copia as respostas da diretoria concluída logo antes (empresas prestadoras, equipamentos de apoio) */
+  function areaAnterior(areaId) {
+    var ord = LV.areasMarcadas(S.cur, S.model), i = ord.indexOf(areaId);
+    for (var k = i - 1; k >= 0; k--) if (LV.areaConcluida(S.cur, ord[k])) return ord[k];
+    return null;
+  }
+  function chavesCopia(it) {
+    var ks = [];
+    if (it.type === 'fields') it.rows.forEach(function (d) { if (!d.cgis && !d.calc && d.kind !== 'foto' && d.kind !== 'fotos') ks.push(d.key); });
+    else it.rows.forEach(function (r) { r.cells.forEach(function (d) { if (!d.calc) ks.push(d.key); }); });
+    return ks;
+  }
+  function botaoCopiar(it, areaId) {
+    var ant = areaAnterior(areaId); if (!ant) return null;
+    var src = (S.cur.areas[ant] && S.cur.areas[ant].dados) || {};
+    var ks = chavesCopia(it).filter(function (k) { var d = S.model.afields[k]; return d && LV.naArea(d, areaId, S.cur) && LV.naArea(d, ant, S.cur) && preenchido(src[k]); });
+    if (!ks.length) return null;
+    var nome = LV.areaCurto(S.model, ant);
+    return h('div', { class: 'copiar-box' },
+      h('button', { type: 'button', class: 'btn sec', id: 'btn-copiar-' + it.rows[0].code.replace('.', '_'), 'data-copiar': ant, onclick: function () {
+        LV.confirma({ titulo: 'Copiar da área anterior?', texto: 'As respostas desta parte serão trocadas pelas de ' + nome + '. Depois você pode alterar o que for diferente.', ok: 'Copiar' }).then(function (ok) {
+          if (!ok) return;
+          var dst = LV.areaDados(S.cur, areaId, true);
+          ks.forEach(function (k) { dst[k] = src[k]; });
+          LV.deriva(S.cur, S.fotos, S.model);
+          save().then(function () { var y = window.scrollY; vEtapa(S.vista.id, S.vista.n); window.scrollTo(0, y); toast('Respostas copiadas de ' + nome + '. Confira e altere o que for diferente.', 4500); });
+        });
+      } }, ico('file'), 'Copiar da área anterior'),
+      h('p', { class: 'hint', text: 'Copia as respostas desta parte de ' + nome + '. Você pode alterar depois.' }));
+  }
   function corpoItens(items, store, areaId, body, regua) {
     var l = S.cur;
     items.forEach(function (it) {
@@ -968,6 +1003,7 @@
       var alvo = body;
       if (it.recolhido) { alvo = h('div', { class: 'corpo' }); body.appendChild(h('details', { class: 'disc', id: 'disc-' + visiveis[0].key }, h('summary', { text: it.subtitle || 'Dados do aplicativo' }), it.nota ? h('p', { class: 'sec-nota', text: LV.clean(it.nota) }) : null, alvo)); }
       else { if (it.subtitle) body.appendChild(h('h2', { class: 'sec-title', text: it.subtitle })); if (it.nota) body.appendChild(h('p', { class: 'sec-nota', text: LV.clean(it.nota) })); }
+      if (it.copiar && areaId) { var bcp = botaoCopiar(it, areaId); if (bcp) alvo.appendChild(bcp); }
       if (it.type === 'fields') {
         var poe = function (pai) {
           return function (d) {
@@ -1070,7 +1106,7 @@
     var b = et ? telasDe(et)[v.n - 1] : null, c = b ? contaTela(b, storeDe(et, false) || {}, et.tipo === 'dir' ? et.areaId : null, S.cur) : { f: 0, t: 0 };
     var nOb = pendDaTela(), nAv = avisosDaTela();
     if (v.telas > 1) partes.push('Tela ' + v.n + ' de ' + v.telas);
-    if (nOb) partes.push(LV.pl(nOb, 'obrigatória', 'obrigatórias') + ' por responder');
+    if (nOb) partes.push(LV.pl(nOb, 'pergunta', 'perguntas') + ' por responder');
     else if (c.t === 0) partes.push('Tela opcional');
     else if (c.f < c.t) partes.push(c.f + ' de ' + c.t + (c.t === 1 ? ' respondida' : ' respondidas'));
     else if (!nAv) partes.push('Tudo certo nesta tela');
@@ -1122,7 +1158,7 @@
     var prim = pendsDaTela().filter(function (x) { return x.falta && x.key; })[0];
     var el = prim && (document.querySelector('#blk .falta') || null);
     if (el) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
-    return LV.confirma({ titulo: (n === 1 ? 'Falta ' : 'Faltam ') + LV.pl(n, 'obrigatória', 'obrigatórias') + ' nesta tela', texto: 'Responda agora, ou continue e resolva depois. Elas seguem pendentes e impedem concluir a etapa.',
+    return LV.confirma({ titulo: (n === 1 ? 'Falta ' : 'Faltam ') + LV.pl(n, 'resposta', 'respostas') + ' nesta tela', texto: 'Responda agora, ou continue e resolva depois. Elas seguem pendentes e impedem concluir a etapa.',
       ok: 'Responder agora', cancelar: 'Continuar assim mesmo', fundo: true }).then(function (fica) {
       if (fica) { if (prim) foca(prim.key); return; }
       S.faltaOn = false; location.hash = href;
@@ -1167,7 +1203,7 @@
     var tm = null, ev = ['pointerdown', 'keydown'];
     function some() { clearTimeout(tm); el.remove(); ev.forEach(function (t) { document.removeEventListener(t, tocou, true); }); window.removeEventListener('scroll', some); }
     function tocou() { some(); }
-    tm = setTimeout(some, 6000);
+    tm = setTimeout(some, 2000);
     setTimeout(function () {
       ev.forEach(function (t) { document.addEventListener(t, tocou, { capture: true, passive: true, once: true }); });
       window.addEventListener('scroll', some, { passive: true, once: true });
@@ -1237,11 +1273,13 @@
     var body = h('div', { class: 'blk', id: 'blk' });
     var cob = coberturaNaTela(b, et), rg = reguaEl(b);
     add(body, [h('p', { class: 'prog-linha', id: 'prog-linha', 'aria-live': 'polite', text: linhaTxt() }), h('h1', { id: 'tela-titulo', text: b.title }), leadTxt(b) ? h('p', { class: 'lead', text: leadTxt(b) }) : null]);
+    if (id === 'chegada' && n === 1) body.appendChild(h('p', { class: 'lead aviso-obrig', id: 'aviso-obrig', text: 'Todas as perguntas são obrigatórias, salvo as marcadas como opcionais.' }));
     if (S.faixaAviso) { body.appendChild(h('div', { class: 'alert warn', id: 'aviso-bloqueio', role: 'status' }, ico('lock'), h('div', { class: 'corpo', text: S.faixaAviso }))); S.faixaAviso = ''; }
     if (b.cartao === 'cadastro') body.appendChild(infoUnidade(l.unidade));
     corpoItens(b.items, store, areaId, body, rg);
     var zer = botaoZerar(body); if (zer) body.appendChild(zer);
     if (b.cartao === 'local') body.appendChild(geoBox(l));   /* a localização fica abaixo das perguntas: a primeira pergunta aparece logo no alto */
+    if (b.vazio && !body.querySelector('.q:not([hidden]), .gr, .foto-row')) { var ld = body.querySelector('p.lead:not(.aviso-obrig)'); if (ld) ld.remove(); }
     if (b.vazio && !body.querySelector('.q:not([hidden]), .gr, .foto-row')) body.appendChild(h('div', { class: 'alert info', id: 'tela-vazia', role: 'status' }, ico('info'), h('div', { class: 'corpo', text: b.vazio })));
     if (b.tail) body.appendChild(h('p', { class: 'hint', text: LV.clean(b.tail) }));
     if (cob.length) body.appendChild(h('p', { class: 'hint cobre-aviso', id: 'cobre-aviso', text: 'Itens já contados em ' + juntaNomes(cob) + ' não se repetem aqui.' }));
@@ -1292,6 +1330,7 @@
     if (et.tipo === 'dir') l.areas[et.areaId].concluida_em = agora; else { l.etapas = l.etapas || {}; (l.etapas[et.id] = l.etapas[et.id] || { aberta_em: agora }).concluida_em = agora; }
     var tr = trilha(), k = -1; tr.forEach(function (e, i) { if (e.id === et.id) k = i; });
     var prox = tr[k + 1];
+    if (S.volta && S.volta.etapa === et.id) { S.faixaOk = 'Etapa ' + (et.curto || et.title) + ' concluída.'; return save().then(function () { go('/lev/' + l.id + '/confira'); }); }
     S.faixaOk = 'Etapa ' + (et.curto || et.title) + ' concluída. Agora: ' + (prox.tipo === 'conf' ? 'Conferência' : (prox.curto || prox.title)) + '.';
     save().then(function () { go(prox.tipo === 'conf' ? '/lev/' + l.id + '/confira' : '/lev/' + l.id + '/e/' + prox.id + '/1'); });
   }
@@ -1306,7 +1345,7 @@
     var u = URL.createObjectURL(f.blob); S.urls.push(u);
     return h('img', { class: 'thumb', src: u, alt: 'Foto: ' + fotoRotulo(f.codigo) });
   }
-  function rotuloFoto(d) { return h('div', { class: 'q-label', text: d.label }); }
+  function rotuloFoto(d) { return h('div', { class: 'q-label' }, d.label, d.kind === 'fotos' ? tagOpc() : null); }
   /* a orientação da foto fica abaixo dos botões, para o botão Tirar foto aparecer logo no alto da tela */
   function dicaFoto(d) { return d.hint ? h('div', { class: 'q-hint dica-foto', text: LV.clean(d.hint) }) : null; }
   function fotoLinhas(f) {
@@ -1444,20 +1483,34 @@
       blocos.forEach(function (b) {
         b.items.forEach(function (it) {
           if (it.type === 'fields') it.rows.forEach(function (d) {
-            if (d.obrig && !d.cgis && !d.calc && (!areaId || LV.naArea(d, areaId, l)) && LV.visivel(d, S) && vazio(S[d.key])) poe(d, areaId, pref + d.label + ' (resposta obrigatória)', { falta: true });
+            if (d.obrig && !d.cgis && !d.calc && (!areaId || LV.naArea(d, areaId, l)) && LV.visivel(d, S) && vazio(S[d.key])) poe(d, areaId, pref + d.label + ' (sem resposta)', { falta: true });
           });
           else if (it.type === 'grid') it.rows.forEach(function (r) {
             if (!r.obrig || r.cgis || r.soma_de || (areaId && !LV.naArea(r, areaId, l))) return;
             var ent = r.cells.filter(function (d) { return !d.calc && LV.visivel(d, S); });
             var vz = ent.filter(function (d) { return vazio(S[d.key]); });
-            if (ent.length && (r.todas ? vz.length : vz.length === ent.length)) poe(vz[0], areaId, pref + r.label + (vz[0].kind === 'sel' ? ' (resposta obrigatória; responda Sim ou Não)' : ' (resposta obrigatória; se não houver, digite 0)'), { falta: true });
+            if (ent.length && (r.todas ? vz.length : vz.length === ent.length)) poe(vz[0], areaId, pref + r.label + (vz[0].kind === 'sel' ? ' (responda Sim ou Não)' : ' (se não houver, digite 0)'), { falta: true });
           });
         });
       });
     }
-    ['c1_02', 'c1_18', 'c1_19', 'c1_23'].forEach(function (k) { var d = model.fields[k]; if (!D[k]) poe(d, null, d.label + ' (resposta obrigatória)', { falta: true }); });
+    /* grade Total / Com defeito: "com defeito" maior que o total */
+    function defeitos(blocos, S, areaId, pref) {
+      blocos.forEach(function (b) {
+        b.items.forEach(function (it) {
+          if (it.type !== 'grid') return;
+          it.rows.forEach(function (r) {
+            if (r.cgis || (areaId && !LV.naArea(r, areaId, l))) return;
+            var dc = r.cells.filter(function (c) { return c.calc === 'dif'; })[0]; if (!dc) return;
+            var m = LV.erroDefeito(S, dc);
+            if (m) poe(dc, areaId, pref + r.label + ': ' + m, { key: dc.difMenos, formato: true });
+          });
+        });
+      });
+    }
+    ['c1_02', 'c1_18', 'c1_19', 'c1_23'].forEach(function (k) { var d = model.fields[k]; if (!D[k]) poe(d, null, d.label + ' (sem resposta)', { falta: true }); });
     Object.keys(D).forEach(function (k) { var d = model.fields[k]; if (d && !LV.valid(d.kind, D[k])) poe(d, null, nomeCampo(d) + ': formato inválido, ' + LV.fmtMsg[d.kind], { formato: true }); });
-    obrigDe(model.blocks, D, null, '');
+    obrigDe(LV.blocosAtivos(l, model), D, null, ''); defeitos(LV.blocosAtivos(l, model), D, null, '');
     var dia = (D.c1_18 || '').slice(0, 5);
     if (D.c1_19 && D.c1_20 && LV.valid('time', D.c1_19) && LV.valid('time', D.c1_20) && D.c1_20 < D.c1_19) poe(model.fields.c1_20, null, 'A hora de saída é anterior à hora de chegada. Informe a hora em que você saiu da unidade no dia da visita (' + dia + ').', { formato: true });
     if (!D.c1_20 && D.c1_18 && LV.valid('date', D.c1_18) && D.c1_18 !== LV.hojeBr()) poe(model.fields.c1_20, null, 'Informe a hora em que você saiu da unidade no dia da visita (' + dia + ').', { falta: true });
@@ -1468,7 +1521,7 @@
       var A = l.areas && l.areas[id], AD = A ? A.dados : {}, nome = LV.areaNome(model, id);
       if (!LV.areaConcluida(l, id)) p.push({ etapa: 'a-' + id, n: 1, key: null, conclusao: true, msg: nome + ': falta concluir esta etapa.' });
       Object.keys(AD).forEach(function (k) { var d = model.afields[k]; if (d && !LV.valid(d.kind, AD[k])) poe(d, id, nome + ', ' + nomeCampo(d) + ': formato inválido, ' + LV.fmtMsg[d.kind], { formato: true }); });
-      obrigDe(model.parts, AD, id, nome + ': ');
+      obrigDe(model.parts, AD, id, nome + ': '); defeitos(model.parts, AD, id, nome + ': ');
     });
     LV.relacoes(l, model).filter(function (r) { return r.bloqueia; }).forEach(function (r) {
       var d = model.afields[r.key]; poe(d, r.areaId, r.bloqueia, { rel: true });
@@ -1537,7 +1590,7 @@
       if (!x.conclusao) return x;
       var n = cont[x.etapa] || 0, f = primeiro[x.etapa];
       return { etapa: x.etapa, n: f ? f.n : 1, key: f ? f.key : null, conclusao: true,
-        msg: x.msg.replace(/\.$/, '') + (n ? ' (' + LV.pl(n, 'resposta obrigatória sem resposta', 'respostas obrigatórias sem resposta') + ')' : '') + '.' };
+        msg: x.msg.replace(/\.$/, '') + (n ? ' (' + LV.pl(n, 'resposta em branco', 'respostas em branco') + ')' : '') + '.' };
     });
     function pos(x) { for (var i = 0; i < tr.length; i++) if (tr[i].id === x.etapa) return i; return 999; }
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return pos(a.x) - pos(b.x) || a.i - b.i; }).map(function (o) { return o.x; });
@@ -1550,12 +1603,15 @@
     var M = S.model, tr = trilha(), pAll = LV.pendencias(l, S.fotos, M), p = agrupaPend(pAll, tr), av = LV.avisos(l, S.fotos, M), ach = LV.achados(l, M);
     function href(x) { return hrefEtapa(l, x.etapa, x.n, x.key) + (x.key ? '&r=1' : '?r=1'); }
     /* guarda onde a pessoa estava na página para voltar ao mesmo ponto depois de "Alterar" ou "Ir ao campo" */
-    function salvaPos() { S.confY = window.scrollY; }
+    function salvaPos() {
+      S.confY = window.scrollY;
+      S.confAbertos = {}; Array.prototype.forEach.call(document.querySelectorAll('details.res-et'), function (d) { S.confAbertos[d.getAttribute('data-etapa')] = d.open; });
+    }
     function lk(x, texto, extra) { return h('a', Object.assign({ class: 'lk', href: href(x), text: texto, onclick: salvaPos }, extra || {})); }
     var lista = null;
     if (p.length) lista = h('div', { class: 'alert err', id: 'pendencias' }, ico('alert'), h('div', { class: 'corpo' }, h('b', { id: 'npend', text: LV.pl(p.length, 'pendência', 'pendências') + ' para resolver antes de enviar:' }),
       p.map(function (x) { return h('div', { class: 'pend' }, h('span', { class: 't', text: x.msg }), lk(x, x.key ? 'Ir ao campo' : 'Abrir a etapa')); })));
-    else lista = h('div', { class: 'alert okk', id: 'pendencias' }, ico('check'), h('div', { class: 'corpo' }, h('b', { id: 'npend', text: 'Sem pendências. Os campos obrigatórios estão preenchidos e os formatos estão válidos.' })));
+    else lista = h('div', { class: 'alert okk', id: 'pendencias' }, ico('check'), h('div', { class: 'corpo' }, h('b', { id: 'npend', text: 'Sem pendências. Tudo o que é exigido está preenchido e os formatos estão válidos.' })));
     var listaAv = av.length ? h('div', { class: 'alert warn', id: 'avisos' }, ico('info'), h('div', { class: 'corpo' }, h('b', { text: 'Avisos (não impedem o envio):' }),
       av.map(function (x) { return h('div', { class: 'pend' }, h('span', { class: 't', text: x.msg }), lk(x, 'Ver')); }))) : null;
     /* achados agrupados por etapa: aparecem 5 e "Ver todos (N)" abre o resto */
@@ -1579,13 +1635,18 @@
       desenhaAch();
       listaAch = h('section', { class: 'achados', id: 'achados' }, h('h2', { id: 'achados-tit', text: 'Achados (' + ach.length + ')' }), corpoAch, btnAch);
     }
+    var comAchado = {}, comPend = {};
+    ach.forEach(function (x) { comAchado[x.etapa] = true; });
+    p.forEach(function (x) { comPend[x.etapa] = true; });
     var cards = tr.filter(function (e) { return e.tipo !== 'conf'; }).map(function (et) {
       var est = LV.etapaEstado(l, et, M), pr = etapaProg(l, et), res = resumoEtapa(l, et), dl = h('dl', { class: 'kv' });
       var semNada = et.id !== 'fotos' && res.length > 0 && res.every(function (x) { return x.v === undefined || x.v === ''; });
       if (!semNada) res.forEach(function (x) {
         var vtxt = x.v === undefined || x.v === '' ? 'Sem resposta' : LV.clean(String(x.v));
         dl.appendChild(h('dt', { text: x.r }));
-        dl.appendChild(h('dd', { 'data-key-res': x.key || '' }, h('span', { class: 'val', text: vtxt }), x.alerta ? tagAlerta('Achado') : null));
+        /* cada resposta tem o seu "Alterar": leva à tela daquela pergunta e volta para cá no mesmo ponto */
+        dl.appendChild(h('dd', { 'data-key-res': x.key || '' }, h('span', { class: 'val', text: vtxt }), x.alerta ? tagAlerta('Achado') : null,
+          x.key && x.tela ? h('a', { class: 'alt-row', href: href({ etapa: et.id, n: x.tela.n, key: x.key }), 'data-alterar-key': x.key, 'aria-label': 'Alterar ' + x.r, onclick: salvaPos, text: 'Alterar' }) : null));
       });
       var contTxt = pr.f + ' de ' + LV.pl(pr.t, 'pergunta respondida', 'perguntas respondidas');
       if (et.id === 'fotos') {
@@ -1595,11 +1656,16 @@
         if (falta) { dl.appendChild(h('dt', { text: 'Fotos que faltam' })); dl.appendChild(h('dd', null, h('span', { class: 'val', text: String(falta) }), tagAlerta(semMotivo ? (falta === 1 ? 'Falta 1 foto' : 'Faltam ' + falta + ' fotos') : 'Justificado'))); }
         dl.appendChild(h('dt', { text: 'Total de fotos' })); dl.appendChild(h('dd', { text: String(S.fotos.length) }));
       }
-      /* "Alterar" abre na tela da primeira resposta que o cartão mostra */
+      /* "Alterar a etapa" abre na tela da primeira resposta que o cartão mostra */
       var prim = res.filter(function (x) { return x.tela; })[0], telaAlt = prim ? prim.tela.n : 1;
-      return h('section', { class: 'res-et', 'data-etapa': et.id }, h('div', { class: 'cab' }, h('h2', { text: et.title }), tag(est),
-          h('a', { class: 'alt', 'data-alterar': et.id, href: hrefEtapa(l, et.id, telaAlt) + '?r=1', 'aria-label': 'Alterar ' + et.title, onclick: salvaPos }, ico('edit', 'sm'), 'Alterar')),
-        h('p', { class: 'cont', text: contTxt }), semNada ? h('p', { class: 'hint sem-resp', text: 'Etapa sem respostas' }) : (res.length || et.id === 'fotos' ? dl : null));
+      /* recolhido; abre sozinho só quando a etapa tem achado ou pendência (ou se a pessoa o tinha aberto antes de tocar em Alterar) */
+      var abre = !!comAchado[et.id] || !!comPend[et.id] || (restaura && !!(S.confAbertos || {})[et.id]);
+      var det = h('details', { class: 'res-et', 'data-etapa': et.id, open: abre ? true : null },
+        h('summary', { class: 'cab' }, h('span', { class: 'cab-tx' }, h('h2', { text: et.title }), h('span', { class: 'cont', text: contTxt })),
+          comAchado[et.id] ? tagAlerta('Achado') : null, comPend[et.id] ? h('span', { class: 'tag pend-tag' }, ico('alert', 'sm'), 'Pendência') : tag(est)),
+        h('div', { class: 'res-corpo' }, semNada ? h('p', { class: 'hint sem-resp', text: 'Etapa sem respostas' }) : (res.length || et.id === 'fotos' ? dl : null),
+          h('a', { class: 'alt', 'data-alterar': et.id, href: hrefEtapa(l, et.id, telaAlt) + '?r=1', 'aria-label': 'Alterar ' + et.title, onclick: salvaPos }, ico('edit', 'sm'), 'Alterar a etapa')));
+      return det;
     });
     var tem = S.fotos.length > 0;
     var chk = h('input', { type: 'checkbox', id: 'chk-rostos' });
@@ -1635,7 +1701,7 @@
     render([topbar({ titulo: 'Conferência', sub: 'Etapa ' + tr.length + ' de ' + tr.length, voltar: '/', mapa: true, pct: 100 }),
       h('main', { class: 'wrap' }, faixa, h('h1', { text: 'Confira antes de enviar' }), h('p', { class: 'lead', text: l.unidade.nome + '. Toque em Alterar para corrigir uma resposta.' }),
         h('p', { class: 'alert warn net-note', id: 'net-note', hidden: navigator.onLine }, ico('wifioff'), h('span', { text: 'Sem internet: o envio fica na fila.' })),
-        lista, listaAch, listaAv, cards, tem ? chkLab : null, fmsg),
+        listaAch, lista, listaAv, h('h2', { class: 'sec-etapas', text: 'Respostas por etapa' }), cards, tem ? chkLab : null, fmsg),
       rodape(btnLink('btn-ant', hrefEtapa(l, ult.id, telasDe(ult).length), 'Voltar', 'sec', 'back'), btn)], true);
     S.vista = { id: 'confira', n: 1, telas: 1 };
     if (restaura && yAntes) window.scrollTo(0, yAntes);   /* voltou de Alterar ou de Ir ao campo: mesmo ponto da página */

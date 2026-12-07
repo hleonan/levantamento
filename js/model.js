@@ -27,7 +27,7 @@
         auto: r.auto || null, calc: r.calc || null, sem_agora: !!r.sem_agora, obrig: !!r.obrig, areas: r.so_areas || null,
         foto_em: r.foto_em || null, foto_quando: r.foto_quando || null, foto_hint: r.foto_hint || '',
         escala: r.escala || null, opts_desc: r.opts_desc || null, res: !!r.res, curto: r.curto || '',
-        alerta: r.alerta || null, cobre: r.cobre || null, cols2: !!r.cols2, igual_anterior: !!r.igual_anterior, opc: !!r.opc };
+        alerta: r.alerta || null, cobre: r.cobre || null, cols2: !!r.cols2, opc: !!r.opc };
       if (ex) for (var k in ex) d[k] = ex[k];
       if (d.escala && !d.foto_em) { d.foto_em = '9.08'; d.foto_quando = ['Ruim']; d.foto_hint = 'Se puder, fotografe o problema. A foto é opcional e entra em "Fotos adicionais".'; }
       return d;
@@ -47,7 +47,7 @@
           var apcKey = null;
           rows.forEach(function (d) { if (d.auto === 'agora_primeira_contagem') apcKey = d.key; });
           if (apcKey) rows.forEach(function (d) { if (d.key !== apcKey) apc[d.key] = apcKey; });
-          items.push({ type: 'fields', mais: g.mais || null, subtitle: g.subtitle, nota: g.nota || '', recolhido: !!g.recolhido, opc: !!g.opc || !!g.recolhido, soPlanilha: !!g.so_planilha, rows: rows });
+          items.push({ type: 'fields', mais: g.mais || null, copiar: !!g.copiar, subtitle: g.subtitle, nota: g.nota || '', recolhido: !!g.recolhido, opc: !!g.opc || !!g.recolhido, soPlanilha: !!g.so_planilha, rows: rows });
         } else if (t === 'grid' || t === 'selgrid') {
           var sel = t === 'selgrid';
           var cols = g.cols.map(function (c) { return sel ? c[0] : c; });
@@ -60,13 +60,14 @@
               var ex = { key: keyOf(r.code) + '_c' + ids[i], kind: kind, colLabel: cn, colId: ids[i], opts: sel ? g.cols[i][1] : null, row: row };
               var d = def(r, b.id, ex);
               if (r.soma_de) { d.calc = 'soma_linha'; d.somaFrom = r.soma_de.map(function (rc) { return keyOf(rc) + '_c' + ids[i]; }); }
+              else if (g.dif && g.dif.col === ids[i]) { d.calc = 'dif'; d.difTotal = keyOf(r.code) + '_c' + g.dif.total; d.difMenos = keyOf(r.code) + '_c' + g.dif.menos; }
               else if (g.soma && g.soma.col === ids[i]) { d.calc = 'soma'; d.somaFrom = g.soma.de.map(function (id) { return keyOf(r.code) + '_c' + id; }); }
               if (sel && g.dep) g.dep.forEach(function (dp) { if (dp.col === ids[i]) d.when = { key: keyOf(r.code) + '_c' + dp.de, in: dp.in }; });
               alvo[d.key] = d; row.cells.push(d);
             });
             return row;
           });
-          items.push({ type: 'grid', subtitle: g.subtitle, nota: g.nota || '', opc: !!g.opc, cols: cols, ids: ids, rows: rows2, sel: sel, somaCol: g.soma ? g.soma.col : null, adicionar: g.adicionar || '' });
+          items.push({ type: 'grid', subtitle: g.subtitle, nota: g.nota || '', opc: !!g.opc, cols: cols, ids: ids, rows: rows2, sel: sel, copiar: !!g.copiar, difCol: g.dif ? g.dif.col : null, adicionar: g.adicionar || '' });
         } else if (t === 'paras') {
           items.push({ type: 'paras', items: g.items });
         } else if (t === 'static') {
@@ -79,7 +80,7 @@
     var parts = (spec.area_parts || []).map(function (p) { return itens(p, true); });
     /* etapas da unidade (cada uma com as suas telas) e posicao de cada campo: {etapa, n} (telas da unidade) ou {parte: n} (telas de cada item marcado) */
     var etapas = (spec.etapas || []).map(function (e) {
-      return { id: e.id, title: e.title, curto: e.curto || e.title, antes: !!e.antes, tipo: 'unid', telas: e.blocos.map(function (bid) { return blocks.filter(function (b) { return b.id === bid; })[0]; }) };
+      return { id: e.id, title: e.title, curto: e.curto || e.title, antes: !!e.antes, quando: e.quando || null, tipo: 'unid', telas: e.blocos.map(function (bid) { return blocks.filter(function (b) { return b.id === bid; })[0]; }) };
     });
     var telaDe = {};
     etapas.forEach(function (e) { e.telas.forEach(function (t, i) { telaDe[t.id] = { etapa: e.id, n: i + 1 }; }); });
@@ -141,6 +142,7 @@
     if (c.all) return c.all.every(function (x) { return cond(x, st); });
     var v = st && st[c.key] !== undefined && st[c.key] !== null ? String(st[c.key]) : '';
     if (c.in) return c.in.indexOf(v) >= 0;
+    if (c.not_in) return c.not_in.indexOf(v) < 0;
     if (c.gt !== undefined) return /^\d+$/.test(v.trim()) && +v.trim() > c.gt;
     if (c.filled) return v.trim() !== '';
     if (c.has) return v.split('; ').indexOf(c.has) >= 0;
@@ -216,7 +218,7 @@
      Lista as etapas na ordem: Chegada, uma etapa para cada item marcado em 1.30 (na ordem da lista), as demais etapas da unidade e a conferencia.
      {id, tipo: 'unid' | 'dir' | 'conf', title, areaId?, telas (n de telas)} */
   LV.etapasDe = function (l, model) {
-    var out = [], un = model.etapas;
+    var out = [], un = model.etapas.filter(function (e, i) { return i === 0 || LV.etapaAtiva(l, e); });
     out.push({ id: un[0].id, tipo: 'unid', title: un[0].title, curto: un[0].curto, telas: un[0].telas.length });
     un.slice(1).filter(function (e) { return e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
     LV.areasMarcadas(l, model).forEach(function (id) {
@@ -225,6 +227,14 @@
     });
     un.slice(1).filter(function (e) { return !e.antes; }).forEach(function (e) { out.push({ id: e.id, tipo: 'unid', title: e.title, curto: e.curto, telas: e.telas.length }); });
     out.push({ id: 'confira', tipo: 'conf', title: 'Confira antes de enviar', curto: 'Conferência', telas: 1 });
+    return out;
+  };
+  /* etapa da unidade condicionada a uma resposta (ex.: fila da unidade some quando a unidade esta sem funcionamento) */
+  LV.etapaAtiva = function (l, e) { return !e.quando || cond(e.quando, l.dados || {}); };
+  /* blocos (telas) das etapas ativas */
+  LV.blocosAtivos = function (l, model) {
+    var out = [];
+    model.etapas.forEach(function (e) { if (LV.etapaAtiva(l, e)) e.telas.forEach(function (b) { out.push(b); }); });
     return out;
   };
   LV.etapaConcluida = function (l, et) {
@@ -269,7 +279,8 @@
     while (mudou && n++ < 8) {
       mudou = false;
       Object.keys(model.fields).forEach(function (k) {
-        var d = model.fields[k];
+        var d = model.fields[k], te = model.telaDe[d.block], et = te && model.etapas.filter(function (e) { return e.id === te.etapa; })[0];
+        if (et && !LV.etapaAtiva(l, et) && l.dados[k] !== undefined && !d.auto && !d.calc) { delete l.dados[k]; mudou = true; return; }
         if (d.when && l.dados[k] !== undefined && !LV.visivel(d, l.dados)) { delete l.dados[k]; mudou = true; }
       });
       Object.keys(l.areas || {}).forEach(function (id) {
@@ -303,7 +314,7 @@
       out.push({ code: d.code, label: d.curto || d.label, labelLonga: d.label, valor: String(S[d.key]), onde: onde, areaId: areaId || '', etapa: lc.etapa, n: lc.n, key: d.key });
     }
     model.etapas.forEach(function (e, ei) {
-      e.telas.forEach(function (b) {
+      if (LV.etapaAtiva(l, e)) e.telas.forEach(function (b) {
         b.items.forEach(function (it) { if (it.type === 'fields') it.rows.forEach(function (d) { um(d, D, null, e.curto); }); });
       });
       if (ei === 0) LV.areasMarcadas(l, model).forEach(function (id) {
@@ -331,6 +342,8 @@
       Object.keys(D).forEach(function (k) { var d = campos[k]; if (d && d.kind === 'num') D[k] = LV.semZeroEsq(D[k]); });
       Object.keys(campos).forEach(function (k) {
         var d = campos[k];
+        /* total digitado e "com defeito" em branco: nenhum com defeito (0) */
+        if (d.calc === 'dif' && (!areaId || LV.naArea(d, areaId, l)) && LV.visivel(d, D) && temNum(D[d.difTotal]) && vazio(D[d.difMenos])) D[d.difMenos] = '0';
         if (d.calc !== 'soma' || (areaId && !LV.naArea(d, areaId, l)) || !LV.visivel(d, D)) return;
         var origem = d.somaFrom;
         if (origem.some(function (kk) { return temNum(D[kk]); })) origem.forEach(function (kk) { if (vazio(D[kk]) && LV.visivel(campos[kk], D)) D[kk] = '0'; });
@@ -339,6 +352,17 @@
     um(l.dados, model.fields, null);
     Object.keys(l.areas || {}).forEach(function (id) { um(l.areas[id].dados, model.afields, id); });
     return l;
+  };
+
+  /* grade Total / Funcionando / Com defeito: o supervisor digita Total e Com defeito; Funcionando e a diferenca.
+     Devolve o texto do erro da linha (ou ''): "com defeito" maior que o total, ou informado sem o total. */
+  LV.erroDefeito = function (S, calcCell) {
+    function num(v) { return /^\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? +String(v).trim() : null; }
+    var t = num(S[calcCell.difTotal]), x = num(S[calcCell.difMenos]);
+    if (x === null) return '';
+    if (t === null) return 'Digite o Total antes de informar quantos estão com defeito.';
+    if (x > t) return 'Com defeito (' + x + ') não pode ser maior que o Total (' + t + ').';
+    return '';
   };
 
   /* Calcula somas e contagens de foto e grava em l.dados e em cada area; chamada em todo salvamento e na finalizacao */
@@ -356,7 +380,15 @@
         poeEm(S, k, algum ? s : null);
       });
     }
-    somas(D, model.fields, null);
+    function difs(S, campos, areaId) {
+      Object.keys(campos).forEach(function (k) {
+        var d = campos[k];
+        if (d.calc !== 'dif' || (areaId && !LV.naArea(d, areaId, l))) return;
+        var t = num(S[d.difTotal]), x = num(S[d.difMenos]);
+        poeEm(S, k, t !== null && x !== null && x <= t ? t - x : null);
+      });
+    }
+    somas(D, model.fields, null); difs(D, model.fields, null);
     Object.keys(model.fields).forEach(function (k) {
       var d = model.fields[k];
       if (d.calc === 'foto_feita') D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita';
@@ -370,7 +402,7 @@
         poeEm(D, k, partes.join('; '));
       }
     });
-    Object.keys(l.areas || {}).forEach(function (id) { somas(l.areas[id].dados, model.afields, id); });
+    Object.keys(l.areas || {}).forEach(function (id) { somas(l.areas[id].dados, model.afields, id); difs(l.areas[id].dados, model.afields, id); });
     LV.limpaEscondidos(l, model);
     return l;
   };

@@ -147,7 +147,8 @@
   /* areas do levantamento, na ordem fixa da lista: so as que tem registro (as marcadas em 1.30 e abertas) */
   function areasEnvio(l) {
     var M = LV.model; if (!M) return [];
-    return M.areas.filter(function (a) { return l.areas && l.areas[a.id]; }).map(function (a) {
+    var marc = LV.areasMarcadas(l, M);
+    return M.areas.filter(function (a) { return l.areas && l.areas[a.id] && marc.indexOf(a.id) >= 0; }).map(function (a) {
       var r = l.areas[a.id];
       return { area: a.nome, ordem: LV.areaOrdem(M, a.id), concluida_em: r.concluida_em || '', dados: r.dados || {} };
     });
