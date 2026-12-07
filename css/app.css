@@ -483,7 +483,8 @@ body.rodape-2{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- versão 4.2.0: rodada 2 da auditoria ---------- */
-.volta-conf{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 2px -6px;padding:0 10px 0 6px;font-weight:700;font-size:.92rem;color:var(--navy-2);text-decoration:none}
+/* link sempre visível, preso logo abaixo da barra do topo (a altura da barra vem de --head-h, medida no JS) */
+.volta-conf{position:sticky;top:var(--head-h);z-index:12;display:flex;align-items:center;gap:6px;min-height:44px;margin:0 calc(-1 * var(--gut)) 6px;padding:0 var(--gut);background:var(--bg,#fff);border-bottom:1px solid var(--line-2);font-weight:700;font-size:.92rem;color:var(--navy-2);text-decoration:none}
 .volta-conf span{display:inline-flex}
 .lev .corr-aviso{margin:4px 0 2px;color:var(--am);font-weight:600}
 .lev .meta.inicio{margin:0 0 4px}
@@ -536,3 +537,6 @@ body.rodape-2{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
 .achados{padding:10px 12px;margin:0 0 .7rem}
 .alert{margin:0 0 .7rem}
 .pend{padding:6px 0}
+
+/* com o link preso sob a barra, o campo destacado desconta a barra e o link */
+.hl,.pend-box,.pend,.caixa-pend,[data-key]{scroll-margin-top:calc(var(--head-h) + var(--volta-h,0px) + 12px)}

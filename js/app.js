@@ -124,6 +124,8 @@
     var t = document.querySelector('.top'); if (!t) return;
     var fixo = getComputedStyle(t).position === 'sticky' || getComputedStyle(t).position === 'fixed';
     document.documentElement.style.setProperty('--head-h', (fixo ? t.offsetHeight : 0) + 'px');
+    var vl = document.getElementById('btn-volta-confira');
+    document.documentElement.style.setProperty('--volta-h', (vl ? vl.offsetHeight : 0) + 'px');
   }
   window.addEventListener('resize', function () { medeCabecalho(); });
   /* conf: botão "Voltar à conferência" (depois de Alterar), numa linha própria acima de Voltar e Continuar */
@@ -503,7 +505,7 @@
           h('div', { class: 'meta', text: [l.unidade.municipio || '', l.dados.c1_18 ? 'visita ' + l.dados.c1_18 : '', l.levantado_por ? 'por ' + l.levantado_por : ''].filter(Boolean).join(' · ') }),
           st === 'rascunho' && l.criado_em ? h('div', { class: 'meta inicio', text: 'Iniciado em ' + fmtDiaHora(l.criado_em) }) : null,
           h('div', { class: 'sit', text: situacaoTxt(l, atual) }),
-          corrAnd ? h('div', { class: 'hint corr-aviso', text: (l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em)) ? 'Correção em andamento; o levantamento enviado continua valendo na CGIS até você reenviar.' : 'Correção em andamento. A CGIS ainda não recebeu este levantamento; reenvie para concluir.' }) : null,
+          corrAnd ? h('div', { class: 'hint corr-aviso', text: (l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em)) ? 'Correção de levantamento já enviado. O enviado continua valendo na CGIS até você reenviar.' : 'Correção em andamento. A CGIS ainda não recebeu este levantamento; reenvie para concluir.' }) : null,
           rasc ? barra(pct) : null,
           st === 'aguardando' && l.ultimo_erro ? h('div', { class: 'hint', text: 'Último erro: ' + LV.msgErro(l.ultimo_erro) }) : null,
           fm[l.id] && fm[l.id].enviadas < fm[l.id].total ? h('div', { class: 'hint ambar', text: 'Enviado, fotos a caminho (' + fm[l.id].enviadas + ' de ' + fm[l.id].total + ')' }) : null,
@@ -543,10 +545,12 @@
   function corrigir(id) {
     return LV.confirma({ titulo: 'Corrigir este levantamento?', texto: 'Ele será reaberto e será preciso enviar de novo. O que já foi enviado continua valendo na CGIS até você reenviar. Se mudar de ideia, use Desistir da correção na lista.', ok: 'Corrigir' }).then(function (sim) {
       if (!sim) return;
+      var criouCopia = false;
       return LV.db.getLev(id).then(function (l) {
         if (!l || l.situacao === 'rascunho') return;
         return LV.db.fotosDe(id).then(function (fs) {
           if (!l.antes_correcao) {
+            criouCopia = true;
             var cp = JSON.parse(JSON.stringify(l)); delete cp.antes_correcao;
             l.antes_correcao = cp;
             return LV.db.putAnexo({ aid: id + AID_FOTOS_ANTES, levId: id, fotos: fs, criado_em: new Date().toISOString() });
@@ -555,18 +559,30 @@
           l.situacao = 'rascunho'; (l.reaberturas = l.reaberturas || []).push(new Date().toISOString()); l.proxima_tentativa = null; l.passo = 'e/chegada/1';
           return LV.db.putLev(l).then(function () { S.cur = l; go('/lev/' + id + '/confira'); });
         });
+      }).catch(function () {
+        /* a gravação falhou (ex.: aparelho sem espaço): o levantamento continua como estava e a cópia de antes, se criada agora, é descartada */
+        var limpa = criouCopia ? LV.db.delAnexo(id + AID_FOTOS_ANTES).catch(function () {}) : Promise.resolve();
+        return limpa.then(function () { toast('Não foi possível preparar a correção. Libere espaço no aparelho e tente de novo.', 7000); });
       });
     });
   }
   /* Desistir da correção: devolve o levantamento ao estado enviado que existia ao tocar em Corrigir (dados, fotos, situação) */
   function desisteCorrecao(l) {
-    return LV.confirma({ titulo: 'Desistir da correção?', texto: 'O que você mudou desde que tocou em Corrigir será descartado e o levantamento volta ao estado em que foi enviado, com as fotos de antes. A CGIS continua com a versão enviada.', ok: 'Desistir da correção', cancelar: 'Continuar corrigindo', perigo: true }).then(function (sim) {
+    var recebida = !!(l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em));   /* mesma regra do cartão: a CGIS já recebeu? */
+    return LV.confirma({ titulo: 'Desistir da correção?', texto: recebida ? 'O que você mudou desde que tocou em Corrigir será descartado e o levantamento volta ao estado em que foi enviado, com as fotos de antes. A CGIS continua com a versão enviada.' : 'O que você mudou desde que tocou em Corrigir será descartado. O levantamento volta a como estava quando você o finalizou e será enviado quando houver internet.', ok: 'Desistir da correção', cancelar: 'Continuar corrigindo', perigo: true }).then(function (sim) {
       if (!sim) return;
       return LV.db.getLev(l.id).then(function (atual) {
         var snap = atual && atual.antes_correcao; if (!snap || atual.situacao !== 'rascunho') return;
         return LV.db.getAnexo(l.id + AID_FOTOS_ANTES).then(function (a) {
           var fotos = a && a.fotos;
-          var fotosP = fotos ? LV.db.delFotosDe(l.id).then(function () { return Promise.all(fotos.map(function (f) { return LV.db.putFoto(f); })); }) : Promise.resolve();
+          /* foto que subiu durante a correção e continua com o mesmo rev (mesmo conteúdo da cópia) segue como enviada: não volta para a fila */
+          var fotosP = fotos ? LV.db.fotosDe(l.id).then(function (atuais) {
+            fotos.forEach(function (f) {
+              var c = atuais.filter(function (x) { return x.codigo === f.codigo; })[0];
+              if (c && c.enviada && !f.enviada && f.rev && (c.rev || '') === f.rev) { f.enviada = true; f.erro = ''; f.tentativas = 0; f.proxima_tentativa = null; }
+            });
+            return LV.db.delFotosDe(l.id);
+          }).then(function () { return Promise.all(fotos.map(function (f) { return LV.db.putFoto(f); })); }) : Promise.resolve();
           return fotosP.then(function () { return LV.db.delAnexo(l.id + AID_FOTOS_ANTES); });
         }).then(function () {
           var volta = JSON.parse(JSON.stringify(snap)); delete volta.antes_correcao;
@@ -1128,6 +1144,20 @@
         }, 9000);
       });
     }
+    /* segundo toque: desmarca (com confirmação), tira só a frase que o app inseriu em 3.27 e deixa os números como estão */
+    function desmarca() {
+      LV.confirma({ titulo: 'Desmarcar como compartilhado?', texto: 'A anotação "' + frase + '" sai das observações. Os números desta parte ficam como estão.', ok: 'Desmarcar' }).then(function (ok) {
+        if (!ok) return;
+        var dst = LV.areaDados(l, areaId, true);
+        if (obsOk && dst[OBS] !== undefined) {
+          var rest = String(dst[OBS]).split('\n').filter(function (ln) { return ln.trim() !== frase; }).join('\n').split(frase).join('').replace(/^\s+|\s+$/g, '');
+          if (rest) dst[OBS] = rest; else delete dst[OBS];
+        }
+        if (l.compart) delete l.compart[areaId];
+        LV.deriva(l, S.fotos, S.model);
+        recarregaTela().then(function () { toast('Desmarcado. Os números continuam como estavam.', 3500, true); });
+      });
+    }
     /* a marca e a dica acompanham os números: com 0 em tudo vale "Marcado"; se alguém digitar por cima, a dica avisa em vez de sumir */
     function textoDica() {
       var dstAtual = (l.areas && l.areas[areaId] && l.areas[areaId].dados) || {}, comNumero = ks.some(function (k) { return preenchido(dstAtual[k]) && String(dstAtual[k]).trim() !== '0'; });
@@ -1139,6 +1169,7 @@
     dicaEl._atualiza = function () { dicaEl.textContent = textoDica(); };
     return h('div', { class: 'copiar-box' + (marcado ? ' marcado' : '') },
       h('button', { type: 'button', class: 'btn sec', id: 'btn-compartilhado-' + it.rows[0].code.replace('.', '_'), 'data-compartilhado': ant, onclick: function () {
+        if (marcado) return desmarca();
         var dst = LV.areaDados(l, areaId, true), digitado = ks.some(function (k) { return preenchido(dst[k]) && String(dst[k]).trim() !== '0'; });
         if (!digitado) return aplica();
         LV.confirma({ titulo: 'Marcar como compartilhado?', texto: 'Esta parte já tem números digitados. Marcar como compartilhado com ' + nome + ' troca todos por 0. Dá para desfazer logo em seguida.', ok: 'Trocar por 0' }).then(function (ok) { if (ok) aplica(); });
@@ -1455,7 +1486,7 @@
     var voltaConf = S.volta && S.volta.etapa === id ? h('a', { class: 'volta-conf', id: 'btn-volta-confira', href: '#/lev/' + l.id + '/confira' }, ico('back', 'sm'), 'Voltar à conferência') : null;
     var prox, concl = LV.etapaConcluida(l, et), proxEt = proximaSugerida(tr, idx);
     if (n < telas.length) prox = btnLink('btn-prox', hrefEtapa(l, id, n + 1), 'Continuar', 'principal', 'fwd', true);
-    else if (concl) prox = btnLink('btn-prox', proxEt.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, proxEt.id, 1), 'Continuar', 'principal', 'fwd', true);
+    else if (concl) prox = btnLink('btn-prox', voltaConf || proxEt.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, proxEt.id, 1), 'Continuar', 'principal', 'fwd', true);   /* veio de Alterar: a última tela volta à Conferência */
     else prox = h('button', { type: 'button', class: 'btn principal ok', id: 'btn-concluir', onclick: function () { concluiEtapa(et); } }, 'Concluir etapa', ico('check'));
     if (prox.tagName === 'A' && prox.id === 'btn-prox') prox.addEventListener('click', function (e) {
       var np = pendDaTela(); if (!np) return;
@@ -1473,6 +1504,11 @@
     var el = document.querySelector('[data-key="' + key + '"]') || document.querySelector('[data-fk="' + key + '"]'); if (!el) return;
     var det = el.closest('details'); if (det) det.open = true;
     el.scrollIntoView({ block: 'center' });
+    /* o campo não pode ficar sob a barra do topo nem sob o link "Voltar à conferência" (sticky logo abaixo da barra) */
+    var tp = document.querySelector('.top'), vl = document.getElementById('btn-volta-confira'), lim = 0;
+    if (tp && /sticky|fixed/.test(getComputedStyle(tp).position)) lim = tp.getBoundingClientRect().bottom;
+    if (vl) lim = Math.max(lim, vl.getBoundingClientRect().bottom);
+    var rc = el.getBoundingClientRect(); if (rc.top < lim + 8) window.scrollBy(0, rc.top - lim - 8);
     var f = el.matches('input,select,textarea') ? el : (el.querySelector('input,button,textarea') || el); try { f.focus({ preventScroll: true }); } catch (e) {}
     var bx = el.closest('.q, .gr, .foto-row, .cel'); if (bx) { bx.classList.add('hl'); setTimeout(function () { bx.classList.remove('hl'); }, 3500); }
   }
@@ -1876,6 +1912,7 @@
     var faixa = S.faixaOk ? faixaOkEl(S.faixaOk) : null; S.faixaOk = '';
     render([topbar({ titulo: 'Conferência', sub: 'Etapa ' + tr.length + ' de ' + tr.length, voltar: '/', mapa: true, pct: 100 }),
       h('main', { class: 'wrap' }, faixa, h('h1', { text: 'Confira antes de enviar' }), h('p', { class: 'lead', text: l.unidade.nome + '. Toque em Alterar para corrigir uma resposta.' }),
+        l.antes_correcao && (l.enviado_em || l.antes_correcao.enviado_em) ? h('p', { class: 'hint corr-aviso', id: 'corr-ja-enviado', text: 'Correção de levantamento já enviado. O enviado continua valendo na CGIS até você reenviar.' }) : null,
         h('p', { class: 'alert warn net-note', id: 'net-note', hidden: navigator.onLine }, ico('wifioff'), h('span', { text: 'Sem internet: o envio fica na fila.' })),
         listaAch, lista, listaAv, h('h2', { class: 'sec-etapas', text: 'Respostas por etapa' }), cards, tem ? chkLab : null, fmsg),
       rodape(btnLink('btn-ant', hrefEtapa(l, ult.id, telasDe(ult).length), 'Voltar', 'sec', 'back'), btn)], true);
