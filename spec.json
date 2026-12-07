@@ -381,6 +381,12 @@
         "Não"
        ],
        "hint": "Responda \"Não\" se algo mudou o movimento: sistema fora do ar, greve, chuva forte, véspera de feriado.",
+       "when": {
+        "key": "c1_14",
+        "not_in": [
+         "Sem funcionamento"
+        ]
+       },
        "obrig": true
       },
       {
@@ -2130,7 +2136,7 @@
   },
   {
    "id": "ser",
-   "title": "Serviços e guichês",
+   "title": "Serviços oferecidos",
    "lead": "Registre o que se oferece de fato hoje.",
    "groups": [
     {
@@ -2259,9 +2265,15 @@
        "obrig": true
       }
      ],
-     "subtitle": "Serviços oferecidos",
      "nota": ""
-    },
+    }
+   ]
+  },
+  {
+   "id": "gui",
+   "title": "Guichês e encaminhamentos",
+   "lead": "Se não houver, digite 0.",
+   "groups": [
     {
      "type": "fields",
      "rows": [
@@ -2271,7 +2283,6 @@
        "kind": "num",
        "res": true,
        "curto": "Guichês parados",
-       "hint": "Se nenhum, digite 0.",
        "obrig": true,
        "alerta": {
         "gt": 0
@@ -2307,8 +2318,7 @@
       {
        "code": "5.16",
        "label": "Quantos cidadãos foram mandados a outra unidade durante a visita?",
-       "kind": "num",
-       "hint": "Se nenhum, digite 0."
+       "kind": "num"
       },
       {
        "code": "5.17a",
@@ -2357,8 +2367,7 @@
        "label": "Observações sobre serviços e guichês",
        "kind": "long"
       }
-     ],
-     "subtitle": "Guichês e encaminhamentos"
+     ]
     }
    ]
   },
@@ -2516,7 +2525,6 @@
        "kind": "num",
        "res": true,
        "curto": "Guichês atendendo",
-       "hint": "Se nenhum, digite 0.",
        "obrig": true
       },
       {
@@ -2525,7 +2533,7 @@
        "kind": "time",
        "auto": "agora_primeira_contagem",
        "opc": true,
-       "hint": "O aplicativo grava quando o primeiro número é digitado."
+       "hint": "Gravada ao digitar o primeiro número."
       }
      ],
      "subtitle": "Contagem da fila"
@@ -2565,7 +2573,7 @@
        "code": "6.11",
        "label": "Quantas pessoas foram embora sem atendimento durante a visita?",
        "kind": "num",
-       "hint": "Só as que você viu. Se nenhuma, digite 0.",
+       "hint": "Só as que você viu.",
        "alerta": {
         "gt": 0
        }

@@ -390,7 +390,8 @@
     somas(D, model.fields, null); difs(D, model.fields, null);
     Object.keys(model.fields).forEach(function (k) {
       var d = model.fields[k];
-      if (d.calc === 'foto_feita') D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita';
+      /* foto que não se aplica (ex.: Espera e Guichês sem funcionamento) não tem resposta: nada de "Não feita" no envio */
+      if (d.calc === 'foto_feita') { if (!LV.visivel(d, D)) delete D[k]; else D[k] = fotos.some(function (f) { return f.codigo === d.code; }) ? 'Feita' : 'Não feita'; }
       else if (d.calc === 'conta_fotos') D[k] = String(fotos.filter(function (f) { return f.codigo.indexOf(d.code + '-') === 0; }).length);
       else if (d.calc === 'just_fotos') {
         var j = l.foto_just || {}, partes = [];

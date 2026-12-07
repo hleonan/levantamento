@@ -152,6 +152,22 @@
       }
       var sz = sizes[sizes.length - 1]; return { lines: fitLines(txt, w, max, sz, false), size: sz };
     }
+    /* até max linhas; passando, corta no fim de uma palavra e fecha com "... (texto completo no anexo)" (a última linha sempre cabe em w) */
+    var FIM_CORTE = '... (texto completo no anexo)';
+    function fitCorte(txt, w, max, sizes) {
+      for (var i = 0; i < sizes.length; i++) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(sizes[i]);
+        var ls = doc.splitTextToSize(partePalavras(t(txt), w), w);
+        if (ls.length <= max) return { lines: ls, size: sizes[i], cortou: false };
+      }
+      var sz = sizes[sizes.length - 1]; doc.setFont('helvetica', 'normal'); doc.setFontSize(sz);
+      var todas = doc.splitTextToSize(partePalavras(t(txt), w), w), out = todas.slice(0, max), ws = out[max - 1].split(' ');
+      while (ws.length > 1 && doc.getTextWidth(ws.join(' ').replace(/[ ,;:.\-]+$/, '') + FIM_CORTE) > w) ws.pop();
+      var tx = ws.join(' ').replace(/[ ,;:.\-]+$/, '');
+      while (tx.length > 1 && doc.getTextWidth(tx + FIM_CORTE) > w) tx = tx.slice(0, -1);
+      out[max - 1] = tx + FIM_CORTE;
+      return { lines: out, size: sz, cortou: true };
+    }
     function fitValor(txt, w, maxSize, minSize) {
       var sz = maxSize; txt = t(txt);
       doc.setFont('helvetica', 'bold');
@@ -253,15 +269,27 @@
     ['c8_01', 'c8_02', 'c8_03'].forEach(function (k) {
       marcadas.forEach(function (id) { var S2 = (AR[id] || {}).dados || {}; if (S2[k] && !semProb.test(String(S2[k]).trim())) probs.push('(' + LV.areaCurto(model, id) + ') ' + String(S2[k]).trim()); });
     });
+    /* a capa precisa deixar lugar para a seção Fotos: se os textos não couberem com 4 linhas cada, todos passam a 3 e depois a 2 linhas */
+    var MAX_LINHAS = 4;
+    function alturaLista(itens, ml) {
+      var a = 5.2 + 1.5;
+      if (!itens.length) return a + 1;
+      itens.slice(0, 3).forEach(function (txt, i) { var f = fitCorte((i + 1) + '. ' + txt, CW - 6, ml, [8.5, 7.5]); a += f.lines.length * f.size * 0.3528 * 1.3 + 1.5; });
+      return a;
+    }
+    for (var ml0 = 4; ml0 >= 2; ml0--) {
+      MAX_LINHAS = ml0;
+      if (y + alturaLista(provs, ml0) + alturaLista(probs, ml0) + 1 + 8.5 + 9 <= PH - 16) break;
+    }
     function listaCapa(titulo, itens, vazio) {
       doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(80, 92, 104); doc.text(t(titulo), M, y + 3); y += 5.2;
       if (!itens.length) { doc.setFont('helvetica', 'italic'); doc.setFontSize(8.5); doc.setTextColor(100, 112, 124); doc.text(t(vazio), M + 1, y + 3); y += 6; return; }
       itens.slice(0, 3).forEach(function (txt, i) {
-        /* corpo 8,5; se passar de 3 linhas, 7,5; se ainda passar, corta no fim de uma palavra com reticências (nunca no meio da palavra) */
-        var f = fitPara((i + 1) + ". " + txt, CW - 2, 2, [8.5, 7.5]);
+        /* até 4 linhas (corpo 8,5; se passar, 7,5); passando ainda, corta no fim de uma palavra e termina com "(texto completo no anexo)". Folga na margem direita. */
+        var f = fitCorte((i + 1) + '. ' + txt, CW - 6, MAX_LINHAS, [8.5, 7.5]);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(f.size); doc.setTextColor.apply(doc, TXT);
         var lh = f.size * 0.3528 * 1.3;
-        f.lines.forEach(function (l, j) { doc.text(l, M + 1, y + 3 + j * lh); }); y += f.lines.length * lh + 1.5;
+        f.lines.forEach(function (l, j) { doc.text(l, M + 2, y + 3 + j * lh); }); y += f.lines.length * lh + 1.5;
       });
       y += 1.5;
     }

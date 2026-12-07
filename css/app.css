@@ -481,3 +481,58 @@ body.rodape-2{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
 @media (max-width:380px){
   .stepper input{font-size:1.05rem;padding-left:0;padding-right:0;letter-spacing:-.02em}
 }
+
+/* ---------- versão 4.2.0: rodada 2 da auditoria ---------- */
+.volta-conf{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 2px -6px;padding:0 10px 0 6px;font-weight:700;font-size:.92rem;color:var(--navy-2);text-decoration:none}
+.volta-conf span{display:inline-flex}
+.lev .corr-aviso{margin:4px 0 2px;color:var(--am);font-weight:600}
+.lev .meta.inicio{margin:0 0 4px}
+/* telas mais baixas: espaçamentos menores, total calculado na linha do título, opções mais baixas */
+.gr-head{display:flex;gap:4px 10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.gr-head .gr-ttl{flex:1 1 55%;min-width:0}
+.gr-head .gtotal{flex:none;margin:0;padding:0;border:0;font-size:.875rem;white-space:nowrap}
+.gr-head .gtotal b{font-size:1rem}
+.gr{padding:8px 12px;margin:0 0 .5rem}
+.gcells{margin-top:.25rem;gap:8px}
+.gr-hint{margin:0 0 .25rem;line-height:1.3}
+.q{margin:0 0 1rem}
+.q-hint{margin:0 0 .35rem;line-height:1.35}
+.opt{min-height:46px;padding-top:8px;padding-bottom:8px}
+.opts{gap:6px}
+.stepper input,.step-btn{min-height:46px}
+.step-btn{width:46px}
+.sec-title{margin:.9rem 0 .25rem;padding-top:.6rem}
+.cel-lab{margin:0 0 1px}
+@media (max-width:340px){
+  .q{margin:0 0 .7rem}
+  .q-label{font-size:.95rem;line-height:1.25;margin-bottom:.2rem}
+  .q-hint{font-size:.85rem;margin-bottom:.3rem}
+  h1{font-size:1.15rem}
+  .lead{margin-bottom:.35rem}
+  .copiar-box{margin:.1rem 0 .5rem}
+  .opt{min-height:44px;padding-top:6px;padding-bottom:6px}
+  .stepper input,.step-btn{min-height:44px}
+  .step-btn{width:44px}
+  .gr{padding:8px 6px}
+  .gcells{gap:6px}
+  .gr-head .gr-ttl{flex-basis:100%}
+  .gr-head .gtotal{flex-basis:100%;margin-top:-2px}
+}
+.copiar-box .btn{min-height:46px;padding-top:6px;padding-bottom:6px;margin-top:4px}
+@media (max-width:340px){
+  textarea{min-height:64px;padding-top:8px;padding-bottom:8px}
+  .gr{margin-bottom:.4rem}
+  .sec-title{margin-top:.7rem;padding-top:.5rem}
+  .gr-head .gtotal{margin-top:-4px}
+}
+/* conferência: cartão de etapa fechado em uma linha */
+.res-et{margin:0 0 .5rem}
+.res-et>summary.cab{min-height:48px;padding:6px 12px}
+.res-et .cab h2{flex:1;min-width:0;font-size:.98rem}
+.res-et .cab-tags{margin:0;flex:none;flex-wrap:nowrap}
+.res-et .cab-tags .tag{padding:5px 8px 5px 7px;font-size:.8rem;white-space:nowrap}
+.res-corpo .cont{margin:0 0 6px}
+.res-et .alt{margin-top:2px}
+.achados{padding:10px 12px;margin:0 0 .7rem}
+.alert{margin:0 0 .7rem}
+.pend{padding:6px 0}

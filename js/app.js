@@ -418,7 +418,7 @@
     render([topbar({ titulo: 'Ajuda', voltar: '/' }), h('main', { class: 'wrap' },
       bloco(sp.howto.title, sp.howto.items), bloco('Regras de conduta', sp.intro.rules),
       h('section', { class: 'info-card' }, h('h2', { text: 'Neste aplicativo' }),
-        h('p', { text: 'Tudo é salvo no aparelho a cada resposta. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, a localização do celular e as somas: não precisa preencher. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria; cubra os rostos e as placas de veículos em cada foto antes de salvar. Um levantamento em andamento pode ser apagado, com as fotos dele, em Levantamentos realizados (Apagar rascunho). Depois de enviar, o botão Corrigir reabre o levantamento. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
+        h('p', { text: 'Tudo é salvo no aparelho a cada resposta. Sem internet, o levantamento e o PDF funcionam normalmente; o envio acontece sozinho quando a conexão voltar. O aplicativo grava as horas, a localização do celular e as somas: não precisa preencher. Nunca registre nome, documento, CPF ou placa de quem é atendido. As fotos podem ser tiradas pela câmera ou escolhidas na galeria; cubra os rostos e as placas de veículos em cada foto antes de salvar. Um levantamento em andamento pode ser apagado, com as fotos dele, em Levantamentos realizados (Apagar rascunho). Depois de enviar, o botão Corrigir reabre o levantamento; o enviado continua valendo na CGIS até você reenviar, e Desistir da correção devolve o levantamento ao estado enviado. O código de acesso tem 12 letras e números e pode ser digitado em maiúsculas ou minúsculas, com ou sem hífen. Não digite o nome junto com o código.' })))]);
   }
 
   /* ---------- Início ---------- */
@@ -497,10 +497,13 @@
       var cards = ls.length ? ls.map(function (l) {
         var st = l.situacao, atual = l.versao_instrumento === S.model.spec.version;
         var pode = atual && st !== 'rascunho', rasc = st === 'rascunho' && atual, pct = rasc ? progTotal(l) : 0;
+        var jaEnviado = foiEnviado(l), corrAnd = rasc && jaEnviado;
         return h('div', { class: 'lev', 'data-id': l.id },
           h('div', { class: 'lt' }, h('b', { text: l.unidade.nome || '(sem nome)' }), atual ? tag(st) : tag('anterior')),
           h('div', { class: 'meta', text: [l.unidade.municipio || '', l.dados.c1_18 ? 'visita ' + l.dados.c1_18 : '', l.levantado_por ? 'por ' + l.levantado_por : ''].filter(Boolean).join(' · ') }),
+          st === 'rascunho' && l.criado_em ? h('div', { class: 'meta inicio', text: 'Iniciado em ' + fmtDiaHora(l.criado_em) }) : null,
           h('div', { class: 'sit', text: situacaoTxt(l, atual) }),
+          corrAnd ? h('div', { class: 'hint corr-aviso', text: (l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em)) ? 'Correção em andamento; o levantamento enviado continua valendo na CGIS até você reenviar.' : 'Correção em andamento. A CGIS ainda não recebeu este levantamento; reenvie para concluir.' }) : null,
           rasc ? barra(pct) : null,
           st === 'aguardando' && l.ultimo_erro ? h('div', { class: 'hint', text: 'Último erro: ' + LV.msgErro(l.ultimo_erro) }) : null,
           fm[l.id] && fm[l.id].enviadas < fm[l.id].total ? h('div', { class: 'hint ambar', text: 'Enviado, fotos a caminho (' + fm[l.id].enviadas + ' de ' + fm[l.id].total + ')' }) : null,
@@ -508,7 +511,8 @@
           h('div', { class: 'acoes' },
             h('a', { class: 'btn' + (rasc ? '' : ' sec'), href: '#/lev/' + l.id, 'data-abrir': l.id }, rasc ? 'Continuar' : 'Abrir'),
             pode ? h('button', { type: 'button', class: 'btn sec corrigir', 'data-corrigir': l.id, onclick: function () { corrigir(l.id); } }, ico('edit'), 'Corrigir') : null,
-            st === 'rascunho' ? h('button', { type: 'button', class: 'btn sec danger apagar-rasc', 'data-apagar-rascunho': l.id, onclick: function () { apagaRascunho(l); } }, 'Apagar rascunho') : null));
+            st === 'rascunho' && !jaEnviado ? h('button', { type: 'button', class: 'btn sec danger apagar-rasc', 'data-apagar-rascunho': l.id, onclick: function () { apagaRascunho(l); } }, 'Apagar rascunho') : null,
+            corrAnd && l.antes_correcao ? h('button', { type: 'button', class: 'btn sec desistir', 'data-desistir': l.id, onclick: function () { desisteCorrecao(l); } }, 'Desistir da correção') : null));
       }) : h('div', { class: 'vazio' }, ico('file', 'lg'), h('p', { text: 'Nenhum levantamento neste aparelho ainda. Volte ao início e toque em Iniciar levantamento.' }));
       render([topbar({ titulo: 'Levantamentos realizados', voltar: '/' }), h('main', { class: 'wrap' },
         avisoAtualiza(),
@@ -531,14 +535,48 @@
       });
     });
   }
-  /* Corrigir: reabre o mesmo levantamento (mesmo id); ao enviar de novo grava na mesma linha da planilha */
+  /* levantamento que já passou por uma finalização (ou foi recebido): apagar o rascunho reaberto perderia o que a CGIS já tem */
+  function foiEnviado(l) { return !!(l.primeira_finalizacao_em || l.enviado_em || (l.reaberturas && l.reaberturas.length)); }
+  var AID_FOTOS_ANTES = ':fotos-antes';
+  /* Corrigir: reabre o mesmo levantamento (mesmo id); ao enviar de novo grava na mesma linha da planilha.
+     Antes de reabrir guarda, só neste aparelho, uma cópia do estado enviado (antes_correcao, mais as fotos nos anexos): "Desistir da correção" volta a ele. Nada disso vai no envio. */
   function corrigir(id) {
-    return LV.confirma({ titulo: 'Corrigir este levantamento?', texto: 'Ele será reaberto e será preciso enviar de novo.', ok: 'Corrigir' }).then(function (sim) {
+    return LV.confirma({ titulo: 'Corrigir este levantamento?', texto: 'Ele será reaberto e será preciso enviar de novo. O que já foi enviado continua valendo na CGIS até você reenviar. Se mudar de ideia, use Desistir da correção na lista.', ok: 'Corrigir' }).then(function (sim) {
       if (!sim) return;
       return LV.db.getLev(id).then(function (l) {
         if (!l || l.situacao === 'rascunho') return;
-        l.situacao = 'rascunho'; (l.reaberturas = l.reaberturas || []).push(new Date().toISOString()); l.proxima_tentativa = null; l.passo = 'e/chegada/1';
-        return LV.db.putLev(l).then(function () { S.cur = l; go('/lev/' + id + '/confira'); });
+        return LV.db.fotosDe(id).then(function (fs) {
+          if (!l.antes_correcao) {
+            var cp = JSON.parse(JSON.stringify(l)); delete cp.antes_correcao;
+            l.antes_correcao = cp;
+            return LV.db.putAnexo({ aid: id + AID_FOTOS_ANTES, levId: id, fotos: fs, criado_em: new Date().toISOString() });
+          }
+        }).then(function () {
+          l.situacao = 'rascunho'; (l.reaberturas = l.reaberturas || []).push(new Date().toISOString()); l.proxima_tentativa = null; l.passo = 'e/chegada/1';
+          return LV.db.putLev(l).then(function () { S.cur = l; go('/lev/' + id + '/confira'); });
+        });
+      });
+    });
+  }
+  /* Desistir da correção: devolve o levantamento ao estado enviado que existia ao tocar em Corrigir (dados, fotos, situação) */
+  function desisteCorrecao(l) {
+    return LV.confirma({ titulo: 'Desistir da correção?', texto: 'O que você mudou desde que tocou em Corrigir será descartado e o levantamento volta ao estado em que foi enviado, com as fotos de antes. A CGIS continua com a versão enviada.', ok: 'Desistir da correção', cancelar: 'Continuar corrigindo', perigo: true }).then(function (sim) {
+      if (!sim) return;
+      return LV.db.getLev(l.id).then(function (atual) {
+        var snap = atual && atual.antes_correcao; if (!snap || atual.situacao !== 'rascunho') return;
+        return LV.db.getAnexo(l.id + AID_FOTOS_ANTES).then(function (a) {
+          var fotos = a && a.fotos;
+          var fotosP = fotos ? LV.db.delFotosDe(l.id).then(function () { return Promise.all(fotos.map(function (f) { return LV.db.putFoto(f); })); }) : Promise.resolve();
+          return fotosP.then(function () { return LV.db.delAnexo(l.id + AID_FOTOS_ANTES); });
+        }).then(function () {
+          var volta = JSON.parse(JSON.stringify(snap)); delete volta.antes_correcao;
+          return LV.db.putLev(volta);
+        }).then(function () {
+          if (S.cur && S.cur.id === l.id) { S.cur = null; S.fotos = []; }
+          toast('Correção descartada. O levantamento voltou ao estado enviado.', 4000);
+          if (naLista()) vLista(); else go('/lista');
+          LV.enviarPendentes(false);
+        });
       });
     });
   }
@@ -803,8 +841,12 @@
   function linhaGrade(r, store, it) {
     var box = h('div', { class: 'gr', 'data-row': r.code }), dc = r.cells.filter(function (d) { return d.calc === 'dif'; })[0];
     if (dc) box.setAttribute('data-dif', dc.key);
-    add(box, [h('div', { class: 'gr-ttl' }, r.label, !r.obrig && !r.soma_de && !r.cgis && !it.sel ? tagOpc() : null), r.hint ? h('div', { class: 'gr-hint', text: LV.clean(r.hint) }) : null]);
     var ent = r.cells.filter(function (d) { return !d.calc; }), calc = r.cells.filter(function (d) { return d.calc; });
+    var totEl = calc.length ? h('div', { class: 'gtotal' }, calc.map(function (d) {
+      return h('span', null, (d.colLabel || 'Total') + ': ', h('b', { class: 'num', 'data-calc': d.key, id: 'f-' + d.key, text: txtCalc(d, store) }));
+    })) : null;
+    /* o total calculado (ex.: Funcionando) fica na linha do título: uma linha a menos por item */
+    add(box, [h('div', { class: 'gr-head' }, h('div', { class: 'gr-ttl' }, r.label, !r.obrig && !r.soma_de && !r.cgis && !it.sel ? tagOpc() : null), totEl), r.hint ? h('div', { class: 'gr-hint', text: LV.clean(r.hint) }) : null]);
     var cel = h('div', { class: 'gcells' + (ent.length === 1 ? ' um' : '') });
     ent.forEach(function (d) {
       var larga = d.kind === 'sel' || d.kind === 'txt' || d.kind === 'text' || d.kind === 'long' || d.kind === 'mesano';
@@ -815,9 +857,6 @@
       cel.appendChild(c);
     });
     if (ent.length) box.appendChild(cel);
-    if (calc.length) box.appendChild(h('div', { class: 'gtotal' }, calc.map(function (d) {
-      return h('span', null, (d.colLabel || 'Total') + ': ', h('b', { class: 'num', 'data-calc': d.key, id: 'f-' + d.key, text: txtCalc(d, store) }));
-    })));
     if (dc) pintaDefeitoLinha(box, store, dc);
     return box;
   }
@@ -1029,7 +1068,7 @@
     return h('details', { class: 'disc', id: 'cadastro' }, h('summary', { text: 'Ver o cadastro da unidade' }), h('div', { class: 'corpo' }, lista(pares)));
   }
   function temDadosLinha(r, store) { return r.cells.some(function (c) { var v = store[c.key]; return v !== undefined && v !== ''; }); }
-  /* "Copiar da área anterior": copia as respostas da diretoria concluída por último (elas abrem em qualquer ordem).
+  /* "Copiar de <área>": copia as respostas da diretoria concluída por último (elas abrem em qualquer ordem).
      Só o que se repete de verdade (empresas prestadoras e horários). Nunca copia contagem física (pessoas, supervisores, equipamentos). */
   function areaAnterior(areaId) {
     var l = S.cur, ord = LV.areasMarcadas(l, S.model).filter(function (id) { return id !== areaId && LV.areaConcluida(l, id); });
@@ -1052,44 +1091,59 @@
     return h('div', { class: 'copiar-box' },
       h('button', { type: 'button', class: 'btn sec', id: 'btn-copiar-' + it.rows[0].code.replace('.', '_'), 'data-copiar': ant, onclick: function () {
         var dst0 = LV.areaDados(S.cur, areaId, true), digitado = ks.some(function (k) { return preenchido(dst0[k]); });
-        LV.confirma({ titulo: 'Copiar da área anterior?', texto: (digitado ? 'Esta parte já tem respostas digitadas. Copiar troca todas pelas de ' + nome + '. ' : 'As respostas desta parte serão copiadas de ' + nome + '. ') + 'Depois você pode alterar o que for diferente.', ok: 'Copiar' }).then(function (ok) {
+        LV.confirma({ titulo: 'Copiar de ' + nome + '?', texto: (digitado ? 'Esta parte já tem respostas digitadas. Copiar troca todas pelas de ' + nome + '. ' : 'As respostas desta parte serão copiadas de ' + nome + '. ') + 'Depois você pode alterar o que for diferente.', ok: 'Copiar' }).then(function (ok) {
           if (!ok) return;
           var dst = LV.areaDados(S.cur, areaId, true);
           ks.forEach(function (k) { dst[k] = src[k]; });
           LV.deriva(S.cur, S.fotos, S.model);
           recarregaTela().then(function () { toast('Respostas copiadas de ' + nome + '. Confira e altere o que for diferente.', 4500, true); });
         });
-      } }, ico('file'), 'Copiar da área anterior'),
-      h('p', { class: 'hint', text: 'Copia as empresas e os horários de ' + nome + '. Os números (pessoas, supervisores) não são copiados. Você pode alterar depois.' }));
+      } }, ico('file'), 'Copiar de ' + nome),
+      h('p', { class: 'hint', text: 'Copia empresas e horários. Números não são copiados.' }));
   }
   /* Equipamento compartilhado: o equipamento é o mesmo da diretoria anterior, então aqui fica 0 em todas as linhas (não conta de novo) */
+  var FRASE_COMPART = 'Equipamentos de apoio compartilhados com ';
   function botaoCompartilhado(it, areaId, ant) {
-    var nome = LV.areaCurto(S.model, ant), l = S.cur, marcado = !!(l.compart && l.compart[areaId] === ant);
+    var nome = LV.areaCurto(S.model, ant), l = S.cur, marcado = !!(l.compart && l.compart[areaId] === ant), frase = FRASE_COMPART + nome;
     var ks = [];
     it.rows.forEach(function (r) { if (!LV.naArea(r, areaId, l)) return; r.cells.forEach(function (d) { if (!d.calc) ks.push(d.key); }); });
     if (!ks.length) return null;
+    /* o registro fica no campo de observações dos equipamentos (3.27, que já existe na tela e no envio), não em chave nova */
+    var OBS = 'c3_27', obsOk = !!S.model.afields[OBS] && LV.naArea(S.model.afields[OBS], areaId, l);
+    function poeFrase(dst) { if (!obsOk) return; var v = String(dst[OBS] || ''); if (v.indexOf(frase) >= 0) return; dst[OBS] = v.trim() ? v.replace(/\s+$/, '') + '\n' + frase : frase; }
     function aplica() {
-      var dst = LV.areaDados(l, areaId, true), antes = {}, antesFlag = l.compart ? l.compart[areaId] : undefined;
+      var dst = LV.areaDados(l, areaId, true), antes = {}, antesFlag = l.compart ? l.compart[areaId] : undefined, antesObs = dst[OBS];
       ks.forEach(function (k) { antes[k] = dst[k]; dst[k] = '0'; });
+      poeFrase(dst);
       (l.compart = l.compart || {})[areaId] = ant;
       LV.deriva(l, S.fotos, S.model);
       recarregaTela().then(function () {
         toastDesfazer('Marcado como compartilhado com ' + nome + ': 0 em todas as linhas.', function () {
           var d2 = LV.areaDados(l, areaId, true);
           ks.forEach(function (k) { if (antes[k] === undefined) delete d2[k]; else d2[k] = antes[k]; });
+          if (obsOk) { if (antesObs === undefined) delete d2[OBS]; else d2[OBS] = antesObs; }
           if (antesFlag === undefined) delete l.compart[areaId]; else l.compart[areaId] = antesFlag;
           LV.deriva(l, S.fotos, S.model);
           recarregaTela().then(function () { toast('Desfeito.', 2500, true); });
         }, 9000);
       });
     }
-    return h('div', { class: 'copiar-box' },
+    /* a marca e a dica acompanham os números: com 0 em tudo vale "Marcado"; se alguém digitar por cima, a dica avisa em vez de sumir */
+    function textoDica() {
+      var dstAtual = (l.areas && l.areas[areaId] && l.areas[areaId].dados) || {}, comNumero = ks.some(function (k) { return preenchido(dstAtual[k]) && String(dstAtual[k]).trim() !== '0'; });
+      if (!(l.compart && l.compart[areaId] === ant)) return 'Use se são os mesmos equipamentos de ' + nome + '. Marca 0 nas linhas e anota nas observações.';
+      return comNumero ? 'Marcado como compartilhado com ' + nome + ', mas há números acima de 0 aqui. Confira.'
+        : 'Contados em ' + nome + '; aqui ficam com 0. Anotado nas observações.';
+    }
+    var dicaEl = h('p', { class: 'hint', id: 'compart-dica', text: textoDica() });
+    dicaEl._atualiza = function () { dicaEl.textContent = textoDica(); };
+    return h('div', { class: 'copiar-box' + (marcado ? ' marcado' : '') },
       h('button', { type: 'button', class: 'btn sec', id: 'btn-compartilhado-' + it.rows[0].code.replace('.', '_'), 'data-compartilhado': ant, onclick: function () {
         var dst = LV.areaDados(l, areaId, true), digitado = ks.some(function (k) { return preenchido(dst[k]) && String(dst[k]).trim() !== '0'; });
         if (!digitado) return aplica();
         LV.confirma({ titulo: 'Marcar como compartilhado?', texto: 'Esta parte já tem números digitados. Marcar como compartilhado com ' + nome + ' troca todos por 0. Dá para desfazer logo em seguida.', ok: 'Trocar por 0' }).then(function (ok) { if (ok) aplica(); });
-      } }, ico('file'), 'Equipamento compartilhado com ' + nome + ' (não contar de novo)'),
-      h('p', { class: 'hint', text: marcado ? 'Marcado: estes equipamentos foram contados em ' + nome + ', e aqui ficam com 0.' : 'Use quando estes equipamentos são os mesmos de ' + nome + ' (mesmo balcão ou sala). Marca 0 em todas as linhas desta parte, para não contar duas vezes.' }));
+      } }, ico(marcado ? 'check' : 'file'), marcado ? 'Compartilhado com ' + nome : 'Compartilhado com ' + nome + ' (não contar de novo)'),
+      dicaEl);
   }
   function corpoItens(items, store, areaId, body, regua) {
     var l = S.cur;
@@ -1177,10 +1231,18 @@
     if (!v) return null;
     tr.forEach(function (e, k) { if (e.id === v.id) i = k; });
     if (i < 0) return null;
-    return { i: i, total: tr.length, et: tr[i], pct: Math.round(100 * (i + (v.n - 1) / (v.telas || 1)) / tr.length) };
+    var tot = totalEtapas();
+    return { i: i, total: tot, et: tr[i], pct: Math.round(100 * (i + (v.n - 1) / (v.telas || 1)) / tot) };
   }
-  /* antes de marcar o que funciona na unidade a trilha ainda não tem tamanho: mostra só "Etapa 1" */
-  function subTxt(p) { return S.cur && (S.cur.dados.c1_30 || S.cur.dados.c1_14 === 'Sem funcionamento') ? 'Etapa ' + (p.i + 1) + ' de ' + p.total : 'Etapa ' + (p.i + 1); }
+  /* Antes de marcar o que funciona na unidade (1.30) a trilha ainda não tem as diretorias: o total é uma estimativa pelo tipo da unidade
+     (CIRETRAN 2 diretorias, Rio Poupa Tempo 3, os demais 1), ajustada na hora em que a pessoa marca 1.30 ou Sem funcionamento. */
+  var DIRS_ESTIMADAS = { 'CIRETRAN': 2, 'Rio Poupa Tempo': 3 };
+  function totalEtapas() {
+    var l = S.cur, n = trilha().length;
+    if (!l || l.dados.c1_30 || l.dados.c1_14 === 'Sem funcionamento') return n;
+    return n + (DIRS_ESTIMADAS[l.tipo_unidade] || 1);
+  }
+  function subTxt(p) { return 'Etapa ' + (p.i + 1) + ' de ' + p.total; }
   /* itens pendentes da tela que está aberta (sem a conclusão da etapa) */
   function pendsDaTela() {
     var v = S.vista; if (!v) return [];
@@ -1211,11 +1273,14 @@
     return partes.join(' · ');
   }
   function atualizaTopo() {
+    var v0 = S.vista, et0 = v0 && trilha().filter(function (e) { return e.id === v0.id; })[0];
+    if (et0) v0.telas = telasDe(et0).length;   /* o número de telas da etapa muda na hora (ex.: Sem funcionamento tira a tela 4 da Chegada) */
     var p = posicao(); if (!p) return;
     var ln = document.getElementById('prog-linha'); if (ln) ln.textContent = linhaTxt();
     var sb = document.getElementById('top-sub'); if (sb) sb.textContent = subTxt(p);
     var b = document.querySelector('.top .prog'); if (b) { b.setAttribute('aria-valuenow', p.pct); b.firstChild.style.width = p.pct + '%'; }
     atualizaPendEtapa(); pintaFalta(); atualizaZerar();
+    var dc = document.getElementById('compart-dica'); if (dc && dc._atualiza) dc._atualiza();
   }
   /* quadro "Para concluir, resolva N pendências": a cada mudança de campo refaz a conta; zero tira o quadro e a mensagem do rodapé */
   /* o que o quadro mostra: respostas obrigatórias em branco viram UMA linha por tela ("Banheiros e água: 7 sem resposta", "Ir à tela"); o resto fica uma linha cada */
@@ -1386,7 +1451,8 @@
     if (n > 1) ant = btnLink('btn-ant', hrefEtapa(l, id, n - 1), 'Voltar', 'sec', 'back');
     else if (prevEt && prevEt.tipo !== 'conf') ant = btnLink('btn-ant', hrefEtapa(l, prevEt.id, telasDe(prevEt).length), 'Voltar', 'sec', 'back');
     else ant = btnLink('btn-ant', '#/', 'Início', 'sec', 'back');
-    var voltaConf = S.volta && S.volta.etapa === id ? btnLink('btn-volta-confira', '#/lev/' + l.id + '/confira', 'Voltar à conferência', 'sec', 'back') : null;
+    /* depois de Alterar na conferência: link pequeno no alto da tela (não ocupa uma linha do rodapé fixo) */
+    var voltaConf = S.volta && S.volta.etapa === id ? h('a', { class: 'volta-conf', id: 'btn-volta-confira', href: '#/lev/' + l.id + '/confira' }, ico('back', 'sm'), 'Voltar à conferência') : null;
     var prox, concl = LV.etapaConcluida(l, et), proxEt = proximaSugerida(tr, idx);
     if (n < telas.length) prox = btnLink('btn-prox', hrefEtapa(l, id, n + 1), 'Continuar', 'principal', 'fwd', true);
     else if (concl) prox = btnLink('btn-prox', proxEt.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, proxEt.id, 1), 'Continuar', 'principal', 'fwd', true);
@@ -1399,7 +1465,7 @@
     var faixa = n === 1 && S.faixaOk ? faixaOkEl(S.faixaOk) : null; S.faixaOk = '';
     var p = posicao();
     render([topbar({ titulo: et.curto || et.title, sub: subTxt(p), voltar: '/', mapa: true, pct: p.pct }),
-      h('main', { class: 'wrap' }, faixa, h('div', { id: 'pend-etapa' }), body, salvo), rodape(ant, prox, null, voltaConf)], voltaConf ? 2 : true);
+      h('main', { class: 'wrap' }, voltaConf, faixa, h('div', { id: 'pend-etapa' }), body, salvo), rodape(ant, prox, null)], true);
     pintaFalta();
     if (foco) setTimeout(function () { foca(foco); }, 50);
   }
@@ -1766,11 +1832,12 @@
       /* "Alterar a etapa" abre na tela da primeira resposta que o cartão mostra */
       var prim = res.filter(function (x) { return x.tela; })[0], telaAlt = prim ? prim.tela.n : 1;
       /* recolhido; abre sozinho só quando a etapa tem achado ou pendência (ou se a pessoa o tinha aberto antes de tocar em Alterar) */
-      var abre = !!comAchado[et.id] || !!comPend[et.id] || (restaura && !!(S.confAbertos || {})[et.id]);
+      var abre = !!comPend[et.id] || (restaura && !!(S.confAbertos || {})[et.id]);
+      /* fechado: uma linha só, título e situação (o achado já está resumido na lista de achados lá em cima) */
       var det = h('details', { class: 'res-et', 'data-etapa': et.id, open: abre ? true : null },
-        h('summary', { class: 'cab' }, h('span', { class: 'cab-tx' }, h('h2', { text: et.title }), h('span', { class: 'cont', text: contTxt }),
-          h('span', { class: 'cab-tags' }, comAchado[et.id] ? tagAlerta('Achado') : null, comPend[et.id] ? h('span', { class: 'tag pend-tag' }, ico('alert', 'sm'), 'Pendência') : tag(est)))),
-        h('div', { class: 'res-corpo' }, semNada ? h('p', { class: 'hint sem-resp', text: 'Etapa sem respostas' }) : (res.length || et.id === 'fotos' ? dl : null),
+        h('summary', { class: 'cab' }, h('h2', { text: et.title }),
+          h('span', { class: 'cab-tags' }, comPend[et.id] ? h('span', { class: 'tag pend-tag' }, ico('alert', 'sm'), 'Pendência') : (comAchado[et.id] ? tagAlerta('Achado') : tag(est)))),
+        h('div', { class: 'res-corpo' }, h('p', { class: 'cont', text: contTxt }), semNada ? h('p', { class: 'hint sem-resp', text: 'Etapa sem respostas' }) : (res.length || et.id === 'fotos' ? dl : null),
           h('a', { class: 'alt', 'data-alterar': et.id, href: hrefEtapa(l, et.id, telaAlt) + '?r=1', 'aria-label': 'Alterar ' + et.title, onclick: salvaPos }, ico('edit', 'sm'), 'Alterar a etapa')));
       return det;
     });
@@ -1798,6 +1865,7 @@
       l.versao_app = LV.APP_VERSION;
       l.situacao = 'finalizado'; l.finalizado_em = agoraIso; l.tentativas = 0; l.proxima_tentativa = null; l.ultimo_erro = '';
       l.pdf = LV.novoEstadoPdf(l);
+      if (l.antes_correcao) { delete l.antes_correcao; LV.db.delAnexo(l.id + AID_FOTOS_ANTES).catch(function () {}); }   /* a correção foi reenviada: a cópia do estado anterior não serve mais */
       LV.deriva(l, S.fotos, S.model);
       LV.getConfig().then(function (c) { if (c.url && c.token) l.situacao = 'aguardando'; }).then(save).then(function () {
         go('/lev/' + l.id + '/resumo'); LV.enviarPendentes(true);
