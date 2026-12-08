@@ -190,6 +190,13 @@ input.cod{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;lette
 .geo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:0 0 1.2rem}
 .geo.ok{border-color:var(--ok-line);background:#f6fbf8}
 .geo.sem{border-color:var(--am-line);background:#fffaf0}
+.geo.alerta{border-color:var(--am-line);background:var(--am-bg)}
+.geo.info{border-color:var(--navy-line);background:var(--navy-tint)}
+.geo.alerta b{color:var(--am)}.geo.info b{color:var(--navy)}
+.geo .geo-dist{font-weight:650;margin-top:4px;overflow-wrap:anywhere}
+.geo .hint{margin:2px 0 0}
+.geo .geo-resp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.geo .geo-resp .btn{flex:1 1 140px}
 .geo b{display:flex;gap:8px;align-items:center}
 .geo.ok b{color:var(--ok)}.geo.sem b{color:var(--am)}
 .geo .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px}

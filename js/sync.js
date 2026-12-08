@@ -113,7 +113,7 @@
     return conferindo;
   };
 
-  /* Listas vindas do servidor (empresas): guardadas em meta 'listas' */
+  /* Listas vindas do servidor (empresas e coordenadas das unidades): guardadas em meta 'listas' */
   LV.atualizaListas = function () {
     return cfg().then(function (c) {
       if (!c.url || !c.token) throw erro('sem_config');
@@ -132,7 +132,7 @@
     if (!forcar && cacheVer && cacheVer.url === c.url && Date.now() - cacheVer.em < 600000) return Promise.resolve(cacheVer.v);
     return LV.ping(c).then(function (j) {
       if (j.token_valido === false) throw erro('token_invalido');
-      var pv = String(j.versao || '1').split('.'), v = (parseInt(pv[0], 10) || 1) * 1000 + (parseInt(pv[1], 10) || 0);   /* 4.1.0 -> 4001 */
+      var pv = String(j.versao || '1').split('.'), v = (parseInt(pv[0], 10) || 1) * 1000 + (parseInt(pv[1], 10) || 0);   /* 4.3.0 -> 4003 */
       cacheVer = { url: c.url, em: Date.now(), v: v };
       return j.token_limpo ? LV.salvaConfig({ token: c.token }).then(function () { return v; }) : v;
     });
@@ -165,6 +165,7 @@
       criado_em: l.criado_em, primeira_finalizacao_em: l.primeira_finalizacao_em || l.finalizado_em, finalizado_em: l.finalizado_em, reaberturas: l.reaberturas || [],
       geo_lat: g && typeof g.lat === 'number' ? g.lat : '', geo_lon: g && typeof g.lon === 'number' ? g.lon : '',
       geo_precisao_m: g && typeof g.precisao_m === 'number' ? g.precisao_m : '', geo_em: g ? (g.em || '') : '',
+      geo_proposta: g && l.geo_proposta === 'sim' && (!LV.model || LV.geoAvalia(l).estado === 'fora') ? 'sim' : '',   /* posição nova dentro do raio: a proposta antiga não vale */
       dados: l.dados, areas: areasEnvio(l),
       fotos: fotos.map(function (f) { return { codigo: f.codigo }; })
     };
@@ -305,7 +306,7 @@
             if (parar) return;
             var precisaDados = l.situacao === 'finalizado' || l.situacao === 'aguardando';
             var novo = !V || l.versao_instrumento === V;
-            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 4001) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
+            var pre = novo ? (srv ? srv : (srv = versaoServidor(c, forcar).then(function (v) { if (v < 4003) throw erro('servidor_desatualizado'); }))) : Promise.resolve();
             var etapaDados = !precisaDados ? Promise.resolve(false) : pre.then(function () { return enviaUm(l, c); }).then(function () {
               l.situacao = 'enviado'; l.enviado_em = new Date().toISOString(); l.tentativas = 0; l.ultimo_erro = ''; l.proxima_tentativa = null;
               res.enviados++;

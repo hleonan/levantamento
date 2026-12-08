@@ -1,6 +1,6 @@
 {
  "title": "Relatório de Levantamento da Unidade de Atendimento",
- "version": "4.1",
+ "version": "4.3",
  "teste": {
   "ativo": true,
   "texto": "TESTE: sem validade"
@@ -98,15 +98,15 @@
     "Contratos, termos de cessão e área administrativa"
    ],
    [
-    "Servidores lotados, por vínculo (4.01 a 4.03)",
+    "Servidores lotados, por vínculo (4.01, 4.33, 4.03 e 4.02)",
     "Extração mais recente de lotação da Coordenadoria de Gestão de Pessoas - CGP"
    ],
    [
-    "Postos contratados, por área de serviço (4.21 a 4.25, 4.05 e 4.06)",
+    "Postos contratados, por empresa (4.21, 4.24, 4.22, 4.34, 4.23, 4.25, 4.05 e 4.06)",
     "Gestores dos contratos"
    ],
    [
-    "Serviços previstos na Carta de Serviços (5.01 a 5.07)",
+    "Serviços previstos na Carta de Serviços, por área (5.30)",
     "Carta de Serviços ao Usuário do DETRAN-RJ"
    ],
    [
@@ -145,7 +145,7 @@
    ],
    [
     "Chegada",
-    "o aplicativo grava a data, a hora e a localização do celular (o GPS funciona sem internet). Você confirma os dados da unidade e marca o que funciona nela: Habilitação, Veículos, Identificação civil, SAT, CIRETRAN."
+    "o aplicativo grava a data, a hora e a localização do celular (o GPS funciona sem internet) e mostra a distância até o endereço cadastrado da unidade. Você confirma os dados da unidade e marca o que funciona nela: Habilitação, Veículos, Identificação civil, SAT, CIRETRAN."
    ],
    [
     "Uma etapa para cada item marcado",
@@ -153,7 +153,7 @@
    ],
    [
     "A unidade como um todo",
-    "depois das etapas de cada item, vêm mobiliário e conforto, infraestrutura, tecnologia geral, apoio do prédio, fotos e avisos. O que é do prédio é contado uma só vez."
+    "depois das etapas de cada item, vêm mobiliário e conforto, infraestrutura, sistemas, internet e insumos, apoio do prédio, fotos e avisos. O que é do prédio é contado uma só vez."
    ],
    [
     "Confira antes de enviar",
@@ -1248,40 +1248,58 @@
   },
   {
    "id": "te1",
-   "title": "Tecnologia geral",
-   "lead": "Conte o total de itens na unidade inteira e quantos estão com defeito. Se não houver, digite 0.",
+   "title": "Sistemas, internet e insumos",
+   "lead": "Vale para a unidade inteira. Registre o que você viu na visita e o que a chefia informou.",
    "groups": [
     {
-     "type": "grid",
-     "cols": [
-      "Total",
-      "Funcionando",
-      "Com defeito"
-     ],
-     "ids": [
-      1,
-      2,
-      3
-     ],
-     "cell": "num",
+     "type": "fields",
+     "subtitle": "Internet",
      "rows": [
       {
-       "code": "3.11",
-       "label": "Computadores administrativos",
-       "kind": "txt",
+       "code": "3.30",
+       "label": "A internet funcionou durante a visita?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Lenta",
+        "Caiu"
+       ],
+       "when": {
+        "key": "c1_14",
+        "not_in": [
+         "Sem funcionamento"
+        ]
+       },
        "obrig": true,
-       "nota_dic": "Desde a versão 4.1 é contado uma só vez, para a unidade inteira (na 4.0 era contado em cada área)."
+       "res": true,
+       "curto": "Internet na visita",
+       "alerta": [
+        "Lenta",
+        "Caiu"
+       ],
+       "nota_dic": "Novo na 4.3."
+      },
+      {
+       "code": "3.31",
+       "label": "De quem é a internet?",
+       "kind": "sel",
+       "opts": [
+        "Própria do DETRAN",
+        "Rateio, compartilhada com prefeitura, condomínio ou outro órgão",
+        "Outra",
+        "Não soube informar"
+       ],
+       "hint": "Rateio: a conta é dividida com a prefeitura, o condomínio ou outro órgão.",
+       "obrig": true,
+       "res": true,
+       "curto": "Internet é de",
+       "nota_dic": "Novo na 4.3. A base da CGIS tem \"Quem paga a internet\" (2.04), preenchida depois; esta resposta de campo serve de confronto."
       }
-     ],
-     "dif": {
-      "col": 2,
-      "total": 1,
-      "menos": 3
-     }
+     ]
     },
     {
      "type": "fields",
-     "subtitle": "Sistema e insumos",
+     "subtitle": "Sistema e papel",
      "rows": [
       {
        "code": "3.22",
@@ -1375,7 +1393,7 @@
   {
    "id": "ap1a",
    "title": "Pessoas do prédio",
-   "lead": "Quem está aqui hoje. Se não houver, digite 0.",
+   "lead": "Quem está aqui hoje, por empresa. Se não houver, digite 0.",
    "groups": [
     {
      "type": "grid",
@@ -1388,15 +1406,23 @@
      "cell": "num",
      "rows": [
       {
+       "code": "4.25",
+       "label": "TERA (recepção)",
+       "kind": "txt",
+       "res": true,
+       "obrig": true,
+       "nota_dic": "Na 4.3 a recepção saiu das áreas e passou para Pessoas do prédio (na 4.1 era 4.25 em cada área)."
+      },
+      {
        "code": "4.05",
-       "label": "Vigilância",
+       "label": "FXX (vigilância)",
        "kind": "txt",
        "res": true,
        "obrig": true
       },
       {
        "code": "4.06",
-       "label": "Limpeza",
+       "label": "Rio Shop (limpeza)",
        "kind": "txt",
        "res": true,
        "obrig": true
@@ -1414,68 +1440,38 @@
        "obrig": true
       }
      ]
-    }
-   ]
-  },
-  {
-   "id": "ap1b",
-   "title": "Empresas do prédio",
-   "vazio": "Não há vigilância nem limpeza presentes, então não há empresa para informar. Toque em Continuar.",
-   "groups": [
+    },
     {
      "type": "fields",
+     "subtitle": "Empresa diferente da prevista",
      "rows": [
       {
-       "code": "4.10",
-       "label": "Empresa de vigilância",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
+       "code": "4.35",
+       "label": "Algum prestador de empresa diferente da prevista?",
+       "kind": "sel",
+       "opts": [
+        "Não",
+        "Sim"
        ],
-       "cols2": true,
-       "hint": "Marque uma ou mais. Só aparece quando há alguém presente.",
-       "when": {
-        "key": "c4_05_c2",
-        "gt": 0
-       },
-       "obrig": true
+       "opc": true,
+       "alerta": [
+        "Sim"
+       ],
+       "hint": "Previstas: TERA (recepção), FXX (vigilância), Rio Shop (limpeza), e nas áreas IBAP, MD, Montreal e Cix.",
+       "nota_dic": "Novo na 4.3. Substitui as perguntas de empresa por tipo de prestador (4.09, 4.10, 4.11)."
       },
       {
-       "code": "4.11",
-       "label": "Empresa de limpeza",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "cols2": true,
-       "hint": "Marque uma ou mais. Só aparece quando há alguém presente.",
-       "when": {
-        "key": "c4_06_c2",
-        "gt": 0
-       },
-       "obrig": true
-      },
-      {
-       "code": "4.32",
-       "label": "Outra empresa: nome e serviço",
+       "code": "4.36",
+       "label": "Qual empresa e em que função?",
        "kind": "txt",
+       "obrig": true,
        "when": {
-        "any": [
-         {
-          "key": "c4_10",
-          "has": "Outra (escrever abaixo)"
-         },
-         {
-          "key": "c4_11",
-          "has": "Outra (escrever abaixo)"
-         }
+        "key": "c4_35",
+        "in": [
+         "Sim"
         ]
        },
-       "obrig": true
+       "nota_dic": "Novo na 4.3."
       }
      ]
     }
@@ -1836,8 +1832,8 @@
   },
   {
    "id": "tec",
-   "title": "Tecnologia geral",
-   "curto": "Tecnologia",
+   "title": "Sistemas, internet e insumos",
+   "curto": "Sistemas e internet",
    "blocos": [
     "te1"
    ]
@@ -1847,8 +1843,7 @@
    "title": "Apoio do prédio",
    "curto": "Apoio",
    "blocos": [
-    "ap1a",
-    "ap1b"
+    "ap1a"
    ]
   },
   {
@@ -1907,8 +1902,28 @@
   {
    "id": "pes",
    "title": "Pessoas",
-   "lead": "Só números. Atendendo: no guichê agora.",
    "groups": [
+    {
+     "type": "fields",
+     "subtitle": "Onde fica a área",
+     "rows": [
+      {
+       "code": "4.37",
+       "label": "Onde fica esta área?",
+       "kind": "sel",
+       "obrig": true,
+       "res": true,
+       "curto": "Onde fica",
+       "opts": [
+        "No mesmo salão do atendimento principal",
+        "Em outro andar",
+        "Em outra sala ou bloco do mesmo prédio",
+        "Em outro prédio"
+       ],
+       "nota_dic": "Novo na 4.3."
+      }
+     ]
+    },
     {
      "type": "grid",
      "cols": [
@@ -1923,100 +1938,122 @@
      "rows": [
       {
        "code": "4.01",
-       "label": "Servidores efetivos do DETRAN-RJ",
+       "label": "Efetivos sem cargo em comissão",
        "kind": "txt",
-       "res": true,
-       "curto": "Servidores efetivos",
-       "obrig": "todas"
+       "obrig": "todas",
+       "res_grupo": "Servidores efetivos",
+       "nota_dic": "Na 4.3 o rótulo mudou (era \"Servidores efetivos do DETRAN-RJ\")."
       },
       {
-       "code": "4.02",
-       "label": "Servidores cedidos de outros órgãos",
+       "code": "4.33",
+       "label": "Efetivos com cargo em comissão",
        "kind": "txt",
-       "obrig": "todas"
+       "obrig": "todas",
+       "res_grupo": "Servidores efetivos",
+       "nota_dic": "Novo na 4.3."
       },
       {
        "code": "4.03",
-       "label": "Comissionados sem vínculo efetivo",
+       "label": "Extraquadro (comissionado sem vínculo)",
+       "kind": "txt",
+       "obrig": "todas",
+       "nota_dic": "Na 4.3 o rótulo mudou (era \"Comissionados sem vínculo efetivo\")."
+      },
+      {
+       "code": "4.02",
+       "label": "Cedidos de outros órgãos",
        "kind": "txt",
        "obrig": "todas"
       },
       {
        "code": "4.21",
-       "label": "Prestadores de veículos (guichê)",
+       "label": "IBAP (atendimento)",
        "kind": "txt",
+       "obrig": "todas",
        "so_areas": [
         "DRV",
-        "SAT",
         "CIRETRAN"
        ],
        "cobre": [
         "DRV"
+       ]
+      },
+      {
+       "code": "4.24",
+       "label": "IBAP (vistoria)",
+       "kind": "txt",
+       "obrig": "todas",
+       "so_areas": [
+        "DRV",
+        "CIRETRAN"
        ],
-       "obrig": "todas"
+       "cobre": [
+        "DRV"
+       ]
       },
       {
        "code": "4.22",
-       "label": "Prestadores de habilitação",
+       "label": "MD (habilitação)",
        "kind": "txt",
+       "obrig": "todas",
        "so_areas": [
         "HAB",
-        "SAT",
+        "CIRETRAN"
+       ],
+       "cobre": [
+        "HAB"
+       ]
+      },
+      {
+       "code": "4.34",
+       "label": "Montreal (biometria)",
+       "kind": "txt",
+       "obrig": "todas",
+       "so_areas": [
+        "HAB",
         "CIRETRAN"
        ],
        "cobre": [
         "HAB"
        ],
-       "obrig": "todas"
+       "nota_dic": "Novo na 4.3."
       },
       {
        "code": "4.23",
-       "label": "Prestadores de identificação civil",
+       "label": "Cix (identificação civil)",
        "kind": "txt",
+       "obrig": "todas",
        "so_areas": [
         "DIC",
-        "SAT",
         "CIRETRAN"
        ],
        "cobre": [
         "DIC"
-       ],
-       "obrig": "todas"
-      },
-      {
-       "code": "4.24",
-       "label": "Prestadores de vistoria (quem examina o veículo)",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ],
-       "cobre": [
-        "DRV"
-       ],
-       "obrig": "todas"
-      },
-      {
-       "code": "4.25",
-       "label": "Prestadores de recepção e orientação",
-       "kind": "txt",
-       "obrig": "todas"
+       ]
       },
       {
        "code": "4.04",
-       "label": "Total de prestadores, com a recepção",
+       "label": "Total de prestadores",
        "kind": "txt",
        "soma_de": [
         "4.21",
-        "4.22",
-        "4.23",
         "4.24",
-        "4.25"
+        "4.22",
+        "4.34",
+        "4.23"
        ],
-       "res": true
+       "so_areas": [
+        "HAB",
+        "DRV",
+        "DIC",
+        "CIRETRAN"
+       ],
+       "res": true,
+       "nota_dic": "Na 4.3 não inclui a recepção (que saiu das áreas) e não existe no SAT."
       }
-     ]
+     ],
+     "subtitle": "Pessoas da área",
+     "nota": "Conte quem trabalha em {area} e está aqui hoje. Atendendo: no guichê agora."
     },
     {
      "type": "fields",
@@ -2032,7 +2069,7 @@
   },
   {
    "id": "che",
-   "title": "Chefia e empresas",
+   "title": "Chefia e supervisores",
    "lead": "Chefe de outra unidade vale como sem chefia.",
    "groups": [
     {
@@ -2061,61 +2098,21 @@
     },
     {
      "type": "fields",
-     "subtitle": "Empresas prestadoras",
+     "subtitle": "Prestadores",
      "copiar": true,
      "rows": [
-      {
-       "code": "4.09",
-       "label": "Empresa dos prestadores",
-       "kind": "multi",
-       "opts_ref": "empresas",
-       "extra": [
-        "Outra (escrever abaixo)",
-        "Não sabe"
-       ],
-       "hint": "Marque uma ou mais. Só aparece quando há prestador presente.",
-       "obrig": true,
-       "when": {
-        "any": [
-         {
-          "key": "c4_21_c2",
-          "gt": 0
-         },
-         {
-          "key": "c4_22_c2",
-          "gt": 0
-         },
-         {
-          "key": "c4_23_c2",
-          "gt": 0
-         },
-         {
-          "key": "c4_24_c2",
-          "gt": 0
-         },
-         {
-          "key": "c4_25_c2",
-          "gt": 0
-         }
-        ]
-       },
-       "cols2": true,
-       "nota_dic": "Na 4.1 é uma só pergunta por diretoria (na 4.0 havia uma por tipo de prestador, de 4.26 a 4.29)."
-      },
-      {
-       "code": "4.31",
-       "label": "Outra empresa: nome e serviço",
-       "kind": "txt",
-       "when": {
-        "key": "c4_09",
-        "has": "Outra (escrever abaixo)"
-       }
-      },
       {
        "code": "4.15",
        "label": "Supervisores das empresas prestadoras presentes",
        "kind": "num",
-       "hint": "Quantidade. Se não houver, digite 0."
+       "hint": "Quantidade. Se não houver, digite 0.",
+       "so_areas": [
+        "HAB",
+        "DRV",
+        "DIC",
+        "CIRETRAN"
+       ],
+       "nota_dic": "Na 4.3 não existe no SAT, que não tem prestador."
       },
       {
        "code": "4.18",
@@ -2128,7 +2125,14 @@
        ],
        "alerta": [
         "Não"
-       ]
+       ],
+       "so_areas": [
+        "HAB",
+        "DRV",
+        "DIC",
+        "CIRETRAN"
+       ],
+       "nota_dic": "Na 4.3 não existe no SAT, que não tem prestador."
       }
      ]
     }
@@ -2137,135 +2141,133 @@
   {
    "id": "ser",
    "title": "Serviços oferecidos",
-   "lead": "Registre o que se oferece de fato hoje.",
+   "lead": "Marque o que a área faz de fato hoje.",
    "groups": [
     {
-     "type": "selgrid",
-     "cols": [
-      [
-       "Oferece?",
-       [
-        "Sim",
-        "Parcial",
-        "Não"
-       ]
-      ],
-      [
-       "Agendamento?",
-       [
-        "Sim",
-        "Misto",
-        "Não"
-       ]
-      ]
-     ],
-     "ids": [
-      1,
-      2
-     ],
-     "dep": [
-      {
-       "col": 2,
-       "de": 1,
-       "in": [
-        "Sim",
-        "Parcial"
-       ]
-      }
-     ],
+     "type": "fields",
      "rows": [
       {
-       "code": "5.01",
-       "label": "Licenciamento, CRLV, transferência e comunicação de venda",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
+       "code": "5.30",
+       "label": "Quais serviços esta área oferece hoje?",
+       "kind": "multi",
+       "opts_por_area": {
+        "HAB": [
+         "1ª habilitação",
+         "Renovação",
+         "2ª via",
+         "Adição de categoria",
+         "Mudança de categoria",
+         "Troca de permissão por definitiva",
+         "Alteração de dados",
+         "Prova teórica (com ACC)",
+         "Provas de reciclagem, atualização e cursos especializados"
+        ],
+        "DRV": [
+         "1ª licença",
+         "Transferência de propriedade",
+         "Transferência de jurisdição e troca de município",
+         "2ª via de documentos",
+         "Alteração de características",
+         "Retificação de dados",
+         "Baixa de gravame ou de veículo",
+         "ATPV-e",
+         "Troca de placa Mercosul",
+         "Cancelamento de certidão",
+         "Vistoria",
+         "Recursos e protocolo de infrações"
+        ],
+        "DIC": [
+         "Carteira de identidade (1ª via)",
+         "Carteira de identidade (2ª via)",
+         "Entrega do documento"
+        ],
+        "SAT": [
+         "Emissão de CRLV",
+         "DUDA, boletos e guias",
+         "Consulta e acompanhamento de processos",
+         "Abertura de processo administrativo no SEI (encaminha à CSD)",
+         "Comunicação de venda",
+         "Intenção de venda ATPV-e e 2ª via",
+         "Transferência de propriedade especial (T.P. especial)",
+         "Transferência de propriedade com troca de município, especial (T.P. município especial)",
+         "Transferência de jurisdição especial (T.J. especial)",
+         "Licenciamento anual"
+        ],
+        "CIRETRAN": [
+         "Emissão de CRLV",
+         "DUDA, boletos e guias",
+         "Consulta e acompanhamento de processos",
+         "Abertura de processo administrativo no SEI",
+         "Comunicação de venda (e cancelamento e alteração)",
+         "Intenção de venda ATPV-e (e cancelamento, 2ª via da ATPV-e e do código de segurança)",
+         "Transferência de propriedade comum",
+         "Transferência de propriedade com troca de município",
+         "Transferência de propriedade especial (DAP)",
+         "Transferência de jurisdição e mudança de município",
+         "1ª licença",
+         "Baixa e inclusão de alienação (gravame)",
+         "Cadastramento de placa de experiência ou fabricante",
+         "Troca de placa e mudança para placa única",
+         "Alteração de características, mudança de cor e transformação (categoria, combustível)",
+         "2ª via de CRV",
+         "Atualização cadastral, acerto de dados e prontuário",
+         "Remarcação de chassi, cadastramento e regularização de motor",
+         "Baixa de veículo",
+         "Recursos e protocolo de infrações"
+        ]
+       },
+       "extra": [
+        "Outro (escrever abaixo)"
        ],
-       "cobre": [
-        "DRV"
-       ],
-       "obrig": true
+       "obrig": true,
+       "res": true,
+       "curto": "Serviços oferecidos",
+       "hint": "Marque cada serviço que é feito aqui. O que não é feito, deixe sem marcar.",
+       "nota_dic": "Novo na 4.3. Substitui as linhas 5.01 a 5.07. A lista de opções muda conforme a área; vem separada por ponto e vírgula."
       },
       {
-       "code": "5.02",
-       "label": "Transferência de propriedade especial",
+       "code": "5.31",
+       "label": "Qual outro serviço?",
        "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ],
-       "cobre": [
-        "DRV"
-       ],
-       "obrig": true
+       "obrig": true,
+       "res": true,
+       "curto": "Outro serviço",
+       "when": {
+        "key": "c5_30",
+        "has": "Outro (escrever abaixo)"
+       }
       },
       {
-       "code": "5.03",
-       "label": "Renovação, 2ª via, mudança de categoria e exames de habilitação",
-       "kind": "txt",
-       "so_areas": [
-        "HAB",
-        "SAT",
-        "CIRETRAN"
+       "code": "5.32",
+       "label": "Tem orientação ao público?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não",
+        "Parcial"
        ],
-       "cobre": [
-        "HAB"
-       ],
-       "obrig": true
+       "obrig": true,
+       "res": true,
+       "curto": "Orientação ao público",
+       "hint": "Alguém orienta o cidadão no local, na entrada ou no guichê. Parcial: só em parte do horário ou do atendimento.",
+       "nota_dic": "Novo na 4.3 (era a linha 5.07, Informação e orientação)."
       },
       {
-       "code": "5.04",
-       "label": "Identificação civil",
-       "kind": "txt",
-       "so_areas": [
-        "DIC",
-        "SAT",
-        "CIRETRAN"
+       "code": "5.33",
+       "label": "Atende com agendamento?",
+       "kind": "sel",
+       "opts": [
+        "Sim",
+        "Não",
+        "Parcial"
        ],
-       "cobre": [
-        "DIC"
-       ],
-       "obrig": true
-      },
-      {
-       "code": "5.05",
-       "label": "Vistoria",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ],
-       "cobre": [
-        "DRV"
-       ],
-       "obrig": true
-      },
-      {
-       "code": "5.06",
-       "label": "Infrações e recursos (protocolo)",
-       "kind": "txt",
-       "so_areas": [
-        "DRV",
-        "SAT",
-        "CIRETRAN"
-       ],
-       "cobre": [
-        "DRV"
-       ],
-       "obrig": true
-      },
-      {
-       "code": "5.07",
-       "label": "Informação e orientação",
-       "kind": "txt",
-       "obrig": true
+       "obrig": true,
+       "res": true,
+       "curto": "Agendamento",
+       "hint": "Parcial: atende com agendamento e também sem agendamento.",
+       "nota_dic": "Novo na 4.3. Uma resposta só para a área (antes era a coluna Agendamento de cada linha)."
       }
-     ],
-     "nota": ""
+     ]
     }
    ]
   },
@@ -2407,6 +2409,13 @@
        "label": "Computadores de atendimento",
        "kind": "txt",
        "obrig": true
+      },
+      {
+       "code": "3.11",
+       "label": "Computadores fora do guichê (chefia e retaguarda)",
+       "kind": "txt",
+       "obrig": true,
+       "nota_dic": "Na 4.3 passou da etapa de tecnologia (uma vez para a unidade) para cada área. Na 4.1 estava em Levantamentos."
       },
       {
        "code": "3.12",
@@ -2776,13 +2785,13 @@
  ],
  "lists": {
   "empresas": [
-   "IBAP/RJ",
-   "MD Soluções",
-   "Montreal",
-   "Cix",
-   "FXX",
-   "Rio Shop",
-   "Ellos"
+   "IBAP (veículos)",
+   "MD (habilitação)",
+   "Montreal (biometria)",
+   "Cix (identificação civil)",
+   "TERA (recepção)",
+   "FXX (vigilância)",
+   "Rio Shop (limpeza)"
   ]
  },
  "base": [
@@ -2857,61 +2866,73 @@
   {
    "key": "c4_01_c1",
    "code": "4.01",
-   "label": "Servidores efetivos lotados",
+   "label": "Efetivos sem cargo em comissão lotados",
    "fonte": "Lotação da CGP"
   },
   {
    "key": "c4_02_c1",
    "code": "4.02",
-   "label": "Servidores cedidos lotados",
+   "label": "Cedidos lotados",
    "fonte": "Lotação da CGP"
   },
   {
    "key": "c4_03_c1",
    "code": "4.03",
-   "label": "Comissionados sem vínculo lotados",
+   "label": "Extraquadro lotados",
+   "fonte": "Lotação da CGP"
+  },
+  {
+   "key": "c4_33_c1",
+   "code": "4.33",
+   "label": "Efetivos com cargo em comissão lotados",
    "fonte": "Lotação da CGP"
   },
   {
    "key": "c4_21_c1",
    "code": "4.21",
-   "label": "Postos contratados: veículos",
+   "label": "Postos contratados: IBAP (atendimento)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_22_c1",
    "code": "4.22",
-   "label": "Postos contratados: habilitação",
+   "label": "Postos contratados: MD (habilitação)",
+   "fonte": "Gestor do contrato"
+  },
+  {
+   "key": "c4_34_c1",
+   "code": "4.34",
+   "label": "Postos contratados: Montreal (biometria)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_23_c1",
    "code": "4.23",
-   "label": "Postos contratados: identificação civil",
+   "label": "Postos contratados: Cix (identificação civil)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_24_c1",
    "code": "4.24",
-   "label": "Postos contratados: vistoria",
+   "label": "Postos contratados: IBAP (vistoria)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_25_c1",
    "code": "4.25",
-   "label": "Postos contratados: recepção e orientação",
+   "label": "Postos contratados: TERA (recepção)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_05_c1",
    "code": "4.05",
-   "label": "Postos contratados: vigilância",
+   "label": "Postos contratados: FXX (vigilância)",
    "fonte": "Gestor do contrato"
   },
   {
    "key": "c4_06_c1",
    "code": "4.06",
-   "label": "Postos contratados: limpeza",
+   "label": "Postos contratados: Rio Shop (limpeza)",
    "fonte": "Gestor do contrato"
   },
   {
@@ -2921,45 +2942,9 @@
    "fonte": "Lotação da CGP"
   },
   {
-   "key": "c5_01_c3",
-   "code": "5.01",
-   "label": "Na Carta de Serviços? Veículos",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_02_c3",
-   "code": "5.02",
-   "label": "Na Carta de Serviços? Transferência de propriedade especial",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_03_c3",
-   "code": "5.03",
-   "label": "Na Carta de Serviços? Habilitação",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_04_c3",
-   "code": "5.04",
-   "label": "Na Carta de Serviços? Identificação civil",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_05_c3",
-   "code": "5.05",
-   "label": "Na Carta de Serviços? Vistoria",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_06_c3",
-   "code": "5.06",
-   "label": "Na Carta de Serviços? Infrações e recursos",
-   "fonte": "Carta de Serviços ao Usuário"
-  },
-  {
-   "key": "c5_07_c3",
-   "code": "5.07",
-   "label": "Na Carta de Serviços? Informação e orientação",
+   "key": "c5_30_c3",
+   "code": "5.30",
+   "label": "Na Carta de Serviços? Serviços da área",
    "fonte": "Carta de Serviços ao Usuário"
   },
   {
@@ -3360,5 +3345,77 @@
  ],
  "subtitle_html": "Para teste de campo com os Supervisores Regionais",
  "subtitle_pdf": "Levantamento de campo",
- "footer_pdf": "Relatório de Levantamento da Unidade de Atendimento"
+ "footer_pdf": "Relatório de Levantamento da Unidade de Atendimento",
+ "retirados_43": [
+  [
+   "3.11",
+   "Computadores administrativos (etapa de tecnologia, uma vez para a unidade)",
+   "passa para o Equipamentos de cada área, como \"Computadores fora do guichê (chefia e retaguarda)\" (continua com o código 3.11, na aba Áreas)"
+  ],
+  [
+   "4.09",
+   "Empresa dos prestadores",
+   "sai: a empresa vem do contrato e aparece no nome da linha (IBAP, MD, Montreal, Cix)"
+  ],
+  [
+   "4.31",
+   "Outra empresa: nome e serviço (por área)",
+   "sai com a 4.09; vale a pergunta única 4.35 e 4.36 na etapa Apoio"
+  ],
+  [
+   "4.10",
+   "Empresa de vigilância",
+   "sai: a empresa vem do contrato (FXX)"
+  ],
+  [
+   "4.11",
+   "Empresa de limpeza",
+   "sai: a empresa vem do contrato (Rio Shop)"
+  ],
+  [
+   "4.32",
+   "Outra empresa: nome e serviço (prédio)",
+   "sai com a tela Empresas do prédio; vale a pergunta única 4.35 e 4.36"
+  ],
+  [
+   "4.25",
+   "Prestadores de recepção e orientação (em cada área)",
+   "sai das áreas: passa para Pessoas do prédio, como TERA (recepção), na aba Levantamentos"
+  ],
+  [
+   "5.01",
+   "Licenciamento, CRLV, transferência e comunicação de venda (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.02",
+   "Transferência de propriedade especial (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.03",
+   "Renovação, 2ª via, mudança de categoria e exames de habilitação (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.04",
+   "Identificação civil (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.05",
+   "Vistoria (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.06",
+   "Infrações e recursos (protocolo) (Oferece? e Agendamento?)",
+   "vira a lista de serviços marcados (5.30 e 5.31)"
+  ],
+  [
+   "5.07",
+   "Informação e orientação (Oferece? e Agendamento?)",
+   "vira 5.32 (orientação ao público) e 5.33 (agendamento), uma resposta para a área toda"
+  ]
+ ]
 }
