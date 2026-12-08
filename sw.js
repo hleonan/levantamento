@@ -1,7 +1,7 @@
 /* Service worker: guarda todos os arquivos no aparelho (cache-first).
    A versao abaixo tem de ser igual a de js/version.js: o empacotador confere. Trocar a versao muda este arquivo,
    e e essa mudanca que faz todo navegador perceber a publicacao nova. */
-var VERSAO = '4.3.0';
+var VERSAO = '4.3.1';
 var CACHE = 'levantamento-' + VERSAO;
 var ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'config.json', 'spec.json', 'unidades_app.json',

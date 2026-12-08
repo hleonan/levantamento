@@ -18,14 +18,17 @@
   <div class="splash-in"><img src="icons/logo-governo.png" width="240" height="62" alt=""><b>Levantamento da Unidade</b><span>DETRAN-RJ</span></div>
 </div>
 <script>
-/* abertura: só na primeira abertura da sessão; some quando o app fica pronto (mínimo 1 s) e, de qualquer modo, em até 1,5 s */
+/* abertura: só quando o app abre do zero (primeira vez na sessão); fica pelo menos 3 s, até o app estar pronto (no máximo 8 s); um toque pula */
 (function () {
   var s = document.getElementById('splash'); if (!s) return;
   try { if (sessionStorage.getItem('lv-splash')) { s.parentNode.removeChild(s); return; } sessionStorage.setItem('lv-splash', '1'); } catch (e) {}
-  var t0 = Date.now(), feito = false;
+  var t0 = Date.now(), feito = false, pronto = false, minimo = false;
   function fim() { if (feito) return; feito = true; s.className = 'splash some'; setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 220); }
-  window.LVSplashPronto = function () { setTimeout(fim, Math.max(0, 1000 - (Date.now() - t0))); };
-  setTimeout(fim, 1250);
+  function tenta() { if (pronto && minimo) fim(); }
+  window.LVSplashPronto = function () { pronto = true; tenta(); };
+  setTimeout(function () { minimo = true; tenta(); }, 3000);
+  setTimeout(fim, 8000);
+  s.addEventListener('click', fim);
 })();
 </script>
 <div id="app" aria-live="polite">Carregando...</div>
