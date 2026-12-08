@@ -17,6 +17,7 @@ Tudo aqui entra numa única troca de servidor (Apps Script), no fim do pacote.
 | 10 | 07h43 - DRV: guichê | Servidores (efetivo, efetivo com cargo, extraquadro) ou IBAP; IBAP faz vistoria e atendimento | Sim |
 | 11 | 07h43 - "Informação e orientação" com "Agendamento?" | Sai 5.07 das linhas de serviço. Por diretoria, duas perguntas Sim/Não/Parcial: "Tem orientação ao público?" e "Atende com agendamento?" | Sim |
 | 13 | 07h49 - SAT e CIRETRAN também precisam da lista real de serviços | Mesmo formato das diretorias (marcar o que oferece, Outro, orientação e agendamento Sim/Não/Parcial). Lista abaixo | Sim |
+| 14 | 07h51 - Etapa "Tecnologia geral" parece recontar os computadores das diretorias | Hoje ela conta só "Computadores administrativos" (3.11, uma vez para a unidade), mas a leitura é dúbia. Decisão: computador fica só nas diretorias; 3.11 sai da etapa e vira linha "Computadores fora do guichê (chefia e retaguarda)" no Equipamentos de cada área. A etapa passa a se chamar "Sistemas, internet e insumos": sistema fora do ar ou lento na visita (3.22 a 3.23b), quedas em 30 dias (3.24), falta de papel e toner (3.25) e uma pergunta nova "A internet funcionou durante a visita?" (Sim / Lenta / Caiu) | Sim |
 | 12 | 07h44 - Serviços genéricos | Lista real por diretoria, para marcar o que o posto oferece (ex.: posto com tudo menos prova teórica), com "Outro (escrever)". Fonte: páginas de agendamento do site DETRAN-RJ, consultadas em 08/12/2026 07h50 | Sim |
 
 Lista de serviços (item 12)
