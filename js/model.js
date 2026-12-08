@@ -27,7 +27,7 @@
         auto: r.auto || null, calc: r.calc || null, sem_agora: !!r.sem_agora, obrig: !!r.obrig, areas: r.so_areas || null,
         foto_em: r.foto_em || null, foto_quando: r.foto_quando || null, foto_hint: r.foto_hint || '',
         escala: r.escala || null, opts_desc: r.opts_desc || null, res: !!r.res, curto: r.curto || '',
-        alerta: r.alerta || null, cobre: r.cobre || null, cols2: !!r.cols2, opc: !!r.opc };
+        alerta: r.alerta || null, cobre: r.cobre || null, cols2: !!r.cols2, opc: !!r.opc, optsArea: r.opts_por_area || null, resGrupo: r.res_grupo || null };
       if (ex) for (var k in ex) d[k] = ex[k];
       if (d.escala && !d.foto_em) { d.foto_em = '9.08'; d.foto_quando = ['Ruim']; d.foto_hint = 'Se puder, fotografe o problema. A foto é opcional e entra em "Fotos adicionais".'; }
       return d;
@@ -53,7 +53,7 @@
           var cols = g.cols.map(function (c) { return sel ? c[0] : c; });
           var ids = g.ids || cols.map(function (_, i) { return i + 1; });
           var rows2 = g.rows.map(function (r) {
-            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, areas: r.so_areas || null, cobre: r.cobre || null, res: !!r.res, curto: r.curto || '', obrig: !!r.obrig, todas: r.obrig === 'todas', opc: !!r.opc || !!g.opc, cells: [] };
+            var row = { code: r.code, label: r.label, hint: r.hint || '', cgis: !!r.cgis, soma_de: r.soma_de || null, areas: r.so_areas || null, cobre: r.cobre || null, res: !!r.res, resGrupo: r.res_grupo || null, curto: r.curto || '', obrig: !!r.obrig, todas: r.obrig === 'todas', opc: !!r.opc || !!g.opc, cells: [] };
             if (r.cgis) return row;
             cols.forEach(function (cn, i) {
               var kind = sel ? 'sel' : (g.kinds && g.kinds[ids[i]] ? g.kinds[ids[i]] : (norm(r.kind) !== 'text' ? norm(r.kind) : norm(g.cell || 'txt')));
@@ -95,6 +95,48 @@
     var e = baixada && baixada.dados && baixada.dados.empresas;
     if (Array.isArray(e) && e.length) model.lists.empresas = e.map(String);
     else model.lists.empresas = (model.spec.lists.empresas || []).slice();
+    LV.unidadesGeo = baixada && baixada.dados && baixada.dados.unidades_geo && typeof baixada.dados.unidades_geo === 'object' ? baixada.dados.unidades_geo : {};
+  };
+
+  /* ---------- localizacao: distancia do celular ate o endereco cadastrado ----------
+     Mesma regra do servidor (LIMITE_LOCAL_M no Apps Script). A coordenada da unidade vem da lista baixada do servidor
+     (unidades_geo: {id: [lat, lon, qualidade]}), guardada no aparelho; sem ela, vale lat e lon do cadastro do aplicativo. */
+  LV.LIMITE_LOCAL_M = 300;
+  LV.MARGEM_MAX_M = 100;   /* a margem do GPS entra na conta, mas so ate este valor */
+  LV.unidadesGeo = LV.unidadesGeo || {};
+  LV.distanciaM = function (lat1, lon1, lat2, lon2) {
+    var R = 6371000, rad = Math.PI / 180, dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  };
+  /* {lat, lon, q} da unidade, ou null quando a CGIS ainda nao tem a coordenada */
+  LV.geoDaUnidade = function (u) {
+    if (!u || u.listada === false || !u.id) return null;
+    var g = LV.unidadesGeo && LV.unidadesGeo[u.id];
+    if (Array.isArray(g) && isFinite(parseFloat(g[0])) && isFinite(parseFloat(g[1]))) return { lat: parseFloat(g[0]), lon: parseFloat(g[1]), q: String(g[2] || '') };
+    if (u.lat !== undefined && u.lon !== undefined && isFinite(parseFloat(u.lat)) && isFinite(parseFloat(u.lon))) return { lat: parseFloat(u.lat), lon: parseFloat(u.lon), q: String(u.geo_q || '') };
+    return null;
+  };
+  /* "Ate 1 km" e em metros; a partir de 1 km, em km com uma casa (vírgula) */
+  LV.fmtDistancia = function (m) {
+    if (m < 1000) return Math.round(m) + ' m';
+    return (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' km';
+  };
+  /* Situacao da localizacao registrada:
+     estado: 'sem' (nao registrada) | 'nao_listada' | 'sem_coord' | 'aproximada' (so informa a distancia) | 'dentro' | 'fora'
+     Com qualidade ROOFTOP ou RANGE_INTERPOLATED o endereco e confiavel: dentro do raio mais a margem do GPS vale "Você está na unidade", fora dele pede confirmação. */
+  LV.geoAvalia = function (l) {
+    var g = l && l.geo, out = { estado: 'sem', dist: null, margem: 0, q: '' };
+    if (!g || typeof g.lat !== 'number') return out;
+    out.margem = Math.max(0, Math.round(+g.precisao_m || 0));
+    var u = l.unidade || {};
+    if (u.listada === false) { out.estado = 'nao_listada'; return out; }
+    var c = LV.geoDaUnidade(u);
+    if (!c) { out.estado = 'sem_coord'; return out; }
+    out.dist = LV.distanciaM(g.lat, g.lon, c.lat, c.lon); out.q = c.q;
+    if (c.q !== 'ROOFTOP' && c.q !== 'RANGE_INTERPOLATED') { out.estado = 'aproximada'; return out; }
+    out.estado = out.dist <= LV.LIMITE_LOCAL_M + Math.min(out.margem, LV.MARGEM_MAX_M) ? 'dentro' : 'fora';
+    return out;
   };
 
   /* Lista plana de chaves gravaveis dos blocos comuns, na ordem do spec. Inclui auto e calc; exclui so cgis. */
@@ -126,6 +168,8 @@
     ctx = ctx || {};
     var lists = ctx.lists || (LV.model && LV.model.lists) || {};
     var base = d.opts ? d.opts.slice() : (d.opts_ref && lists[d.opts_ref] ? lists[d.opts_ref].slice() : []);
+    /* lista que muda conforme a area (ex.: servicos oferecidos: cada diretoria tem os seus) */
+    if (d.optsArea) base = (d.optsArea[ctx.areaId] || []).slice();
     if (d.primeiro === 'unidade_municipio' && ctx.municipio) {
       var alvo = semPrep(ctx.municipio), i;
       for (i = 0; i < base.length; i++) if (semPrep(base[i]) === alvo) break;

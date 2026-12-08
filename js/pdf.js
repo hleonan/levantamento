@@ -191,9 +191,16 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(80, 92, 104);
     doc.text(fitLines('Visita em ' + (D.c1_18 || '') + ' · ' + (D.c1_31 ? 'dupla: ' + D.c1_31 : 'sem dupla') + ' · versão ' + LV.APP_VERSION, CW, 1, 9.5, false), M, y); y += 8;
     var u = lev.unidade, g = lev.geo || null;
+    /* distância até o endereço cadastrado (quando a unidade tem coordenada) e proposta de nova localização */
+    function geoDist(L) {
+      var av = LV.geoAvalia(L), x = '';
+      if (av.dist !== null) x += '; ' + LV.fmtDistancia(av.dist) + ' do endereço cadastrado';
+      if (L.geo_proposta === 'sim') x += '; enviada à CGIS como proposta de nova localização da unidade';
+      return x;
+    }
     var marcadas = LV.areasMarcadas(lev, model), AR = lev.areas || {};
     var locTxt = g && typeof g.lat === 'number' && typeof g.lon === 'number'
-      ? 'Registrada em ' + LV.isoParaBr(g.em) + ' (precisão de ' + g.precisao_m + ' m). Mapa: https://www.google.com/maps?q=' + g.lat + ',' + g.lon
+      ? 'Registrada em ' + LV.isoParaBr(g.em) + ' (margem do GPS: ' + g.precisao_m + ' m)' + geoDist(lev) + '. Mapa: https://www.google.com/maps?q=' + g.lat + ',' + g.lon
       : 'Não registrada';
 
     /* ---------- página 1: capa de síntese (sem cor de semáforo: quem atribui cor é a CGIS) ---------- */
@@ -206,7 +213,7 @@
     function txtN(v) { return v === null ? 'sem dados' : String(v); }
     var semFunc = D.c1_14 === 'Sem funcionamento', situacao = D.c1_14 || 'sem resposta';
     var nAchados = LV.achados(lev, model).length;
-    var pres = somaAreas(['c4_01_c2', 'c4_02_c2', 'c4_03_c2']), atend = somaAreas(['c4_01_c3', 'c4_02_c3', 'c4_03_c3']);
+    var pres = somaAreas(['c4_01_c2', 'c4_33_c2', 'c4_02_c2', 'c4_03_c2']), atend = somaAreas(['c4_01_c3', 'c4_33_c3', 'c4_02_c3', 'c4_03_c3']);
     var guiT = somaAreas(['c3_01_c1']), guiUso = somaAreas(['c6_06']);
     var filaDentro = somaAreas(['c6_02']), filaFora = nn(D.c6_03);
     var defeitos = 0, algumDef = false;

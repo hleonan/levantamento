@@ -1,4 +1,4 @@
-/* Interface do aplicativo, versão 4.2: trilha de etapas, uma tela curta de cada vez. Sem frameworks, sem CDN. */
+/* Interface do aplicativo, versão 4.3: trilha de etapas, uma tela curta de cada vez. Sem frameworks, sem CDN. */
 (function () {
   var LV = window.LV;
   var S = { model: null, unidades: [], perfil: null, cur: null, fotos: [], saveTimer: null, urls: [], swReg: null, faixaOk: null, vista: null };
@@ -169,6 +169,7 @@
   function route() {
     revogaUrls();
     flush().then(function () {
+      S.recarga = !!S.primeiraRota; S.primeiraRota = false;
       var raw = location.hash.slice(1) || '/', q = {}, i = raw.indexOf('?');
       if (i >= 0) { raw.slice(i + 1).split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); }); raw = raw.slice(0, i); }
       var p = raw.split('/').filter(Boolean).map(decodeURIComponent);
@@ -258,7 +259,7 @@
   }
   window.addEventListener('online', listasSilencioso);
   function usuarioTxt(perf) { return perf.nome + (perf.idf ? ', ID ' + perf.idf : ''); }
-  function ctxOpc() { return { lists: S.model.lists, municipio: S.cur ? (S.cur.dados.c1_06 || (S.cur.unidade || {}).municipio || '') : '' }; }
+  function ctxOpc() { return { lists: S.model.lists, areaId: (S.vista && S.vista.areaId) || '', municipio: S.cur ? (S.cur.dados.c1_06 || (S.cur.unidade || {}).municipio || '') : '' }; }
   /* campo do codigo: formata a cada tecla; se colaram o nome junto, fica so o codigo (aviso em #cod-aviso, guardado em el._aviso) */
   function campoCodigo(id, valor) {
     var el = h('input', { id: id, type: 'text', class: 'cod', autocapitalize: 'characters', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'XXXX-XXXX-XXXX' });
@@ -294,8 +295,8 @@
       /* grava direto no banco: a tela pode estar carregando o levantamento no mesmo instante e trocaria o objeto em memoria */
       LV.db.getLev(id).then(function (l) {
         if (!l) return;
-        l.geo = geo;
-        return LV.db.putLev(l).then(function () { if (S.cur && S.cur.id === id) { S.cur.geo = geo; mark(); } });
+        l.geo = geo; l.geo_proposta = '';   /* posição nova: a avaliação e a resposta começam de novo */
+        return LV.db.putLev(l).then(function () { if (S.cur && S.cur.id === id) { S.cur.geo = geo; S.cur.geo_proposta = ''; mark(); } });
       }).then(atualizaGeoBox, atualizaGeoBox);
     };
     if (!navigator.geolocation) return fim(null);
@@ -700,7 +701,7 @@
   function vNovoRio(zona) {
     var us = S.unidades.filter(function (u) { return u.municipio === RIO && u.zona === zona; });
     if (!us.length) return go(hNovoMun(RIO));
-    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Bairro, nome ou endereço', autocomplete: 'off', 'aria-label': 'Bairro, nome ou endereço' });
+    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Bairro, nome, tipo ou endereço', autocomplete: 'off', 'aria-label': 'Bairro, nome, tipo ou endereço' });
     var lista = h('div', { class: 'list', id: 'ulista' });
     function bairroDe(u) { return u.bairro || 'Sem bairro'; }
     function pinta() {
@@ -720,7 +721,7 @@
     }
     busca.addEventListener('input', pinta);
     render([topbar({ rotulo: 'Voltar', titulo: zona, sub: RIO + ' · ' + passoTxt(3), voltar: hNovoMun(RIO) }), h('main', { class: 'wrap' },
-      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar. Se não achar, busque pelo bairro, nome ou endereço.' }),
+      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar. Se não achar, busque pelo bairro, nome, tipo ou endereço.' }),
       busca, lista,
       btnNaoRel(RIO, '', zona))]);
     pinta();
@@ -800,14 +801,48 @@
     return LV.db.putLev(l).then(function () { S.cur = l; S.fotos = []; go('/lev/' + l.id + '/e/chegada/1'); registraLocal(l.id); });
   }
 
+  /* "Ainda não cheguei": apaga a posição e pede para registrar de novo na unidade. "Estou na unidade": a posição segue como proposta de nova localização (o cadastro não muda). */
+  function respondeGeo(l, sim) {
+    LV.db.getLev(l.id).then(function (x) {
+      if (!x) return;
+      if (sim) x.geo_proposta = 'sim'; else { x.geo = null; x.geo_proposta = ''; }
+      return LV.db.putLev(x).then(function () { if (S.cur && S.cur.id === x.id) { S.cur.geo = x.geo; S.cur.geo_proposta = x.geo_proposta; } });
+    }).then(function () { atualizaGeoBox(); atualizaTopo(); if (!sim) toast('Posição apagada. Registre de novo quando chegar à unidade.', 5000, true); });
+  }
   function geoBox(l) {
     var g = l.geo, box = h('div', { id: 'geo-box', class: 'geo' });
     if (geoBusca[l.id]) { box.classList.add('sem'); add(box, [h('b', null, ico('pin'), 'Registrando a localização...'), h('span', { class: 'hint', text: 'Se o celular pedir permissão para usar a localização, toque em Permitir.' })]); return box; }
     if (g && typeof g.lat === 'number') {
-      box.classList.add('ok');
-      add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Localização registrada (precisão de ' + g.precisao_m + ' m)'),
-        h('div', { class: 'acoes' }, h('a', { id: 'geo-link', href: 'https://www.google.com/maps?q=' + g.lat + ',' + g.lon, target: '_blank', rel: 'noopener', text: 'Ver no mapa' }),
-          h('button', { type: 'button', class: 'linkbtn', id: 'btn-geo', text: 'Registrar de novo', onclick: function () { registraLocal(l.id); } }))]);
+      var av = LV.geoAvalia(l), proposta = l.geo_proposta === 'sim', dist = av.dist !== null ? 'Você está a ' + LV.fmtDistancia(av.dist) + ' do endereço cadastrado' : '';
+      var margem = h('div', { class: 'hint', id: 'geo-margem', text: 'margem do GPS: ' + av.margem + ' m' });
+      var links = h('div', { class: 'acoes' }, h('a', { id: 'geo-link', href: 'https://www.google.com/maps?q=' + g.lat + ',' + g.lon, target: '_blank', rel: 'noopener', text: 'Ver no mapa' }),
+        h('button', { type: 'button', class: 'linkbtn', id: 'btn-geo', text: 'Registrar de novo', onclick: function () { registraLocal(l.id); } }));
+      var distEl = dist ? h('div', { class: 'geo-dist', id: 'geo-dist', text: dist }) : null;
+      if (av.estado === 'dentro') {
+        box.classList.add('ok');
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Você está na unidade'), distEl, margem, links]);
+      } else if (av.estado === 'fora' && !proposta) {
+        box.classList.add('alerta');
+        add(box, [h('b', { id: 'geo-txt' }, ico('alert'), 'O endereço não bate. Você está na unidade?'), distEl, margem,
+          h('div', { class: 'geo-resp' },
+            h('button', { type: 'button', class: 'btn sm', id: 'btn-geo-sim', text: 'Estou na unidade', onclick: function () { respondeGeo(l, true); } }),
+            h('button', { type: 'button', class: 'btn sm sec', id: 'btn-geo-nao', text: 'Ainda não cheguei', onclick: function () { respondeGeo(l, false); } })), links]);
+      } else if (av.estado === 'fora') {
+        box.classList.add('info');
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Localização registrada'), distEl, margem,
+          h('p', { class: 'hint geo-prop', id: 'geo-prop', text: 'Sua posição vai para a CGIS como proposta de nova localização da unidade. O cadastro só muda depois que a CGIS validar.' }), links]);
+      } else if (av.estado === 'aproximada') {
+        box.classList.add('info');
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Localização registrada'), distEl, margem,
+          h('p', { class: 'hint', id: 'geo-aprox', text: 'O endereço cadastrado só tem localização aproximada. A distância serve só de referência.' }), links]);
+      } else if (av.estado === 'sem_coord') {
+        box.classList.add('info');
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Localização registrada'), margem,
+          h('p', { class: 'hint', id: 'geo-semcoord', text: 'A distância até a unidade aparece quando a CGIS tiver a coordenada dela.' }), links]);
+      } else {
+        box.classList.add('info');
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Localização registrada'), margem, links]);
+      }
       return box;
     }
     box.classList.add('sem');
@@ -1146,7 +1181,7 @@
   }
   function temDadosLinha(r, store) { return r.cells.some(function (c) { var v = store[c.key]; return v !== undefined && v !== ''; }); }
   /* "Copiar de <área>": copia as respostas da diretoria concluída por último (elas abrem em qualquer ordem).
-     Só o que se repete de verdade (empresas prestadoras e horários). Nunca copia contagem física (pessoas, supervisores, equipamentos). */
+     Só o que se repete de verdade (horário dos prestadores). Nunca copia contagem física (pessoas, supervisores, equipamentos). */
   function areaAnterior(areaId) {
     var l = S.cur, ord = LV.areasMarcadas(l, S.model).filter(function (id) { return id !== areaId && LV.areaConcluida(l, id); });
     ord.sort(function (a, b) { return l.areas[a].concluida_em < l.areas[b].concluida_em ? -1 : 1; });
@@ -1176,7 +1211,7 @@
           recarregaTela().then(function () { toast('Respostas copiadas de ' + nome + '. Confira e altere o que for diferente.', 4500, true); });
         });
       } }, ico('file'), 'Copiar de ' + nome),
-      h('p', { class: 'hint', text: 'Copia empresas e horários. Números não são copiados.' }));
+      h('p', { class: 'hint', text: 'Copia o que se repete, como o horário dos prestadores. Números não são copiados.' }));
   }
   /* Equipamento compartilhado: o equipamento é o mesmo da diretoria anterior, então aqui fica 0 em todas as linhas (não conta de novo) */
   var FRASE_COMPART = 'Equipamentos de apoio compartilhados com ';
@@ -1245,7 +1280,7 @@
       if (!visiveis.length) return;
       var alvo = body;
       if (it.recolhido) { alvo = h('div', { class: 'corpo' }); body.appendChild(h('details', { class: 'disc', id: 'disc-' + visiveis[0].key }, h('summary', { text: it.subtitle || 'Dados do aplicativo' }), it.nota ? h('p', { class: 'sec-nota', text: LV.clean(it.nota) }) : null, alvo)); }
-      else { if (it.subtitle) body.appendChild(h('h2', { class: 'sec-title', text: it.subtitle })); if (it.nota) body.appendChild(h('p', { class: 'sec-nota', text: LV.clean(it.nota) })); }
+      else { if (it.subtitle) body.appendChild(h('h2', { class: 'sec-title', text: it.subtitle })); if (it.nota) body.appendChild(h('p', { class: 'sec-nota', text: LV.clean(deArea(it.nota, areaId)) })); }
       if (it.copiar && areaId) { var bcp = botaoCopiar(it, areaId); if (bcp) alvo.appendChild(bcp); }
       if (it.type === 'fields') {
         var poe = function (pai) {
@@ -1291,6 +1326,8 @@
       }
     });
   }
+  /* "{area}" nos textos do formulário vira o nome da diretoria, sem a sigla entre parênteses (ex.: "Habilitação") */
+  function deArea(txt, areaId) { return areaId ? String(txt).replace(/\{area\}/g, LV.areaNome(S.model, areaId).replace(/\s*\([^)]*\)\s*$/, '')) : txt; }
   function leadTxt(b) { return b.lead ? LV.clean(typeof b.lead === 'string' ? b.lead : b.lead.join(' ')) : ''; }
   /* a régua Bom, Regular e Ruim aparece uma vez por tela, num quadro no alto */
   function reguaEl(b) {
@@ -1806,6 +1843,7 @@
   LV.avisos = function (l, fotos, model) {
     var a = [], D = l.dados;
     if (!(l.geo && typeof l.geo.lat === 'number')) a.push({ etapa: 'chegada', n: 2, key: null, msg: 'Localização não registrada. Registre quando estiver na unidade.' });
+    else if (LV.geoAvalia(l).estado === 'fora' && l.geo_proposta !== 'sim') a.push({ etapa: 'chegada', n: 2, key: null, msg: 'A localização registrada não bate com o endereço cadastrado. Responda se você está na unidade.' });
     LV.relacoes(l, model).filter(function (r) { return !r.bloqueia; }).forEach(function (r) {
       var d = model.afields[r.key], lc = LV.localDe(model, d, r.areaId);
       a.push({ etapa: lc.etapa, n: lc.n, key: r.key, msg: r.longa });
@@ -1839,6 +1877,14 @@
           out.push({ r: d.curto || d.label, v: st[d.key], key: d.key, tela: S.model.telaDe[d.block], alerta: LV.ehAlerta(d, st[d.key]) });
         });
         else if (it.type === 'grid') it.rows.forEach(function (r) {
+          /* linhas do mesmo grupo (ex.: efetivos sem e com cargo em comissão) viram uma só no resumo, com a soma */
+          if (r.resGrupo && !r.cgis && (!areaId || LV.naArea(r, areaId, l))) {
+            var gr = out.filter(function (o) { return o.grupo === r.resGrupo; })[0];
+            if (!gr) { gr = { r: r.resGrupo, grupo: r.resGrupo, tot: {}, key: r.cells[0] ? r.cells[0].key : null, tela: r.cells[0] ? S.model.telaDe[r.cells[0].block] : null }; out.push(gr); }
+            r.cells.forEach(function (d) { var n = numOuNull(st[d.key]); if (n !== null) gr.tot[d.colLabel] = (gr.tot[d.colLabel] || 0) + n; });
+            gr.v = Object.keys(gr.tot).map(function (c) { return c + ' ' + gr.tot[c]; }).join(', ');
+            return;
+          }
           if (!r.res || r.cgis || (areaId && !LV.naArea(r, areaId, l))) return;
           /* linha calculada (ex.: Total de prestadores): o Alterar leva ao primeiro campo de onde a soma vem */
           var c0 = r.cells[0], kAlt = c0 ? (c0.calc && c0.somaFrom && c0.somaFrom.length ? (c0.somaFrom.filter(function (k2) { var d2 = S.model.afields[k2] || S.model.fields[k2]; return d2 && (!areaId || LV.naArea(d2, areaId, l)); })[0] || null) : (c0.calc ? null : c0.key)) : null;
@@ -1867,10 +1913,26 @@
     function pos(x) { for (var i = 0; i < tr.length; i++) if (tr[i].id === x.etapa) return i; return 999; }
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return pos(a.x) - pos(b.x) || a.i - b.i; }).map(function (o) { return o.x; });
   }
+  /* posição da Conferência guardada na sessão da aba: sobrevive a recarregar a página */
+  function posConfira(id) { try { var p = JSON.parse(sessionStorage.getItem('lv-confpos') || 'null'); return p && p.id === id ? p : null; } catch (e) { return null; } }
+  var confTm = null;
+  function guardaPosConfira() {
+    clearTimeout(confTm); confTm = null;
+    if (!S.vista || S.vista.id !== 'confira' || !S.cur || !document.querySelector('details.res-et')) return;
+    var ab = {}; Array.prototype.forEach.call(document.querySelectorAll('details.res-et'), function (d) { ab[d.getAttribute('data-etapa')] = d.open; });
+    try { sessionStorage.setItem('lv-confpos', JSON.stringify({ id: S.cur.id, y: Math.round(window.scrollY), ab: ab, ach: !!S.achAberto })); } catch (e) { /* sem sessionStorage: segue sem guardar */ }
+  }
+  window.addEventListener('scroll', function () { if (S.vista && S.vista.id === 'confira' && !confTm) confTm = setTimeout(guardaPosConfira, 250); }, { passive: true });
+  window.addEventListener('pagehide', guardaPosConfira);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) guardaPosConfira(); });
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches('details.res-et')) guardaPosConfira(); }, true);
   function vConfira() {
     var l = S.cur, vp = S.volta && S.volta.id === l.id ? S.volta.pos : null;
     if (vp && S.confY === undefined) { S.confY = vp.y; S.confAbertos = vp.ab || {}; S.achAberto = !!vp.ach; }   /* depois de recarga, a posição vem junto de lv-volta (sessionStorage) */
     var restaura = !!S.volta && S.confY !== undefined, yAntes = S.confY; S.volta = null; S.confPos = null; S.vista = null;
+    /* página recarregada na própria Conferência (F5, ou o navegador derrubado ao abrir a câmera): volta ao ponto em que estava */
+    if (!restaura && S.recarga) { var pm = posConfira(l.id); if (pm) { S.confY = yAntes = pm.y; S.confAbertos = pm.ab || {}; S.achAberto = !!pm.ach; restaura = true; } }
+    S.recarga = false;
     if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
     LV.deriva(l, S.fotos, S.model);
     l.passo = 'confira'; mark();
@@ -2100,6 +2162,7 @@
       registraSW();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
       window.addEventListener('hashchange', route);
+      S.primeiraRota = true;
       try { route(); LV.iniciaFila(); LV.reconfereCodigo(true); listasSilencioso(); } catch (e) { erroTela(e); }
       document.documentElement.setAttribute('data-pronto', '1');
       if (window.LVSplashPronto) window.LVSplashPronto();
