@@ -117,7 +117,7 @@
     if (u.lat !== undefined && u.lon !== undefined && isFinite(parseFloat(u.lat)) && isFinite(parseFloat(u.lon))) return { lat: parseFloat(u.lat), lon: parseFloat(u.lon), q: String(u.geo_q || '') };
     return null;
   };
-  /* "Ate 1 km" e em metros; a partir de 1 km, em km com uma casa (vírgula) */
+  /* abaixo de 1 km, em metros; de 1 km em diante, em km com uma casa (vírgula) */
   LV.fmtDistancia = function (m) {
     if (m < 1000) return Math.round(m) + ' m';
     return (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' km';
