@@ -1,13 +1,13 @@
 /* Service worker: guarda todos os arquivos no aparelho (cache-first).
    A versao abaixo tem de ser igual a de js/version.js: o empacotador confere. Trocar a versao muda este arquivo,
    e e essa mudanca que faz todo navegador perceber a publicacao nova. */
-var VERSAO = '4.3.1';
+var VERSAO = '4.3.2';
 var CACHE = 'levantamento-' + VERSAO;
 var ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'config.json', 'spec.json', 'unidades_app.json',
   'css/app.css', 'lib/jspdf.umd.min.js',
   'js/version.js', 'js/model.js', 'js/db.js', 'js/photo.js', 'js/sync.js', 'js/pdf.js', 'js/app.js',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo-governo.png'
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/logo-governo.png', 'icons/logo-detran.png'
 ];
 
 self.addEventListener('install', function (e) {
