@@ -3631,8 +3631,7 @@
   ],
   "obs": "DIC/Francisco Bicalho: logradouro com grafia/identificação diferente do site || DRV/FRANCISCO BICALHO: nome da unidade coincide com o do site; endereço diverge",
   "fonte": "site e contratos",
-  "bairro": "Santo Cristo",
-  "bairro_conf": "a validar"
+  "bairro": "Santo Cristo"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -4208,8 +4207,7 @@
   "postos": [],
   "fonte": "contrato: HAB 098/2020 3º aditivo; HAB 135/2021 3º aditivo",
   "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0",
-  "bairro": "Santo Cristo",
-  "bairro_conf": "a validar"
+  "bairro": "Santo Cristo"
  },
  {
   "id": "U194",
