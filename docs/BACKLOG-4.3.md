@@ -16,6 +16,7 @@ Tudo aqui entra numa única troca de servidor (Apps Script), no fim do pacote.
 | 9 | 07h45 - Nomes das empresas | Nome do contrato vigente com a função entre parênteses: IBAP (veículos: atendimento e vistoria, CPS 103/2020), MD (habilitação, CPS 098/2020), Montreal (biometria da habilitação, CPS 135/2021), Cix (identificação civil, CPS 106/2020), TERA (recepção, CPS 102/2020; a lista do app trazia "Ellos"), FXX (vigilância, CPS 033/2026), Rio Shop (limpeza, CPS 069/2020). Fonte: nota "CGIS — contratos do DETRAN (panorama)" e Painel de contratos | Sim (opções) |
 | 10 | 07h43 - DRV: guichê | Servidores (efetivo, efetivo com cargo, extraquadro) ou IBAP; IBAP faz vistoria e atendimento | Sim |
 | 11 | 07h43 - "Informação e orientação" com "Agendamento?" | Sai 5.07 das linhas de serviço. Por diretoria, duas perguntas Sim/Não/Parcial: "Tem orientação ao público?" e "Atende com agendamento?" | Sim |
+| 13 | 07h49 - SAT e CIRETRAN também precisam da lista real de serviços | Mesmo formato das diretorias (marcar o que oferece, Outro, orientação e agendamento Sim/Não/Parcial). Lista abaixo | Sim |
 | 12 | 07h44 - Serviços genéricos | Lista real por diretoria, para marcar o que o posto oferece (ex.: posto com tudo menos prova teórica), com "Outro (escrever)". Fonte: páginas de agendamento do site DETRAN-RJ, consultadas em 08/12/2026 07h50 | Sim |
 
 Lista de serviços (item 12)
@@ -23,6 +24,8 @@ Lista de serviços (item 12)
 - Veículos: 1ª licença; transferência de propriedade; transferência de jurisdição e troca de município; 2ª via de documentos; alteração de características; retificação de dados; baixa de gravame ou de veículo; ATPV-e; troca de placa Mercosul; cancelamento de certidão; vistoria.
 - Identificação civil: carteira de identidade (1ª e 2ª via); entrega do documento.
 - Recursos e protocolo onde houver.
+- SAT e CIRETRAN (balcão único): emissão de CRLV; DUDA, boletos e guias; consulta e acompanhamento de processos; abertura de processo administrativo no SEI; comunicação de venda (e cancelamento); intenção de venda ATPV-e (e cancelamento, 2ª via da ATPV-e e do código de segurança); transferência de propriedade, comum e especial (DAP); transferência de jurisdição e troca de município; 1ª licença; baixa e inclusão de alienação (gravame); cadastramento de placa de experiência ou fabricante; troca de placa; alteração de características e transformação; atualização cadastral, acerto de dados e prontuário; remarcação de chassi, cadastramento e regularização de motor; baixa de veículo; recursos e protocolo de infrações.
+  Fontes: "Relatório executivo de levantamento organizacional - CIRETRANs e SATs" (CGIS, seção 2.1) e "Relatório de serviços SATs e CIRETRANs" (produção mai/2025 a mai/2026, códigos de serviço), em /mnt/project-files/knowledge/. Os de maior volume: intenção de venda (110 mil), T.J. especial, T.P. município especial, T.P. especial, comunicação de venda.
 
 Pendências anteriores que entram junto
 - Dica da busca citar o tipo; recarregar a Conferência mantendo a posição.
