@@ -165,7 +165,7 @@
       criado_em: l.criado_em, primeira_finalizacao_em: l.primeira_finalizacao_em || l.finalizado_em, finalizado_em: l.finalizado_em, reaberturas: l.reaberturas || [],
       geo_lat: g && typeof g.lat === 'number' ? g.lat : '', geo_lon: g && typeof g.lon === 'number' ? g.lon : '',
       geo_precisao_m: g && typeof g.precisao_m === 'number' ? g.precisao_m : '', geo_em: g ? (g.em || '') : '',
-      geo_proposta: g && l.geo_proposta === 'sim' ? 'sim' : '',
+      geo_proposta: g && l.geo_proposta === 'sim' && (!LV.model || LV.geoAvalia(l).estado === 'fora') ? 'sim' : '',   /* posição nova dentro do raio: a proposta antiga não vale */
       dados: l.dados, areas: areasEnvio(l),
       fotos: fotos.map(function (f) { return { codigo: f.codigo }; })
     };

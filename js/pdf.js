@@ -363,7 +363,7 @@
           var rs = it.rows.filter(function (d) { return !d.cgis && (!areaId || LV.naArea(d, areaId, lev)) && LV.visivel(d, S); });
           if (!rs.length) return;
           if (it.subtitle) sub(it.subtitle);
-          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], rs.map(function (d) { var r = resp(d, S[d.key]); return [d.code, d.label, LV.ehAlerta(d, S[d.key]) && typeof r === 'string' ? r + ' (achado)' : r]; }));
+          tabela([13, 100, CW - 113], ['Código', 'Item', 'Resposta'], rs.map(function (d) { var r = resp(d, LV.valorSaida(d.key, S[d.key], S)); return [d.code, d.label, LV.ehAlerta(d, S[d.key]) && typeof r === 'string' ? r + ' (achado)' : r]; }));
         } else if (it.type === 'grid') {
           if (it.subtitle) sub(it.subtitle);
           var nc = it.cols.length, iw = nc >= 4 ? 52 : 64, cw = (CW - 13 - iw) / nc;
@@ -381,7 +381,7 @@
       barra('Etapa: ' + LV.areaNome(model, id));
       if (!A) { para('Etapa não preenchida.', 8.5, false, [100, 112, 124]); return; }
       para(A.concluida_em ? 'Concluída em ' + LV.isoParaBr(A.concluida_em) + '.' : 'Etapa não concluída.', 8.5, false, [100, 112, 124]);
-      model.parts.forEach(function (pt) { sub(pt.title); itensPdf(pt.items, A.dados || {}, id); });
+      model.parts.forEach(function (pt) { sub(LV.tituloParte(pt, id, lev)); itensPdf(pt.items, A.dados || {}, id); });
     }
     function secaoFotos() {
       sub('Fotos registradas');

@@ -2053,7 +2053,7 @@
       }
      ],
      "subtitle": "Pessoas da área",
-     "nota": "Conte quem é lotado em {area}. Atendendo: no guichê agora."
+     "nota": "Conte quem trabalha em {area} e está aqui hoje. Atendendo: no guichê agora."
     },
     {
      "type": "fields",

@@ -102,6 +102,7 @@
      Mesma regra do servidor (LIMITE_LOCAL_M no Apps Script). A coordenada da unidade vem da lista baixada do servidor
      (unidades_geo: {id: [lat, lon, qualidade]}), guardada no aparelho; sem ela, vale lat e lon do cadastro do aplicativo. */
   LV.LIMITE_LOCAL_M = 300;
+  LV.MARGEM_FRACA_M = 150;  /* acima desta margem o GPS e fraco demais para dizer se bate ou nao */
   LV.MARGEM_MAX_M = 100;   /* a margem do GPS entra na conta, mas so ate este valor */
   LV.unidadesGeo = LV.unidadesGeo || {};
   LV.distanciaM = function (lat1, lon1, lat2, lon2) {
@@ -123,8 +124,8 @@
     return (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' km';
   };
   /* Situacao da localizacao registrada:
-     estado: 'sem' (nao registrada) | 'nao_listada' | 'sem_coord' | 'aproximada' (so informa a distancia) | 'dentro' | 'fora'
-     Com qualidade ROOFTOP ou RANGE_INTERPOLATED o endereco e confiavel: dentro do raio mais a margem do GPS vale "Você está na unidade", fora dele pede confirmação. */
+     estado: 'sem' (nao registrada) | 'nao_listada' | 'sem_coord' | 'fraco' (margem do GPS acima de 150 m) | 'aproximada' (so informa a distancia) | 'dentro' | 'fora'
+     Com qualidade ROOFTOP, RANGE_INTERPOLATED ou CGIS (coordenada digitada pela CGIS) o endereco e confiavel: dentro do raio mais a margem do GPS vale "Você está na unidade", fora dele pede confirmação. */
   LV.geoAvalia = function (l) {
     var g = l && l.geo, out = { estado: 'sem', dist: null, margem: 0, q: '' };
     if (!g || typeof g.lat !== 'number') return out;
@@ -134,9 +135,26 @@
     var c = LV.geoDaUnidade(u);
     if (!c) { out.estado = 'sem_coord'; return out; }
     out.dist = LV.distanciaM(g.lat, g.lon, c.lat, c.lon); out.q = c.q;
-    if (c.q !== 'ROOFTOP' && c.q !== 'RANGE_INTERPOLATED') { out.estado = 'aproximada'; return out; }
+    if (out.margem > LV.MARGEM_FRACA_M) { out.estado = 'fraco'; return out; }
+    if (c.q !== 'ROOFTOP' && c.q !== 'RANGE_INTERPOLATED' && c.q !== 'CGIS') { out.estado = 'aproximada'; return out; }
     out.estado = out.dist <= LV.LIMITE_LOCAL_M + Math.min(out.margem, LV.MARGEM_MAX_M) ? 'dentro' : 'fora';
     return out;
+  };
+
+  /* Saida (resumo, PDF): a opcao "Outro (escrever abaixo)" vira "Outro: <texto digitado>", nunca o rotulo literal */
+  LV.OUTRO_LABEL = 'Outro (escrever abaixo)';
+  LV.OUTRO_TEXTO = { c5_30: 'c5_31' };
+  LV.valorSaida = function (key, v, st) {
+    if (typeof v !== 'string' || v.indexOf(LV.OUTRO_LABEL) < 0) return v;
+    var tk = LV.OUTRO_TEXTO[key], tx = tk && st ? String(st[tk] || '').trim() : '';
+    return v.split('; ').map(function (x) { return x === LV.OUTRO_LABEL ? (tx ? 'Outro: ' + tx : 'Outro') : x; }).join('; ');
+  };
+
+  /* Titulo da tela de area: "Chefia e supervisores" vira so "Chefia" na area sem prestador (SAT), que nao tem supervisores de empresa */
+  LV.tituloParte = function (b, areaId, l) {
+    if (b.id !== 'che' || !areaId) return b.title;
+    var tem = b.items.some(function (it) { return it.type === 'fields' && it.rows.some(function (d) { return d.areas && LV.naArea(d, areaId, l); }); });
+    return tem ? b.title : 'Chefia';
   };
 
   /* Lista plana de chaves gravaveis dos blocos comuns, na ordem do spec. Inclui auto e calc; exclui so cgis. */

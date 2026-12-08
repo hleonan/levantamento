@@ -286,12 +286,14 @@
   }
 
   /* ---------- Localizacao (GPS do celular; funciona sem internet) ---------- */
-  var geoBusca = {};
+  var geoBusca = {}, geoErro = {};
+  var MSG_GPS_NEGADO = 'O celular bloqueou a localização. Libere a localização para este site nas configurações do navegador e toque em Registrar de novo.';
+  var MSG_GPS_FALHOU = 'Não deu para achar a sua posição. Tente de novo em um lugar aberto.';
   function registraLocal(id) {
-    geoBusca[id] = true; atualizaGeoBox();
-    var fim = function (geo) {
+    geoBusca[id] = true; delete geoErro[id]; atualizaGeoBox();
+    var fim = function (geo, erro) {
       delete geoBusca[id];
-      if (!geo) { atualizaGeoBox(); return; }
+      if (!geo) { if (erro) geoErro[id] = erro; atualizaGeoBox(); return; }
       /* grava direto no banco: a tela pode estar carregando o levantamento no mesmo instante e trocaria o objeto em memoria */
       LV.db.getLev(id).then(function (l) {
         if (!l) return;
@@ -299,12 +301,12 @@
         return LV.db.putLev(l).then(function () { if (S.cur && S.cur.id === id) { S.cur.geo = geo; S.cur.geo_proposta = ''; mark(); } });
       }).then(atualizaGeoBox, atualizaGeoBox);
     };
-    if (!navigator.geolocation) return fim(null);
+    if (!navigator.geolocation) return fim(null, MSG_GPS_FALHOU);
     try {
       navigator.geolocation.getCurrentPosition(function (pos) {
         fim({ lat: +pos.coords.latitude.toFixed(6), lon: +pos.coords.longitude.toFixed(6), precisao_m: Math.round(pos.coords.accuracy || 0), em: new Date().toISOString() });
-      }, function () { fim(null); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
-    } catch (e) { fim(null); }
+      }, function (err) { fim(null, err && err.code === 1 ? MSG_GPS_NEGADO : MSG_GPS_FALHOU); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    } catch (e) { fim(null, MSG_GPS_FALHOU); }
   }
 
   /* ---------- Identificação ---------- */
@@ -818,9 +820,13 @@
       var links = h('div', { class: 'acoes' }, h('a', { id: 'geo-link', href: 'https://www.google.com/maps?q=' + g.lat + ',' + g.lon, target: '_blank', rel: 'noopener', text: 'Ver no mapa' }),
         h('button', { type: 'button', class: 'linkbtn', id: 'btn-geo', text: 'Registrar de novo', onclick: function () { registraLocal(l.id); } }));
       var distEl = dist ? h('div', { class: 'geo-dist', id: 'geo-dist', text: dist }) : null;
-      if (av.estado === 'dentro') {
+      var erroEl = geoErro[l.id] ? h('p', { class: 'errmsg', id: 'geo-erro', role: 'alert', text: geoErro[l.id] }) : null;
+      if (av.estado === 'fraco') {
+        box.classList.add('alerta');
+        add(box, [h('b', { id: 'geo-txt' }, ico('alert'), 'Sinal de GPS fraco (margem de ' + av.margem + ' m). Registre de novo perto de uma janela ou na rua.'), erroEl, margem, links]);
+      } else if (av.estado === 'dentro') {
         box.classList.add('ok');
-        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Você está na unidade'), distEl, margem, links]);
+        add(box, [h('b', { id: 'geo-txt' }, ico('check'), 'Você está na unidade'), distEl, margem, erroEl, links]);
       } else if (av.estado === 'fora' && !proposta) {
         box.classList.add('alerta');
         add(box, [h('b', { id: 'geo-txt' }, ico('alert'), 'O endereço não bate. Você está na unidade?'), distEl, margem,
@@ -847,8 +853,8 @@
     }
     box.classList.add('sem');
     add(box, [h('b', { id: 'geo-txt' }, ico('pin'), 'Localização ainda não registrada'),
-      h('span', { class: 'hint', text: 'Toque no botão quando estiver na unidade.' }),
-      h('button', { type: 'button', class: 'btn sm', id: 'btn-geo', text: 'Registrar localização', onclick: function () { registraLocal(l.id); } })]);
+      geoErro[l.id] ? h('p', { class: 'errmsg', id: 'geo-erro', role: 'alert', text: geoErro[l.id] }) : h('span', { class: 'hint', text: 'Toque no botão quando estiver na unidade.' }),
+      h('button', { type: 'button', class: 'btn sm', id: 'btn-geo', text: geoErro[l.id] ? 'Registrar de novo' : 'Registrar localização', onclick: function () { registraLocal(l.id); } })]);
     return box;
   }
   function atualizaGeoBox() { var el = document.getElementById('geo-box'); if (!el || !S.cur) return; el.replaceWith(geoBox(S.cur)); }
@@ -1544,6 +1550,8 @@
     var fx = document.getElementById('mapa-fechar'); if (fx) fx.focus();
   }
 
+  function tituloTela(b, areaId) { return LV.tituloParte(b, areaId, S.cur); }
+
   /* ---------- a etapa ---------- */
   function vEtapa(id, n, foco) {
     revogaUrls();
@@ -1560,7 +1568,7 @@
     l.passo = 'e/' + id + '/' + n; S.vista = { id: id, n: n, telas: telas.length, areaId: areaId || '' }; mark();
     var body = h('div', { class: 'blk', id: 'blk' });
     var cob = coberturaNaTela(b, et), rg = reguaEl(b);
-    add(body, [h('p', { class: 'prog-linha', id: 'prog-linha', 'aria-live': 'polite', text: linhaTxt() }), h('h1', { id: 'tela-titulo', text: b.title }), leadTxt(b) ? h('p', { class: 'lead', text: leadTxt(b) }) : null]);
+    add(body, [h('p', { class: 'prog-linha', id: 'prog-linha', 'aria-live': 'polite', text: linhaTxt() }), h('h1', { id: 'tela-titulo', text: tituloTela(b, areaId) }), leadTxt(b) ? h('p', { class: 'lead', text: leadTxt(b) }) : null]);
     if (id === 'chegada' && n === 1) body.appendChild(h('p', { class: 'lead aviso-obrig', id: 'aviso-obrig', text: 'Todas as perguntas são obrigatórias, salvo as marcadas como opcionais.' }));
     if (S.faixaAviso) { body.appendChild(h('div', { class: 'alert warn', id: 'aviso-bloqueio', role: 'status' }, ico('lock'), h('div', { class: 'corpo', text: S.faixaAviso }))); S.faixaAviso = ''; }
     if (b.cartao === 'cadastro') body.appendChild(infoUnidade(l.unidade));
@@ -1844,6 +1852,7 @@
     var a = [], D = l.dados;
     if (!(l.geo && typeof l.geo.lat === 'number')) a.push({ etapa: 'chegada', n: 2, key: null, msg: 'Localização não registrada. Registre quando estiver na unidade.' });
     else if (LV.geoAvalia(l).estado === 'fora' && l.geo_proposta !== 'sim') a.push({ etapa: 'chegada', n: 2, key: null, msg: 'A localização registrada não bate com o endereço cadastrado. Responda se você está na unidade.' });
+    else if (LV.geoAvalia(l).estado === 'fraco') a.push({ etapa: 'chegada', n: 2, key: null, msg: 'Sinal de GPS fraco (margem de ' + LV.geoAvalia(l).margem + ' m): a localização não confirma o endereço. Registre de novo perto de uma janela ou na rua.' });
     LV.relacoes(l, model).filter(function (r) { return !r.bloqueia; }).forEach(function (r) {
       var d = model.afields[r.key], lc = LV.localDe(model, d, r.areaId);
       a.push({ etapa: lc.etapa, n: lc.n, key: r.key, msg: r.longa });
@@ -1874,7 +1883,7 @@
       b.items.forEach(function (it) {
         if (it.type === 'fields') it.rows.forEach(function (d) {
           if (!d.res || d.cgis || (areaId && !LV.naArea(d, areaId, l)) || !LV.visivel(d, st) || d.kind === 'foto') return;
-          out.push({ r: d.curto || d.label, v: st[d.key], key: d.key, tela: S.model.telaDe[d.block], alerta: LV.ehAlerta(d, st[d.key]) });
+          out.push({ r: d.curto || d.label, v: LV.valorSaida(d.key, st[d.key], st), key: d.key, tela: S.model.telaDe[d.block], alerta: LV.ehAlerta(d, st[d.key]) });
         });
         else if (it.type === 'grid') it.rows.forEach(function (r) {
           /* linhas do mesmo grupo (ex.: efetivos sem e com cargo em comissão) viram uma só no resumo, com a soma */
@@ -2118,11 +2127,11 @@
     render([topbar({ titulo: 'Versão anterior', voltar: '/' }), h('main', { class: 'wrap' },
       h('h1', { text: 'Levantamento de versão anterior' }), h('p', { class: 'lead', text: l.unidade.nome || '' }),
       h('p', null, h('span', { id: 'rs-status' }, tag(l.situacao))),
-      h('div', { class: 'alert warn' }, ico('info'), h('div', { class: 'corpo', text: 'Este levantamento foi feito em uma versão anterior do aplicativo e não pode mais ser editado. ' + (pode ? 'Ele ainda pode ser enviado como está.' : (l.situacao === 'enviado' ? 'Já foi recebido pelo servidor.' : 'Como é rascunho, não pode ser enviado: apague e refaça na versão atual.')) })),
+      h('div', { class: 'alert warn' }, ico('info'), h('div', { class: 'corpo', id: 'ant-msg', text: pode ? 'Este levantamento foi feito em uma versão anterior do aplicativo e não pode mais ser editado. Ele ainda pode ser enviado como está.' : (l.situacao === 'enviado' ? 'Este levantamento foi feito em uma versão anterior do aplicativo e não pode mais ser editado. Já foi recebido pelo servidor.' : 'Este rascunho foi feito numa versão anterior do aplicativo e não pode ser aberto. Apague e comece de novo.') })),
       l.ultimo_erro && l.situacao !== 'enviado' ? h('p', { class: 'errmsg', text: 'Último erro de envio: ' + LV.msgErro(l.ultimo_erro) }) : null,
       pode ? h('button', { type: 'button', class: 'btn', id: 'btn-enviar', text: 'Enviar agora', onclick: function () { enviarAgora(info); } }) : null, info,
       h('a', { class: 'btn sec', href: '#/', text: 'Voltar ao início' }),
-      h('button', { type: 'button', class: 'lk-rem apagar', id: 'btn-apagar', text: 'Apagar do aparelho', onclick: function () { apagaDoAparelho(l); } }))]);
+      h('button', { type: 'button', class: l.situacao === 'rascunho' ? 'btn' : 'lk-rem apagar', id: 'btn-apagar', text: l.situacao === 'rascunho' ? 'Apagar este rascunho' : 'Apagar do aparelho', onclick: function () { apagaDoAparelho(l); } }))]);
   }
 
   /* ---------- inicialização ---------- */
