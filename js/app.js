@@ -107,7 +107,7 @@
     return h('header', { class: 'top' },
       ft && ft.ativo ? h('div', { class: 'faixa-teste', text: ft.texto }) : null,
       h('div', { class: 'top-row' },
-        o.voltar ? h('a', { class: 'top-btn', href: '#' + o.voltar, 'aria-label': 'Sair para a lista', id: 'top-voltar' }, ico('back')) : null,
+        o.voltar ? h('a', { class: 'top-btn', href: '#' + o.voltar, 'aria-label': o.rotulo || 'Sair para a lista', id: 'top-voltar' }, ico('back')) : null,
         h('div', { class: 'top-titles' }, h('span', { class: 'top-ttl', id: 'top-ttl', text: o.titulo || 'Levantamento' }), o.sub ? h('span', { class: 'top-sub', id: 'top-sub', text: o.sub }) : null),
         netEl(), mapa),
       o.pct !== undefined ? h('div', { class: 'prog', role: 'progressbar', 'aria-label': 'Andamento do levantamento', 'aria-valuenow': o.pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: 'width:' + o.pct + '%' })) : null);
@@ -187,7 +187,7 @@
       if (p[0] === 'lev' && p[1]) return abre(p[1]).then(function (l) {
         if (!l) return go('/');
         if (l.versao_instrumento !== S.model.spec.version) return vAnterior();
-        if (p[2] === 'e') { if (q.r) S.volta = { etapa: p[3], id: l.id }; else if (S.volta && (S.volta.etapa !== p[3] || (S.volta.id && S.volta.id !== l.id))) S.volta = null; return vEtapa(p[3], +p[4] || 1, q.f); }
+        if (p[2] === 'e') { if (q.r) S.volta = { etapa: p[3], id: l.id, pos: S.confPos || (S.volta && S.volta.id === l.id && S.volta.pos) || undefined }; else if (S.volta && (S.volta.etapa !== p[3] || (S.volta.id && S.volta.id !== l.id))) S.volta = null; return vEtapa(p[3], +p[4] || 1, q.f); }
         if (p[2] === 'confira') return vConfira();
         if (p[2] === 'resumo') return vResumo();
         return go(l.situacao === 'rascunho' ? '/lev/' + l.id + '/' + (l.passo || 'e/chegada/1') : '/lev/' + l.id + '/resumo');
@@ -515,7 +515,7 @@
         var jaEnviado = foiEnviado(l), corrAnd = rasc && jaEnviado;
         return h('div', { class: 'lev', 'data-id': l.id },
           h('div', { class: 'lt' }, h('b', { text: l.unidade.nome || '(sem nome)' }), atual ? tag(st) : tag('anterior')),
-          h('div', { class: 'meta', text: [l.unidade.municipio || '', l.dados.c1_18 ? 'visita ' + l.dados.c1_18 : '', l.levantado_por ? 'por ' + l.levantado_por : ''].filter(Boolean).join(' · ') }),
+          h('div', { class: 'meta', text: [l.unidade.tipo || '', l.unidade.bairro || '', l.unidade.municipio || '', l.dados.c1_18 ? 'visita ' + l.dados.c1_18 : '', l.levantado_por ? 'por ' + l.levantado_por : ''].filter(Boolean).join(' · ') }),
           st === 'rascunho' && l.criado_em ? h('div', { class: 'meta inicio', text: 'Iniciado em ' + fmtDiaHora(l.criado_em) }) : null,
           h('div', { class: 'sit', text: situacaoTxt(l, atual) }),
           corrAnd ? h('div', { class: 'hint corr-aviso', text: (l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em)) ? 'Correção de levantamento já enviado. O enviado continua valendo na CGIS até você reenviar.' : 'Correção em andamento. A CGIS ainda não recebeu este levantamento; reenvie para concluir.' }) : null,
@@ -667,7 +667,7 @@
       if (!r.length) lista.appendChild(h('p', { class: 'hint', text: 'Nenhum município encontrado. Se o município não está na relação, use o botão abaixo.' }));
     }
     busca.addEventListener('input', pinta);
-    render([topbar({ titulo: 'Iniciar levantamento', sub: passoTxt(1), voltar: '/' }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: 'Iniciar levantamento', sub: passoTxt(1), voltar: '/' }), h('main', { class: 'wrap' },
       h('h1', { text: 'Em qual município fica a unidade?' }), h('p', { class: 'lead', text: 'Escolha o município. Se não achar, busque pelo nome.' }),
       busca, lista, btnNaoRel('', ''))]);
     pinta();
@@ -676,7 +676,7 @@
     if (mun === RIO) return vNovoZona();
     var tipos = tiposDe(mun);
     if (!tipos.length) return go('/novo');
-    render([topbar({ titulo: mun, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: mun, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
       h('h1', { text: 'Que tipo de unidade?' }), h('p', { class: 'lead', text: 'Só aparecem os tipos que existem em ' + mun + '.' }),
       h('div', { class: 'list', id: 'tlista' }, tipos.map(function (t) {
         return h('a', { class: 'btn sec grande tipo-btn', href: '#' + hNovoTipo(mun, t.nome), 'data-tipo': t.nome }, h('span', { class: 'tx', text: t.nome }), h('span', { class: 'qtd', text: String(t.qtd) }));
@@ -690,7 +690,7 @@
     var cont = {}; S.unidades.forEach(function (u) { if (u.municipio === RIO && u.zona) cont[u.zona] = (cont[u.zona] || 0) + 1; });
     var zonas = ZONAS_RIO.filter(function (z) { return cont[z]; }).concat(Object.keys(cont).filter(function (z) { return ZONAS_RIO.indexOf(z) < 0; }).sort());
     if (!zonas.length) return go('/novo');
-    render([topbar({ titulo: RIO, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: RIO, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
       h('h1', { text: 'Em qual zona fica a unidade?' }), h('p', { class: 'lead', text: 'Escolha a zona do Rio de Janeiro.' }),
       h('div', { class: 'list', id: 'zlista' }, zonas.map(function (z) {
         return h('a', { class: 'btn sec grande tipo-btn', href: '#' + hNovoZona(z), 'data-zona': z }, h('span', { class: 'tx', text: z }), h('span', { class: 'qtd', text: String(cont[z]) }));
@@ -700,12 +700,12 @@
   function vNovoRio(zona) {
     var us = S.unidades.filter(function (u) { return u.municipio === RIO && u.zona === zona; });
     if (!us.length) return go(hNovoMun(RIO));
-    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Buscar por bairro, nome ou endereço', autocomplete: 'off', 'aria-label': 'Buscar por bairro, nome ou endereço' });
+    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Bairro, nome ou endereço', autocomplete: 'off', 'aria-label': 'Bairro, nome ou endereço' });
     var lista = h('div', { class: 'list', id: 'ulista' });
     function bairroDe(u) { return u.bairro || 'Sem bairro'; }
     function pinta() {
       var q = LV.semAcento(busca.value.trim()), grupos = {}, n = 0;
-      us.filter(function (u) { return !q || LV.semAcento(bairroDe(u) + ' ' + u.nome + ' ' + (u.endereco || '')).indexOf(q) >= 0; }).forEach(function (u) { (grupos[bairroDe(u)] = grupos[bairroDe(u)] || []).push(u); n++; });
+      us.filter(function (u) { return !q || LV.semAcento(bairroDe(u) + ' ' + u.nome + ' ' + (u.tipo || '') + ' ' + (u.endereco || '')).indexOf(q) >= 0; }).forEach(function (u) { (grupos[bairroDe(u)] = grupos[bairroDe(u)] || []).push(u); n++; });
       lista.innerHTML = '';
       Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }); }).forEach(function (b) {
         var sec = h('section', { class: 'bairro', 'data-bairro': b, 'aria-label': 'Bairro ' + b }, h('h2', { class: 'bairro-ttl', text: b }));
@@ -719,7 +719,7 @@
       if (!n) lista.appendChild(h('p', { class: 'hint', text: 'Nenhuma unidade encontrada. Se a unidade não está na relação, use o botão abaixo.' }));
     }
     busca.addEventListener('input', pinta);
-    render([topbar({ titulo: zona, sub: RIO + ' · ' + passoTxt(3), voltar: hNovoMun(RIO) }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: zona, sub: RIO + ' · ' + passoTxt(3), voltar: hNovoMun(RIO) }), h('main', { class: 'wrap' },
       h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar. Se não achar, busque pelo bairro, nome ou endereço.' }),
       busca, lista,
       btnNaoRel(RIO, '', zona))]);
@@ -742,7 +742,7 @@
       if (!r.length) lista.appendChild(h('p', { class: 'hint', text: 'Nenhuma unidade encontrada. Se a unidade não está na relação, use o botão abaixo.' }));
     }
     if (busca) busca.addEventListener('input', pinta);
-    render([topbar({ titulo: tipo, sub: mun + ' · ' + passoTxt(3), voltar: hNovoMun(mun) }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: tipo, sub: mun + ' · ' + passoTxt(3), voltar: hNovoMun(mun) }), h('main', { class: 'wrap' },
       h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: busca ? 'Toque na unidade para começar. Se não achar, busque pelo nome.' : 'Toque na unidade para começar.' }),
       busca, lista,
       btnNaoRel(mun, tipo))]);
@@ -784,7 +784,7 @@
         S.criando = true;
         cria({ id: 'NL-' + LV.uuid().slice(0, 6).toUpperCase(), tipo: v('nl-tipo'), municipio: v('nl-mun'), nome: v('nl-nome'), endereco: v('nl-end'), horario: '', zona: zona || '', conf: '', listada: false, servicos_site: [], postos: [] });
       } }));
-    render([topbar({ titulo: 'Não estava na relação', sub: mun ? mun + (zona ? ' · ' + zona : tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
+    render([topbar({ rotulo: 'Voltar', titulo: 'Não estava na relação', sub: mun ? mun + (zona ? ' · ' + zona : tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
       h('p', { class: 'lead', text: 'Informe os dados da unidade para criar o levantamento.' }), nl)]);
     var st = document.getElementById('nl-tipo'), pre = tipoDoForm(tipo); if (pre) st.value = pre;
   }
@@ -1868,7 +1868,9 @@
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return pos(a.x) - pos(b.x) || a.i - b.i; }).map(function (o) { return o.x; });
   }
   function vConfira() {
-    var l = S.cur, restaura = !!S.volta && S.confY !== undefined, yAntes = S.confY; S.volta = null; S.vista = null;
+    var l = S.cur, vp = S.volta && S.volta.id === l.id ? S.volta.pos : null;
+    if (vp && S.confY === undefined) { S.confY = vp.y; S.confAbertos = vp.ab || {}; S.achAberto = !!vp.ach; }   /* depois de recarga, a posição vem junto de lv-volta (sessionStorage) */
+    var restaura = !!S.volta && S.confY !== undefined, yAntes = S.confY; S.volta = null; S.confPos = null; S.vista = null;
     if (l.situacao !== 'rascunho') return go('/lev/' + l.id + '/resumo');
     LV.deriva(l, S.fotos, S.model);
     l.passo = 'confira'; mark();
@@ -1878,6 +1880,7 @@
     function salvaPos() {
       S.confY = window.scrollY;
       S.confAbertos = {}; Array.prototype.forEach.call(document.querySelectorAll('details.res-et'), function (d) { S.confAbertos[d.getAttribute('data-etapa')] = d.open; });
+      S.confPos = { y: S.confY, ab: S.confAbertos, ach: !!S.achAberto };
     }
     function lk(x, texto, extra) { return h('a', Object.assign({ class: 'lk', href: href(x), text: texto, onclick: salvaPos }, extra || {})); }
     var lista = null;
