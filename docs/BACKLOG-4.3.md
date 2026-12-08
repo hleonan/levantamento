@@ -1,0 +1,29 @@
+# Backlog da versão 4.3 do app Levantamento das Unidades
+
+Achados do teste de campo de Hugo em 08/12/2026 (celular, 4.2.1), com a decisão de cada um.
+Tudo aqui entra numa única troca de servidor (Apps Script), no fim do pacote.
+
+| # | Achado (hora, BRT) | Decisão | Muda servidor? |
+|---|---|---|---|
+| 1 | 07h34 - Unidade cadastrada só com HAB pode ter DIC (ou outra área) no local | Já coberto: "O que funciona nesta unidade?" mostra as 5 áreas sempre. Equipamentos são contados por área, não na infraestrutura | Não |
+| 2 | 07h34 - Área em outro andar ou outro prédio | Novo campo por área: "Onde fica esta área?" (mesmo salão / outro andar / outro prédio) | Sim (coluna nova em Áreas) |
+| 3 | 07h36 - "Localização registrada (precisão de 10 m)" lido como distância até o posto; app não compara com o endereço | Mostrar no celular a distância até o endereço cadastrado; texto "Você está a X km do endereço (margem do GPS: N m)". O servidor 4.1 já calcula e grava distancia_endereco_m e localizacao_confere | Não para a distância; coordenadas das 210 unidades precisam ir para o app (preencher geo_lat/geo_lon na Base CGIS pelo geocodificador do Apps Script e copiar para unidades_app.json) |
+| 4 | 07h37 - Validar "estou na unidade" | Dentro do raio: "Você está na unidade". Fora: "O endereço não bate. Você está na unidade?" Se sim, a posição vai como PROPOSTA de nova localização para a CGIS validar; nunca sobrescreve o cadastro. Se não, registrar de novo ao chegar | Sim (campo da proposta) |
+| 5 | 07h39 - Vínculos em Pessoas confusos | Por área: Efetivos sem cargo em comissão / Efetivos com cargo em comissão / Extraquadro (comissionado sem vínculo) / Cedidos / prestadores da área. "da diretoria X" vai no subtítulo, não em cada linha | Sim (linha nova) |
+| 6 | 07h39 - SAT não tem terceirizado | SAT: só linhas de servidor, sem prestador nenhum | Não |
+| 7 | 07h40 - Recepção, vigilância e limpeza são do posto | Recepção sai das áreas e vai para "Pessoas do prédio" (vigilância e limpeza já estão lá); empresa da recepção vai para "Empresas do prédio" | Sim |
+| 8 | 07h42 - Tela "Empresa dos prestadores" lista todas as empresas | Sai a pergunta. A empresa vem do contrato e aparece no rótulo da linha. Habilitação conta por empresa (MD e Montreal). Fica opcional: "Algum prestador de empresa diferente da prevista?" | Sim |
+| 9 | 07h45 - Nomes das empresas | Nome do contrato vigente com a função entre parênteses: IBAP (veículos: atendimento e vistoria, CPS 103/2020), MD (habilitação, CPS 098/2020), Montreal (biometria da habilitação, CPS 135/2021), Cix (identificação civil, CPS 106/2020), TERA (recepção, CPS 102/2020; a lista do app trazia "Ellos"), FXX (vigilância, CPS 033/2026), Rio Shop (limpeza, CPS 069/2020). Fonte: nota "CGIS — contratos do DETRAN (panorama)" e Painel de contratos | Sim (opções) |
+| 10 | 07h43 - DRV: guichê | Servidores (efetivo, efetivo com cargo, extraquadro) ou IBAP; IBAP faz vistoria e atendimento | Sim |
+| 11 | 07h43 - "Informação e orientação" com "Agendamento?" | Sai 5.07 das linhas de serviço. Por diretoria, duas perguntas Sim/Não/Parcial: "Tem orientação ao público?" e "Atende com agendamento?" | Sim |
+| 12 | 07h44 - Serviços genéricos | Lista real por diretoria, para marcar o que o posto oferece (ex.: posto com tudo menos prova teórica), com "Outro (escrever)". Fonte: páginas de agendamento do site DETRAN-RJ, consultadas em 08/12/2026 07h50 | Sim |
+
+Lista de serviços (item 12)
+- Habilitação: 1ª habilitação; renovação; 2ª via; adição de categoria; mudança de categoria; troca de permissão por definitiva; alteração de dados; prova teórica (com ACC); provas de reciclagem, atualização e cursos especializados.
+- Veículos: 1ª licença; transferência de propriedade; transferência de jurisdição e troca de município; 2ª via de documentos; alteração de características; retificação de dados; baixa de gravame ou de veículo; ATPV-e; troca de placa Mercosul; cancelamento de certidão; vistoria.
+- Identificação civil: carteira de identidade (1ª e 2ª via); entrega do documento.
+- Recursos e protocolo onde houver.
+
+Pendências anteriores que entram junto
+- Dica da busca citar o tipo; recarregar a Conferência mantendo a posição.
+- Bairros "a validar" no Rio: U102, U106, U126, U128, U166.
