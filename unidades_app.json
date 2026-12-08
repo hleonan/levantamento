@@ -1942,7 +1942,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Centro"
  },
  {
   "tipo": "Rio Poupa Tempo",
@@ -1991,7 +1992,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/DUQUE DE CAXIAS RIO POUPA TEMPO: município do nome no contrato (Duque de Caxias) difere do município do site (Rio de Janeiro); endereço (rua e número) coincide - possível troca de nome/endereço no contrato",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Bangu"
  },
  {
   "tipo": "Rio Poupa Tempo",
@@ -2212,7 +2214,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Recreio dos Bandeirantes"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2238,7 +2241,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/BARRA DA TIJUCA: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Barra da Tijuca"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2262,7 +2266,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Tanque"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2287,7 +2292,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "DIC/Shopping Jardim Guadalupe: número diverge: contrato 22150 x site 22155",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Guadalupe"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2312,7 +2318,9 @@
    "Habilitação (biometria)"
   ],
   "obs": "HABBIO/HADDOCK LOBO: endereço em branco no contrato; casado pelo nome",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Tijuca",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2337,7 +2345,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Ilha do Governador"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2362,7 +2371,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Irajá"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2386,7 +2396,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Jardim Sulacap"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2410,7 +2421,9 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Irajá",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2434,7 +2447,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Campo Grande"
  },
  {
   "tipo": "Posto de Atendimento",
@@ -2767,7 +2781,8 @@
    "Habilitação (biometria)"
   ],
   "obs": "HABBIO/BOTAFOGO: endereço em branco no contrato; casado pelo nome",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Botafogo"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2788,7 +2803,8 @@
    "Habilitação (biometria)"
   ],
   "obs": "HABBIO/CAMPO GRANDE DETRAN - OESTE: código do posto = cód. HAB no site; número diverge: contrato 126 x site 1200; logradouro com grafia/identificação diferente do site || HABAPOIO/Campo Grande - Detran Oeste: nome da unidade coincide com o do site; endereço diverge",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Campo Grande"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2810,7 +2826,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Copacabana"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2833,7 +2850,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/GÁVEA -DETRAN - SUL: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Gávea"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2855,7 +2873,9 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Jacarepaguá",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2877,7 +2897,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/JACAREZINHO: mesma rua e mesmo nome; número diverge; número diverge: contrato 2233 x site 1715 || HABAPOIO/Jacarezinho: mesma rua e mesmo nome; número diverge; número diverge: contrato 2233 x site 1715",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Jacarezinho"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2900,7 +2921,9 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/LARGO DO MACHADO: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Flamengo",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2922,7 +2945,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Vaz Lobo"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2945,7 +2969,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/MARE: logradouro com grafia/identificação diferente do site || HABAPOIO/Maré: logradouro com grafia/identificação diferente do site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Maré"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2966,7 +2991,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Itanhangá"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -2989,7 +3015,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/MEIER: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Méier"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3010,7 +3037,8 @@
    "Identificação Civil",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Centro"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3032,7 +3060,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Maré"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3055,7 +3084,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/PENHA: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Penha"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3076,7 +3106,8 @@
    "Habilitação (biometria)",
    "Habilitação (apoio)"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Rocinha"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3099,7 +3130,8 @@
    "Habilitação (apoio)"
   ],
   "obs": "HABBIO/VILA ISABEL: código do posto = cód. HAB no site",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Vila Isabel"
  },
  {
   "tipo": "Posto de Habilitação",
@@ -3199,7 +3231,8 @@
   "servicos_contrato": [
    "Identificação Civil"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Barra da Tijuca"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3575,7 +3608,8 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Campo Grande"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3596,7 +3630,9 @@
    "Identificação Civil"
   ],
   "obs": "DIC/Francisco Bicalho: logradouro com grafia/identificação diferente do site || DRV/FRANCISCO BICALHO: nome da unidade coincide com o do site; endereço diverge",
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Santo Cristo",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3616,7 +3652,8 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Catete"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3636,7 +3673,8 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Parada de Lucas"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3656,7 +3694,8 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Santa Cruz"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3676,7 +3715,9 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Ilha do Governador",
+  "bairro_conf": "a validar"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -3696,7 +3737,8 @@
   "servicos_contrato": [
    "Veículos"
   ],
-  "fonte": "site e contratos"
+  "fonte": "site e contratos",
+  "bairro": "Vila Isabel"
  },
  {
   "tipo": "Posto de Vistoria",
@@ -4054,7 +4096,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: DIC 106/2020 2º aditivo; HAB 098/2020 3º aditivo",
-  "obs": "atende também carteira de visitante SEAP (indicação \"(SEAP)\" no contrato) | postos (distribuição p.41-43): atendentes 3, supervisores 3, conferentes 1"
+  "obs": "atende também carteira de visitante SEAP (indicação \"(SEAP)\" no contrato) | postos (distribuição p.41-43): atendentes 3, supervisores 3, conferentes 1",
+  "bairro": "Campo Grande"
  },
  {
   "id": "U188",
@@ -4072,7 +4115,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: HAB 098/2020 3º aditivo; HAB 135/2021 3º aditivo",
-  "obs": "postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0"
+  "obs": "postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0",
+  "bairro": "Centro"
  },
  {
   "id": "U189",
@@ -4089,7 +4133,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: DIC 106/2020 2º aditivo",
-  "obs": ""
+  "obs": "",
+  "bairro": "Santa Cruz"
  },
  {
   "id": "U190",
@@ -4106,7 +4151,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: DIC 106/2020 2º aditivo",
-  "obs": ""
+  "obs": "",
+  "bairro": "Campo Grande"
  },
  {
   "id": "U191",
@@ -4123,7 +4169,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: DIC 106/2020 2º aditivo",
-  "obs": "atende também carteira de visitante SEAP (indicação \"(SEAP)\" no contrato)"
+  "obs": "atende também carteira de visitante SEAP (indicação \"(SEAP)\" no contrato)",
+  "bairro": "Tijuca"
  },
  {
   "id": "U192",
@@ -4141,7 +4188,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: HAB 098/2020 3º aditivo; HAB 135/2021 3º aditivo",
-  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0"
+  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0",
+  "bairro": "Centro"
  },
  {
   "id": "U193",
@@ -4159,7 +4207,9 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: HAB 098/2020 3º aditivo; HAB 135/2021 3º aditivo",
-  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0"
+  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 1, supervisores 1, conferentes 0",
+  "bairro": "Santo Cristo",
+  "bairro_conf": "a validar"
  },
  {
   "id": "U194",
@@ -4177,7 +4227,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: HAB 098/2020 3º aditivo; HAB 135/2021 3º aditivo",
-  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 0, supervisores 1, conferentes 0"
+  "obs": "colaboradores sugeridos: cadastramento 1 | postos (distribuição p.41-43): atendentes 0, supervisores 1, conferentes 0",
+  "bairro": "Centro"
  },
  {
   "id": "U195",
@@ -4194,7 +4245,8 @@
   "conf": "a validar: consta em contrato e não no site",
   "postos": [],
   "fonte": "contrato: DIC 106/2020 2º aditivo",
-  "obs": ""
+  "obs": "",
+  "bairro": "Realengo"
  },
  {
   "id": "U196",

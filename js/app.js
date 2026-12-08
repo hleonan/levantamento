@@ -3,6 +3,13 @@
   var LV = window.LV;
   var S = { model: null, unidades: [], perfil: null, cur: null, fotos: [], saveTimer: null, urls: [], swReg: null, faixaOk: null, vista: null };
   var $app;
+  /* retorno à Conferência (modo Alterar): guardado na sessão da aba e no endereço (r=1), para sobreviver a recarga (o Android pode derrubar o navegador ao abrir a câmera) */
+  var voltaMem = null;
+  try { voltaMem = JSON.parse(sessionStorage.getItem('lv-volta') || 'null'); } catch (e) { voltaMem = null; }
+  Object.defineProperty(S, 'volta', {
+    get: function () { return voltaMem; },
+    set: function (v) { voltaMem = v || null; try { if (voltaMem) sessionStorage.setItem('lv-volta', JSON.stringify(voltaMem)); else sessionStorage.removeItem('lv-volta'); } catch (e) { /* sem sessionStorage: o endereço r=1 segura */ } }
+  });
 
   /* ---------- utilidades de DOM ---------- */
   function h(tag, props) {
@@ -126,6 +133,9 @@
     document.documentElement.style.setProperty('--head-h', (fixo ? t.offsetHeight : 0) + 'px');
     var vl = document.getElementById('btn-volta-confira');
     document.documentElement.style.setProperty('--volta-h', (vl ? vl.offsetHeight : 0) + 'px');
+    var fn = document.querySelector('.foot-nav');
+    document.documentElement.style.setProperty('--foot-h', (fn ? fn.offsetHeight : 0) + 'px');
+    if (fn && window.ResizeObserver) { if (S.footRO) S.footRO.disconnect(); S.footRO = new ResizeObserver(function () { var f2 = document.querySelector('.foot-nav'); if (f2) document.documentElement.style.setProperty('--foot-h', f2.offsetHeight + 'px'); }); S.footRO.observe(fn); }
   }
   window.addEventListener('resize', function () { medeCabecalho(); });
   /* conf: botão "Voltar à conferência" (depois de Alterar), numa linha própria acima de Voltar e Continuar */
@@ -168,15 +178,16 @@
       if (p[0] === 'config') return vConfig();
       if (p[0] === 'ajuda') return vAjuda();
       if (p[0] === 'novo') {
+        if (p[1] === 'm' && p[2] === RIO) return p[3] === 'z' && p[4] ? vNovoRio(p[4]) : vNovoZona();   /* Rio: município > zona > unidade (sem passo de tipo) */
         if (p[1] === 'm' && p[2]) return p[3] === 't' && p[4] ? vNovoUnidade(p[2], p[4]) : vNovoTipo(p[2]);
-        if (p[1] === 'nl') return vNaoRelacao(q.m || '', q.t || '');
+        if (p[1] === 'nl') return vNaoRelacao(q.m || '', q.t || '', q.z || '');
         return vNovo();
       }
       if (p[0] === 'lista') return vLista();
       if (p[0] === 'lev' && p[1]) return abre(p[1]).then(function (l) {
         if (!l) return go('/');
         if (l.versao_instrumento !== S.model.spec.version) return vAnterior();
-        if (p[2] === 'e') { if (q.r) S.volta = { etapa: p[3] }; else if (S.volta && S.volta.etapa !== p[3]) S.volta = null; return vEtapa(p[3], +p[4] || 1, q.f); }
+        if (p[2] === 'e') { if (q.r) S.volta = { etapa: p[3], id: l.id }; else if (S.volta && (S.volta.etapa !== p[3] || (S.volta.id && S.volta.id !== l.id))) S.volta = null; return vEtapa(p[3], +p[4] || 1, q.f); }
         if (p[2] === 'confira') return vConfira();
         if (p[2] === 'resumo') return vResumo();
         return go(l.situacao === 'rascunho' ? '/lev/' + l.id + '/' + (l.passo || 'e/chegada/1') : '/lev/' + l.id + '/resumo');
@@ -469,6 +480,7 @@
       if (!naInicial()) return;
       var ls = a[0], cfg = a[1], fm = a[2];
       var andam = ls.filter(function (l) { return l.situacao === 'rascunho'; }).length;
+      var corrs = ls.filter(function (l) { return l.situacao === 'rascunho' && (l.enviado_em || (l.antes_correcao && l.antes_correcao.enviado_em)); }).length;
       var envio = bloEnvio(ls, fm);
       render([topbar({ titulo: 'Levantamento da Unidade' }), h('main', { class: 'wrap' },
         avisoAtualiza(),
@@ -479,7 +491,8 @@
         h('div', { class: 'menu-home' },
           h('a', { class: 'btn menu-btn', id: 'btn-novo', href: '#/novo' }, ico('plus', 'lg'), 'Iniciar levantamento'),
           h('a', { class: 'btn sec menu-btn', id: 'btn-lista', href: '#/lista' }, ico('list', 'lg'), 'Levantamentos realizados')),
-        andam ? h('a', { class: 'andamento', id: 'card-andamento', href: '#/lista' }, ico('edit'), h('span', { class: 'tx', text: 'Você tem ' + LV.pl(andam, 'levantamento', 'levantamentos') + ' em andamento' }), ico('fwd', 'sm')) : null,
+        andam ? h('a', { class: 'andamento', id: 'card-andamento', href: '#/lista' }, ico('edit'), h('span', { class: 'tx' }, 'Você tem ' + LV.pl(andam, 'levantamento', 'levantamentos') + ' em andamento',
+          corrs ? h('span', { class: 'sub', id: 'andamento-corr', text: corrs === 1 ? (andam === 1 ? 'É a correção de um levantamento já enviado' : '1 é correção de levantamento já enviado') : corrs + ' são correções de levantamentos já enviados' }) : null), ico('fwd', 'sm')) : null,
         envio,
         rodapeLinks())]);
     }).catch(erroTela);
@@ -543,7 +556,10 @@
   /* Corrigir: reabre o mesmo levantamento (mesmo id); ao enviar de novo grava na mesma linha da planilha.
      Antes de reabrir guarda, só neste aparelho, uma cópia do estado enviado (antes_correcao, mais as fotos nos anexos): "Desistir da correção" volta a ele. Nada disso vai no envio. */
   function corrigir(id) {
-    return LV.confirma({ titulo: 'Corrigir este levantamento?', texto: 'Ele será reaberto e será preciso enviar de novo. O que já foi enviado continua valendo na CGIS até você reenviar. Se mudar de ideia, use Desistir da correção na lista.', ok: 'Corrigir' }).then(function (sim) {
+    return LV.db.getLev(id).then(function (l0) {
+      var recebida = !!(l0 && (l0.enviado_em || (l0.antes_correcao && l0.antes_correcao.enviado_em)));   /* mesma regra de Desistir da correção: a CGIS já recebeu? */
+      return LV.confirma({ titulo: 'Corrigir este levantamento?', texto: 'Ele será reaberto e será preciso enviar de novo. ' + (recebida ? 'O que já foi enviado continua valendo na CGIS até você reenviar.' : 'A CGIS ainda não recebeu este levantamento.') + ' Se mudar de ideia, use Desistir da correção na lista.', ok: 'Corrigir' });
+    }).then(function (sim) {
       if (!sim) return;
       var criouCopia = false;
       return LV.db.getLev(id).then(function (l) {
@@ -634,8 +650,8 @@
   }
   function hNovoMun(m) { return '/novo/m/' + encodeURIComponent(m); }
   function hNovoTipo(m, t) { return hNovoMun(m) + '/t/' + encodeURIComponent(t); }
-  function hNaoRel(m, t) { return '/novo/nl' + (m ? '?m=' + encodeURIComponent(m) + (t ? '&t=' + encodeURIComponent(t) : '') : ''); }
-  function btnNaoRel(m, t) { return h('a', { class: 'btn sec', id: 'btn-nl', href: '#' + hNaoRel(m, t) }, ico('plus'), 'Não estava na relação'); }
+  function hNaoRel(m, t, z) { return '/novo/nl' + (m ? '?m=' + encodeURIComponent(m) + (t ? '&t=' + encodeURIComponent(t) : '') + (z ? '&z=' + encodeURIComponent(z) : '') : ''); }
+  function btnNaoRel(m, t, z) { return h('a', { class: 'btn sec', id: 'btn-nl', href: '#' + hNaoRel(m, t, z) }, ico('plus'), 'Não estava na relação'); }
   function passoTxt(n) { return 'Passo ' + n + ' de 3'; }
   function vNovo() {
     var muns = municipiosDe();
@@ -657,6 +673,7 @@
     pinta();
   }
   function vNovoTipo(mun) {
+    if (mun === RIO) return vNovoZona();
     var tipos = tiposDe(mun);
     if (!tipos.length) return go('/novo');
     render([topbar({ titulo: mun, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
@@ -665,6 +682,48 @@
         return h('a', { class: 'btn sec grande tipo-btn', href: '#' + hNovoTipo(mun, t.nome), 'data-tipo': t.nome }, h('span', { class: 'tx', text: t.nome }), h('span', { class: 'qtd', text: String(t.qtd) }));
       })),
       btnNaoRel(mun, ''))]);
+  }
+  /* ---------- Rio de Janeiro: município > zona > unidades agrupadas por bairro ---------- */
+  var RIO = 'Rio de Janeiro', ZONAS_RIO = ['Centro', 'Zona Sul', 'Zona Norte', 'Zona Oeste'];
+  function hNovoZona(z) { return hNovoMun(RIO) + '/z/' + encodeURIComponent(z); }
+  function vNovoZona() {
+    var cont = {}; S.unidades.forEach(function (u) { if (u.municipio === RIO && u.zona) cont[u.zona] = (cont[u.zona] || 0) + 1; });
+    var zonas = ZONAS_RIO.filter(function (z) { return cont[z]; }).concat(Object.keys(cont).filter(function (z) { return ZONAS_RIO.indexOf(z) < 0; }).sort());
+    if (!zonas.length) return go('/novo');
+    render([topbar({ titulo: RIO, sub: passoTxt(2), voltar: '/novo' }), h('main', { class: 'wrap' },
+      h('h1', { text: 'Em qual zona fica a unidade?' }), h('p', { class: 'lead', text: 'Escolha a zona do Rio de Janeiro.' }),
+      h('div', { class: 'list', id: 'zlista' }, zonas.map(function (z) {
+        return h('a', { class: 'btn sec grande tipo-btn', href: '#' + hNovoZona(z), 'data-zona': z }, h('span', { class: 'tx', text: z }), h('span', { class: 'qtd', text: String(cont[z]) }));
+      })),
+      btnNaoRel(RIO, '', ''))]);
+  }
+  function vNovoRio(zona) {
+    var us = S.unidades.filter(function (u) { return u.municipio === RIO && u.zona === zona; });
+    if (!us.length) return go(hNovoMun(RIO));
+    var busca = h('input', { id: 'busca', type: 'search', placeholder: 'Buscar por bairro, nome ou endereço', autocomplete: 'off', 'aria-label': 'Buscar por bairro, nome ou endereço' });
+    var lista = h('div', { class: 'list', id: 'ulista' });
+    function bairroDe(u) { return u.bairro || 'Sem bairro'; }
+    function pinta() {
+      var q = LV.semAcento(busca.value.trim()), grupos = {}, n = 0;
+      us.filter(function (u) { return !q || LV.semAcento(bairroDe(u) + ' ' + u.nome + ' ' + (u.endereco || '')).indexOf(q) >= 0; }).forEach(function (u) { (grupos[bairroDe(u)] = grupos[bairroDe(u)] || []).push(u); n++; });
+      lista.innerHTML = '';
+      Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }); }).forEach(function (b) {
+        var sec = h('section', { class: 'bairro', 'data-bairro': b, 'aria-label': 'Bairro ' + b }, h('h2', { class: 'bairro-ttl', text: b }));
+        grupos[b].sort(function (x, y) { return x.nome.localeCompare(y.nome, 'pt-BR', { sensitivity: 'base', numeric: true }); }).forEach(function (u) {
+          sec.appendChild(h('button', { class: 'uni', type: 'button', 'data-uid': u.id, onclick: function () { escolheUnidade(u); } },
+            h('span', { class: 'uni-l1' }, h('b', { text: u.nome }), u.tipo ? h('span', { class: 'tipo-tag', text: u.tipo }) : null),
+            h('span', { class: 'hint', text: u.endereco || 'Sem endereço no cadastro' })));
+        });
+        lista.appendChild(sec);
+      });
+      if (!n) lista.appendChild(h('p', { class: 'hint', text: 'Nenhuma unidade encontrada. Se a unidade não está na relação, use o botão abaixo.' }));
+    }
+    busca.addEventListener('input', pinta);
+    render([topbar({ titulo: zona, sub: RIO + ' · ' + passoTxt(3), voltar: hNovoMun(RIO) }), h('main', { class: 'wrap' },
+      h('h1', { text: 'Qual unidade você vai visitar?' }), h('p', { class: 'lead', text: 'Toque na unidade para começar. Se não achar, busque pelo bairro, nome ou endereço.' }),
+      busca, lista,
+      btnNaoRel(RIO, '', zona))]);
+    pinta();
   }
   function vNovoUnidade(mun, tipo) {
     var us = S.unidades.filter(function (u) { return u.municipio === mun && (u.tipo || 'Outro') === tipo; });
@@ -709,8 +768,8 @@
   }
   /* tipo da lista de passos -> tipo da lista do formulário (spec); vazio quando não há equivalente claro */
   function tipoDoForm(t) { return t ? (LV.mapTipo(t, '', S.model.tipos) || (S.model.tipos.indexOf(t) >= 0 ? t : '')) : ''; }
-  function vNaoRelacao(mun, tipo) {
-    var voltar = mun ? (tipo ? hNovoTipo(mun, tipo) : hNovoMun(mun)) : '/novo';
+  function vNaoRelacao(mun, tipo, zona) {
+    var voltar = mun ? (zona ? hNovoZona(zona) : tipo ? hNovoTipo(mun, tipo) : hNovoMun(mun)) : '/novo';
     var nl = h('div', { class: 'info-card', id: 'nl' },
       h('h2', { text: 'Não estava na relação' }),
       h('label', { class: 'lbl', for: 'nl-nome', text: 'Nome da unidade' }), h('input', { id: 'nl-nome', type: 'text' }),
@@ -723,9 +782,9 @@
         if (S.criando) return;
         if (!v('nl-nome') || !v('nl-tipo') || !v('nl-mun')) { document.getElementById('nl-msg').textContent = 'Informe nome, tipo e município.'; return; }
         S.criando = true;
-        cria({ id: 'NL-' + LV.uuid().slice(0, 6).toUpperCase(), tipo: v('nl-tipo'), municipio: v('nl-mun'), nome: v('nl-nome'), endereco: v('nl-end'), horario: '', zona: '', conf: '', listada: false, servicos_site: [], postos: [] });
+        cria({ id: 'NL-' + LV.uuid().slice(0, 6).toUpperCase(), tipo: v('nl-tipo'), municipio: v('nl-mun'), nome: v('nl-nome'), endereco: v('nl-end'), horario: '', zona: zona || '', conf: '', listada: false, servicos_site: [], postos: [] });
       } }));
-    render([topbar({ titulo: 'Não estava na relação', sub: mun ? mun + (tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
+    render([topbar({ titulo: 'Não estava na relação', sub: mun ? mun + (zona ? ' · ' + zona : tipo ? ' · ' + tipo : '') : '', voltar: voltar }), h('main', { class: 'wrap' },
       h('p', { class: 'lead', text: 'Informe os dados da unidade para criar o levantamento.' }), nl)]);
     var st = document.getElementById('nl-tipo'), pre = tipoDoForm(tipo); if (pre) st.value = pre;
   }
@@ -761,16 +820,18 @@
 
   /* ---------- perguntas ---------- */
   function curtas(ops) { return ops.length <= 4 && ops.every(function (o) { return o.length <= 14; }); }
+  /* 4.2.1 (m7): em aparelho de 320 px, três opções de palavras curtas (ex.: Sim, Não, Não havia prioritário) ficam lado a lado em vez de empilhadas */
+  function trioEstreito(ops) { return window.innerWidth <= 340 && ops.length === 3 && ops.every(function (o) { return o.length <= 26 && o.split(' ').every(function (w) { return w.length <= 12; }); }); }
   /* escolha única (radio) ou múltipla (caixas) em cartões grandes; lista suspensa só com mais de 6 opções.
      Respostas que são achado (campo alerta do spec) ganham a marca âmbar quando escolhidas. */
   function opcoesEl(d, val, multi) {
     var ops = LV.opcoes(d, ctxOpc()), marc = multi ? String(val || '').split('; ').filter(Boolean) : [String(val || '')];
     if (multi) marc.forEach(function (m) { if (ops.indexOf(m) < 0) ops.push(m); });
-    var comp = !multi && curtas(ops), nome = 'r-' + d.key + '-' + Math.random().toString(36).slice(2, 6);
+    var comp = !multi && (curtas(ops) || trioEstreito(ops)), nome = 'r-' + d.key + '-' + Math.random().toString(36).slice(2, 6);
     var cls = 'opts';
     if (comp) {
       var longo = ops.some(function (o) { return o.length > 7; });
-      cls += ' compacto ' + (ops.length === 3 ? (longo ? 'cols1' : 'cols3') : (ops.length === 1 ? 'cols1' : 'cols2'));
+      cls += ' compacto ' + (ops.length === 3 ? (longo && !trioEstreito(ops) ? 'cols1' : 'cols3') : (ops.length === 1 ? 'cols1' : 'cols2'));
     } else if (d.cols2) cls += ' cols2';
     var box = h('div', { class: cls, id: 'f-' + d.key, 'data-key': d.key, role: multi ? 'group' : 'radiogroup', 'aria-label': d.label });
     ops.forEach(function (o) {
@@ -1162,13 +1223,13 @@
     function textoDica() {
       var dstAtual = (l.areas && l.areas[areaId] && l.areas[areaId].dados) || {}, comNumero = ks.some(function (k) { return preenchido(dstAtual[k]) && String(dstAtual[k]).trim() !== '0'; });
       if (!(l.compart && l.compart[areaId] === ant)) return 'Use se são os mesmos equipamentos de ' + nome + '. Marca 0 nas linhas e anota nas observações.';
-      return comNumero ? 'Marcado como compartilhado com ' + nome + ', mas há números acima de 0 aqui. Confira.'
-        : 'Contados em ' + nome + '; aqui ficam com 0. Anotado nas observações.';
+      return (comNumero ? 'Marcado como compartilhado com ' + nome + ', mas há números acima de 0 aqui. Confira.'
+        : 'Contados em ' + nome + '; aqui ficam com 0. Anotado nas observações.') + ' Toque de novo para desmarcar.';
     }
     var dicaEl = h('p', { class: 'hint', id: 'compart-dica', text: textoDica() });
     dicaEl._atualiza = function () { dicaEl.textContent = textoDica(); };
     return h('div', { class: 'copiar-box' + (marcado ? ' marcado' : '') },
-      h('button', { type: 'button', class: 'btn sec', id: 'btn-compartilhado-' + it.rows[0].code.replace('.', '_'), 'data-compartilhado': ant, onclick: function () {
+      h('button', { type: 'button', class: 'btn sec', id: 'btn-compartilhado-' + it.rows[0].code.replace('.', '_'), 'data-compartilhado': ant, 'aria-pressed': marcado ? 'true' : 'false', onclick: function () {
         if (marcado) return desmarca();
         var dst = LV.areaDados(l, areaId, true), digitado = ks.some(function (k) { return preenchido(dst[k]) && String(dst[k]).trim() !== '0'; });
         if (!digitado) return aplica();
@@ -1351,7 +1412,7 @@
     var prim = pendsDaTela().filter(function (x) { return x.falta && x.key; })[0];
     var el = prim && (document.querySelector('#blk .falta') || null);
     if (el) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
-    return LV.confirma({ titulo: (n === 1 ? 'Falta ' : 'Faltam ') + LV.pl(n, 'resposta', 'respostas') + ' nesta tela', texto: 'Responda agora, ou continue e resolva depois. Elas seguem pendentes e impedem concluir a etapa.',
+    return LV.confirma({ titulo: (n === 1 ? 'Falta ' : 'Faltam ') + LV.pl(n, 'resposta', 'respostas') + ' nesta tela', texto: 'Responda agora, ou continue e resolva depois. ' + (n === 1 ? 'Ela segue pendente e impede' : 'Elas seguem pendentes e impedem') + ' concluir a etapa.',
       ok: 'Responder agora', cancelar: 'Continuar assim mesmo', fundo: true }).then(function (fica) {
       if (fica) { if (prim) foca(prim.key); return; }
       S.faltaOn = false; location.hash = href;
@@ -1478,14 +1539,15 @@
     ligaCampos(body, getSt, aoMudarApc(body, getSt), et.tipo === 'unid' && et.id === 'chegada' ? guardaAreas : null);
     pintaRelacoes(body); pintaConf500(body);
     /* rodapé: rótulos fixos, para o botão principal nunca sair da tela */
-    var ant, prevEt = tr[idx - 1];
-    if (n > 1) ant = btnLink('btn-ant', hrefEtapa(l, id, n - 1), 'Voltar', 'sec', 'back');
+    var ant, prevEt = tr[idx - 1], emAlterar = !!(S.volta && S.volta.etapa === id), rr = emAlterar ? '?r=1' : '';
+    if (n > 1) ant = btnLink('btn-ant', hrefEtapa(l, id, n - 1) + rr, 'Voltar', 'sec', 'back');
+    else if (emAlterar) ant = btnLink('btn-ant', '#/lev/' + l.id + '/confira', 'Voltar', 'sec', 'back');   /* primeira tela da etapa aberta por Alterar: volta à Conferência */
     else if (prevEt && prevEt.tipo !== 'conf') ant = btnLink('btn-ant', hrefEtapa(l, prevEt.id, telasDe(prevEt).length), 'Voltar', 'sec', 'back');
     else ant = btnLink('btn-ant', '#/', 'Início', 'sec', 'back');
     /* depois de Alterar na conferência: link pequeno no alto da tela (não ocupa uma linha do rodapé fixo) */
     var voltaConf = S.volta && S.volta.etapa === id ? h('a', { class: 'volta-conf', id: 'btn-volta-confira', href: '#/lev/' + l.id + '/confira' }, ico('back', 'sm'), 'Voltar à conferência') : null;
     var prox, concl = LV.etapaConcluida(l, et), proxEt = proximaSugerida(tr, idx);
-    if (n < telas.length) prox = btnLink('btn-prox', hrefEtapa(l, id, n + 1), 'Continuar', 'principal', 'fwd', true);
+    if (n < telas.length) prox = btnLink('btn-prox', hrefEtapa(l, id, n + 1) + rr, 'Continuar', 'principal', 'fwd', true);
     else if (concl) prox = btnLink('btn-prox', voltaConf || proxEt.tipo === 'conf' ? '#/lev/' + l.id + '/confira' : hrefEtapa(l, proxEt.id, 1), 'Continuar', 'principal', 'fwd', true);   /* veio de Alterar: a última tela volta à Conferência */
     else prox = h('button', { type: 'button', class: 'btn principal ok', id: 'btn-concluir', onclick: function () { concluiEtapa(et); } }, 'Concluir etapa', ico('check'));
     if (prox.tagName === 'A' && prox.id === 'btn-prox') prox.addEventListener('click', function (e) {
@@ -1797,7 +1859,9 @@
     out = out.map(function (x) {
       if (!x.conclusao) return x;
       var n = cont[x.etapa] || 0, f = primeiro[x.etapa];
-      return { etapa: x.etapa, n: f ? f.n : 1, key: f ? f.key : null, conclusao: true,
+      /* tudo respondido e só falta concluir: abre na última tela da etapa, onde está o botão Concluir etapa */
+      var etx = tr.filter(function (e) { return e.id === x.etapa; })[0], ult = etx ? telasDe(etx).length : 1;
+      return { etapa: x.etapa, n: f ? f.n : ult, key: f ? f.key : null, conclusao: true,
         msg: x.msg.replace(/\.$/, '') + (n ? ' (' + LV.pl(n, 'resposta em branco', 'respostas em branco') + ')' : '') + '.' };
     });
     function pos(x) { for (var i = 0; i < tr.length; i++) if (tr[i].id === x.etapa) return i; return 999; }
@@ -1912,7 +1976,7 @@
     var faixa = S.faixaOk ? faixaOkEl(S.faixaOk) : null; S.faixaOk = '';
     render([topbar({ titulo: 'Conferência', sub: 'Etapa ' + tr.length + ' de ' + tr.length, voltar: '/', mapa: true, pct: 100 }),
       h('main', { class: 'wrap' }, faixa, h('h1', { text: 'Confira antes de enviar' }), h('p', { class: 'lead', text: l.unidade.nome + '. Toque em Alterar para corrigir uma resposta.' }),
-        l.antes_correcao && (l.enviado_em || l.antes_correcao.enviado_em) ? h('p', { class: 'hint corr-aviso', id: 'corr-ja-enviado', text: 'Correção de levantamento já enviado. O enviado continua valendo na CGIS até você reenviar.' }) : null,
+        l.antes_correcao && (l.enviado_em || l.antes_correcao.enviado_em) ? h('div', { class: 'alert warn', id: 'corr-ja-enviado', role: 'status' }, ico('alert'), h('div', { class: 'corpo', text: 'Correção de levantamento já enviado. O enviado continua valendo na CGIS até você reenviar.' })) : null,
         h('p', { class: 'alert warn net-note', id: 'net-note', hidden: navigator.onLine }, ico('wifioff'), h('span', { text: 'Sem internet: o envio fica na fila.' })),
         listaAch, lista, listaAv, h('h2', { class: 'sec-etapas', text: 'Respostas por etapa' }), cards, tem ? chkLab : null, fmsg),
       rodape(btnLink('btn-ant', hrefEtapa(l, ult.id, telasDe(ult).length), 'Voltar', 'sec', 'back'), btn)], true);
